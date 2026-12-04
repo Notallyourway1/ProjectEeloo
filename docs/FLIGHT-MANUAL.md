@@ -67,8 +67,28 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 - The tower length adjusts itself to reach the ground.
 - You can also place the launcher first and attach the missile to it.
 
-**Optional mods:** Waterfall with Stock Waterfall Effects gives a better exhaust plume. Waterfall also
-provides the light-bending ripple at the sound barrier.
+### Requirements and optional mods
+
+**Required:** Kerbal Space Program 1.12.x (built against 1.12.5). No other mods and no DLC.
+
+**Optional:**
+
+| Mod | Adds | It needs |
+|---|---|---|
+| [Waterfall](https://github.com/post-kerbin-mining-corporation/Waterfall) (written against 0.9.0) | The light-bending ripple at the sound barrier | Module Manager |
+| Stock Waterfall Effects (0.8.0), with Waterfall | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch |
+
+CKAN can install these and what they need. Without them the missile works the same; it keeps its
+simpler stock exhaust and has no ripple.
+
+### Install
+
+1. Quit KSP.
+2. Copy the `GameData/ProjectPluto` folder into the `GameData` folder of your KSP installation.
+3. Check that the file ends up at `GameData/ProjectPluto/Plugins/ProjectPluto.dll`.
+4. Start KSP and search "pluto" in the editor.
+
+To update, delete the old `GameData/ProjectPluto` folder first. To remove the mod, delete that folder.
 
 ## Launch
 

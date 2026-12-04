@@ -98,7 +98,10 @@ These are gameplay choices, not history:
   (copper forward body, white tail section, USAF star-and-bar insignia), but exact fin sizes, booster
   shape and positions are estimates from photos.
 
-## Install on macOS
+## Install
+
+Needs Kerbal Space Program 1.12.x; no other mods or DLC. Optional extras (Waterfall, Stock Waterfall
+Effects) are listed in the [flight manual](docs/FLIGHT-MANUAL.md#requirements-and-optional-mods).
 
 1. Quit KSP and unzip the archive.
 2. Copy `GameData/ProjectPluto` into your KSP `GameData` folder. The DLL must end up at
