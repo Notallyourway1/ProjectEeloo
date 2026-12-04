@@ -253,13 +253,25 @@ namespace ProjectPluto
             fireballVertices = new Vector3[fireballSphere.Length];
         }
 
+        private const int FireballTextureWidth = 192;
+        private const int FireballTextureHeight = 96;
+        // The surface pattern is the same for every burst, so it is worked out once.
+        private static float[] sharedMottle;
+
         private Texture2D CreateFireballTexture()
         {
-            const int width = 192;
-            const int height = 96;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            fireballMottle = new float[width * height];
-            fireballPixels = new Color32[width * height];
+            var texture = new Texture2D(FireballTextureWidth, FireballTextureHeight, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            fireballMottle = sharedMottle ?? (sharedMottle = CreateFireballMottle());
+            fireballPixels = new Color32[fireballMottle.Length];
+            return texture;
+        }
+
+        private static float[] CreateFireballMottle()
+        {
+            const int width = FireballTextureWidth;
+            const int height = FireballTextureHeight;
+            var mottle = new float[width * height];
             for (int y = 0; y < height; y++)
             {
                 float phi = Mathf.PI * y / (height - 1f);
@@ -276,11 +288,10 @@ namespace ProjectPluto
                     // Bright veins along the noise zero-crossings give the cellular, convecting surface.
                     float vein = 1f - Mathf.Abs(2f * coarse - 1f);
                     vein = vein * vein * vein;
-                    fireballMottle[y * width + x] = Mathf.Clamp01(0.45f * coarse + 0.20f * detail + 0.45f * vein);
+                    mottle[y * width + x] = Mathf.Clamp01(0.45f * coarse + 0.20f * detail + 0.45f * vein);
                 }
             }
-            texture.wrapMode = TextureWrapMode.Clamp;
-            return texture;
+            return mottle;
         }
 
         private void AnimateFireballSurface(float cooling, float handoff)
@@ -653,6 +664,10 @@ namespace ProjectPluto
             float sky = (inAtmosphere ? 0.22f : 0.10f) * SkyPulse();
             veilAlpha = Mathf.Max(close, sky);
         }
+
+        // OnGUI only draws one plain texture: skip Unity's layout pass, which costs time and garbage for
+        // every burst on screen, every frame.
+        private void Awake() => useGUILayout = false;
 
         private void OnGUI()
         {

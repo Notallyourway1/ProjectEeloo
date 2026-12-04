@@ -146,6 +146,21 @@ namespace ProjectPluto
             if (scenario == null)
                 return;
 
+            // Find who could be dosed first: usually nobody, and then the trail need not be worked out.
+            crewedParts.Clear();
+            foreach (Vessel v in FlightGlobals.VesselsLoaded)
+            {
+                if (v == null || v == source || v.mainBody != body)
+                    continue;
+                foreach (Part p in v.parts)
+                {
+                    if (p.protoModuleCrew != null && p.protoModuleCrew.Count > 0)
+                        crewedParts.Add(p);
+                }
+            }
+            if (crewedParts.Count == 0)
+                return;
+
             int count = model.Count;
             // Bounding sphere of the trail, to skip whole vessels that are far from all of it.
             Vector3 min = Vector3.positiveInfinity, max = Vector3.negativeInfinity;
@@ -159,25 +174,13 @@ namespace ProjectPluto
             Vector3 centre = (min + max) * 0.5f;
             float reach = (max - min).magnitude * 0.5f + DoseRangeM;
 
-            crewedParts.Clear();
-            foreach (Vessel v in FlightGlobals.VesselsLoaded)
-            {
-                if (v == null || v == source || v.mainBody != body)
-                    continue;
-                if ((v.transform.position - centre).sqrMagnitude > reach * reach)
-                    continue;
-                foreach (Part p in v.parts)
-                {
-                    if (p.protoModuleCrew != null && p.protoModuleCrew.Count > 0)
-                        crewedParts.Add(p);
-                }
-            }
-
             foreach (Part p in crewedParts)
             {
                 if (p == null || p.vessel == null)
                     continue;
                 Vector3 where = p.transform.position;
+                if ((where - centre).sqrMagnitude > reach * reach)
+                    continue;
                 double sv = 0;
                 for (int i = 0; i < count; i++)
                 {

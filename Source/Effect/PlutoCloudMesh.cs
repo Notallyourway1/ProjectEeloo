@@ -20,9 +20,10 @@ namespace ProjectPluto
             public float Underlight;
         }
 
-        private static readonly Color ShadowTone = new Color(0.40f, 0.42f, 0.55f);
-        private static readonly Color LitTone = new Color(1.00f, 0.95f, 0.84f);
-        private static readonly Color EmberTone = new Color(1.00f, 0.45f, 0.14f);
+        // Colour of the smoke in shade and in sunlight, and of the glow from inside.
+        private const float ShadowR = 0.40f, ShadowG = 0.42f, ShadowB = 0.55f;
+        private const float LitR = 1.00f, LitG = 0.95f, LitB = 0.84f;
+        private const float EmberR = 1.00f, EmberG = 0.45f, EmberB = 0.14f;
 
         private readonly Billow[] billows;
         private readonly float[] depths;
@@ -135,38 +136,68 @@ namespace ProjectPluto
 
         private void AppendBillow(int slot, Billow billow, Vector3 viewer, Vector3 sun)
         {
-            int first = slot * shape.Count;
-            float radius = billow.Diameter * 0.5f;
             Quaternion rotation = Quaternion.Euler(billow.Rotation * 0.29f, billow.Rotation, 0f);
-            Vector3 axisX = rotation * Vector3.right;
-            Vector3 axisY = rotation * Vector3.up;
-            Vector3 axisZ = rotation * Vector3.forward;
-            Vector3 view = (viewer - billow.Center).normalized;
-            int shapeCount = shapeDirections.Length;
-            for (int i = 0; i < shapeCount; i++)
-            {
-                Vector3 local = shapeDirections[i];
-                Vector3 direction = axisX * local.x + axisY * local.y + axisZ * local.z;
-                float ripple = shapeRippleValues[i];
-                vertices[first + i] = billow.Center + direction * radius * ripple;
+            ShadeBillow(slot * shape.Count, billow, rotation * Vector3.right, rotation * Vector3.up,
+                rotation * Vector3.forward, viewer, sun, shapeDirections, shapeRippleValues, vertices, colors);
+        }
 
-                float facing = Mathf.Clamp01(Vector3.Dot(direction, view));
+        // BEGIN ShadeBillow
+        // Runs for every vertex of every billow (tens of thousands a frame), so it works on plain floats:
+        // KSP's runtime does not inline Unity's vector and colour methods, and calling them here made this
+        // loop several times slower.
+        private static void ShadeBillow(int first, Billow billow, Vector3 axisX, Vector3 axisY, Vector3 axisZ,
+            Vector3 viewer, Vector3 sun, Vector3[] shapes, float[] ripples, Vector3[] outVertices, Color32[] outColors)
+        {
+            float radius = billow.Diameter * 0.5f;
+            Vector3 view = (viewer - billow.Center).normalized;
+            float xx = axisX.x, xy = axisX.y, xz = axisX.z;
+            float yx = axisY.x, yy = axisY.y, yz = axisY.z;
+            float zx = axisZ.x, zy = axisZ.y, zz = axisZ.z;
+            float cx = billow.Center.x, cy = billow.Center.y, cz = billow.Center.z;
+            float vx = view.x, vy = view.y, vz = view.z;
+            float sx = sun.x, sy = sun.y, sz = sun.z;
+            float baseR = billow.Color.r, baseG = billow.Color.g, baseB = billow.Color.b, baseA = billow.Color.a;
+            float glow = billow.Glow, underlight = billow.Underlight;
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                float lx = shapes[i].x, ly = shapes[i].y, lz = shapes[i].z;
+                float dx = xx * lx + yx * ly + zx * lz;
+                float dy = xy * lx + yy * ly + zy * lz;
+                float dz = xz * lx + yz * ly + zz * lz;
+                float ripple = ripples[i];
+                float reach = radius * ripple;
+                int v = first + i;
+                outVertices[v].x = cx + dx * reach;
+                outVertices[v].y = cy + dy * reach;
+                outVertices[v].z = cz + dz * reach;
+
+                float facing = dx * vx + dy * vy + dz * vz;
+                facing = facing < 0f ? 0f : facing > 1f ? 1f : facing;
 
                 // Sunlit cream on the sun side, cool blue-grey in shade, lumpy relief from the ripple.
-                float diffuse = Mathf.Clamp01(Vector3.Dot(direction, sun) * 0.5f + 0.5f);
-                float lit = Mathf.Clamp01(diffuse * Mathf.Sqrt(diffuse) + (ripple - 1f) * 1.6f);
-                if (billow.Underlight > 0f)
-                    lit = Mathf.Max(lit, billow.Underlight * Mathf.Clamp01(0.35f - direction.y));
+                float diffuse = (dx * sx + dy * sy + dz * sz) * 0.5f + 0.5f;
+                diffuse = diffuse < 0f ? 0f : diffuse > 1f ? 1f : diffuse;
+                float lit = diffuse * (float)Math.Sqrt(diffuse) + (ripple - 1f) * 1.6f;
+                lit = lit < 0f ? 0f : lit > 1f ? 1f : lit;
+                if (underlight > 0f)
+                {
+                    float below = 0.35f - dy;
+                    below = underlight * (below < 0f ? 0f : below > 1f ? 1f : below);
+                    if (below > lit)
+                        lit = below;
+                }
 
-                Color shade = Color.Lerp(ShadowTone, LitTone, lit);
-                float ember = billow.Glow * (1f - 0.65f * lit);
-                float red = Mathf.Clamp01(billow.Color.r * shade.r + EmberTone.r * ember);
-                float green = Mathf.Clamp01(billow.Color.g * shade.g + EmberTone.g * ember);
-                float blue = Mathf.Clamp01(billow.Color.b * shade.b + EmberTone.b * ember);
-                colors[first + i] = new Color(red, green, blue,
-                    billow.Color.a * Mathf.SmoothStep(0f, 1f, facing));
+                float ember = glow * (1f - 0.65f * lit);
+                outColors[v].r = ToByte(baseR * (ShadowR + (LitR - ShadowR) * lit) + EmberR * ember);
+                outColors[v].g = ToByte(baseG * (ShadowG + (LitG - ShadowG) * lit) + EmberG * ember);
+                outColors[v].b = ToByte(baseB * (ShadowB + (LitB - ShadowB) * lit) + EmberB * ember);
+                // Soft edges: clear where the surface turns away from the viewer.
+                outColors[v].a = ToByte(baseA * facing * facing * (3f - 2f * facing));
             }
         }
+
+        private static byte ToByte(float x) => x <= 0f ? (byte)0 : x >= 1f ? (byte)255 : (byte)(x * 255f + 0.5f);
+        // END ShadeBillow
 
         private void BuildShape()
         {
