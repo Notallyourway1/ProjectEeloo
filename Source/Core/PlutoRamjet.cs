@@ -8,7 +8,6 @@ namespace ProjectPluto
     {
         public const double Gamma = 1.4;
         public const double GasConstant = 287.05;   // J/(kg·K), air
-        public const double SpecificHeat = 1005;     // J/(kg·K), air
         public const double CoreTempK = PlutoConstants.CoreTempFullC + 273.15;
         // Inlet and nozzle losses together (gameplay estimate).
         public const double Efficiency = 0.85;
@@ -33,9 +32,10 @@ namespace ProjectPluto
             public double ThrustN;
             // How much of the reactor's full power the air could carry away (0..1).
             public double CoolingFraction;
-            // Heat the airflow could take up, and the flight speed (kept for Heat).
+            // Heat the airflow could take up, the flight speed and the gas's specific heat (kept for Heat).
             public double AbsorbableW;
             public double SpeedMs;
+            public double SpecificHeat;   // J/(kg·K)
         }
 
         // gamma and gasConstant default to air; pass the body's own (Kopernicus atmospheres) when known.
@@ -60,7 +60,9 @@ namespace ProjectPluto
             r.MassFlowKgS = densityKgM3 * speedMs * intakeAreaM2;
             r.ExitTempK = r.StagnationTempK;
             r.SpeedMs = speedMs;
-            r.AbsorbableW = r.MassFlowKgS * SpecificHeat * Math.Max(0, CoreTempK - r.StagnationTempK);
+            // Ideal gas: cp = gamma × R / (gamma − 1), about 1005 J/(kg·K) for air.
+            r.SpecificHeat = gamma * gasConstant / (gamma - 1);
+            r.AbsorbableW = r.MassFlowKgS * r.SpecificHeat * Math.Max(0, CoreTempK - r.StagnationTempK);
             r.CoolingFraction = Math.Min(1, r.AbsorbableW / (PlutoConstants.ReactorMaxMW * 1e6));
             return r;
         }
@@ -73,7 +75,7 @@ namespace ProjectPluto
             r.ExitTempK = r.StagnationTempK;
             if (r.HeatAddedW <= 0)
                 return;
-            r.ExitTempK = r.StagnationTempK + r.HeatAddedW / (r.MassFlowKgS * SpecificHeat);
+            r.ExitTempK = r.StagnationTempK + r.HeatAddedW / (r.MassFlowKgS * r.SpecificHeat);
             double exitSpeed = r.SpeedMs * Math.Sqrt(r.ExitTempK / r.StagnationTempK);
             r.ThrustN = Efficiency * r.MassFlowKgS * (exitSpeed - r.SpeedMs);
         }

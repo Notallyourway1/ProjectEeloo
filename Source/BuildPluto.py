@@ -247,6 +247,8 @@ def build_model(Mu, asset_dir):
     visible(scoop, scoop_mesh)
     root.children.append(scoop)
     # Intake transform: forward (Unity +Z) turned to face the nose (Unity +Y).
+    # Rotations here are Blender-side: mu.py reverses their direction on write, so the signs here and on
+    # the thrust transforms look backwards on paper but come out right in KSP.
     root.children.append(node("Intake", (0, POD_CENTRE_Y, INTAKE_LIP), (0.70710678, 0.70710678, 0, 0)))
 
     # Tail fins (fixed) and canards (moving), each built in a frame whose local X points outward.
