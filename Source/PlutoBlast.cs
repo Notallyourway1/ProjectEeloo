@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace ProjectPluto
 {
-    // One warhead detonation: the scaled Sundial visuals plus destruction of loaded parts in range.
+    // One warhead detonation: the scaled Sundial visuals, destruction of loaded parts in range, and of
+    // unloaded craft in range, whole.
     public static class PlutoBlast
     {
         // Pluto's 1 Mt effect is drawn with a third of Sundial's smoke puffs.
@@ -42,6 +43,20 @@ namespace ProjectPluto
                 }
             }
 
+            // Craft too far from the player to be loaded: a bombing run's target usually is, by the time
+            // the warhead lands.
+            var distantHit = new List<Vessel>();
+            foreach (Vessel v in FlightGlobals.Vessels)
+            {
+                if (v == null || v.loaded)
+                    continue;
+                bool sameBody = v.mainBody == body;
+                double distance = sameBody ? (Position(v) - (Vector3d)center).magnitude : double.NaN;
+                if (PlutoBlastRule.DestroysUnloaded(v.loaded, sameBody, v.state == Vessel.State.DEAD, distance,
+                        damageRadius))
+                    distantHit.Add(v);
+            }
+
             if (watchedHit)
                 PlutoCameraZoom.Preserve();
             PlutoDetonationEffect.Spawn(center, body, SizeScale, (float)PlutoConstants.CloudTopM, QualityFor(center));
@@ -60,21 +75,38 @@ namespace ProjectPluto
                 if (v != null && v.state != Vessel.State.DEAD)
                     Destroy(v);
             }
+            // Nobody sees these go, so say what went.
+            var gone = new List<string>();
+            foreach (Vessel v in distantHit)
+            {
+                if (v == null || v.state == Vessel.State.DEAD)
+                    continue;
+                gone.Add(v.GetDisplayName());
+                Destroy(v);
+            }
+            if (gone.Count > 0)
+                ScreenMessages.PostScreenMessage("Blast destroyed: " + string.Join(", ", gone.ToArray()), 8f,
+                    ScreenMessageStyle.UPPER_CENTER);
         }
 
-        // Vessel.Die on a loaded craft leaves its crew listed as aboard something that no longer exists,
-        // so they are killed first.
+        // An unloaded craft on the ground is placed by its saved coordinates; one in flight or in orbit by
+        // where the game has it.
+        private static Vector3d Position(Vessel v) =>
+            v.LandedOrSplashed
+                ? v.mainBody.GetWorldSurfacePosition(v.latitude, v.longitude, v.altitude)
+                : v.GetWorldPos3D();
+
+        // Vessel.Die kills the crew of an unloaded craft itself, but leaves a loaded one's listed as aboard
+        // something that no longer exists, so those are killed first. Either way each dies just once.
         private static void Destroy(Vessel v)
         {
             var crew = new List<ProtoCrewMember>(v.GetVesselCrew());
-            if (crew.Count > 0)
-            {
-                double respawnSeconds = v.rootPart != null ? v.rootPart.crewRespawnTime : 0;
+            double respawnSeconds = v.loaded && v.rootPart != null ? v.rootPart.crewRespawnTime : 0;
+            if (v.loaded && crew.Count > 0)
                 v.MurderCrew();
-                foreach (ProtoCrewMember kerbal in crew)
-                    PlutoRadiationScenario.RespawnIfSet(kerbal, respawnSeconds);
-            }
             v.Die();
+            foreach (ProtoCrewMember kerbal in crew)
+                PlutoRadiationScenario.RespawnIfSet(kerbal, respawnSeconds);
         }
 
         // Far-away bursts are drawn with fewer smoke puffs: the detail cannot be seen.

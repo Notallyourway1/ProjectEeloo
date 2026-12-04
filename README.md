@@ -86,7 +86,8 @@ These are gameplay choices, not history:
 - **Warheads:** 16 × 0.5 t, tossed up at 30 m/s and back at 10 m/s, armed after 2 s, detonating on
   impact (or after 120 s). A screen warning appears if a release is slow or low enough that the
   missile will still be inside the blast. Each burst is a 1 Mt effect scaled for Kerbin: about 280 m fireball radius, 3 km cloud,
-  500 m damage radius. A nearby blast does not set off another missile's warheads.
+  500 m damage radius. It destroys every craft in range, including ones too far away to be loaded
+  (permanently; a message names them). A nearby blast does not set off another missile's warheads.
 - **Crashing:** a missile that hits the ground, water or a building hard with at least one warhead
   aboard goes off as one blast of the same size (real warheads would not). It does not with no
   warheads left, with the "No Crash Damage" cheat on, or when it is lost some other way.

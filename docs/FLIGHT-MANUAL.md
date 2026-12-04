@@ -173,8 +173,11 @@ altitude inside the atmosphere below 20 km.
 - Each is tossed up (30 m/s) and back (10 m/s) from the top hatches.
 - It arms after 2 s and explodes when it hits the ground or water. If it never does, it explodes after
   120 s, wherever it is.
-- Blast: 280 m fireball radius, 3 km cloud, **500 m damage radius**. Loaded craft and kerbals inside it
-  are destroyed. Space Center buildings are not damaged.
+- Blast: 280 m fireball radius, 3 km cloud, **500 m damage radius**. Craft and kerbals inside it are
+  destroyed, including craft too far from you to be loaded; a message names those. Space Center
+  buildings are not damaged.
+- **This is permanent.** A base, flag or parked craft within 500 m of any warhead is gone, whether or
+  not you could see it. A crash blast does the same.
 - A release counts as unsafe if the missile would still be within 500 m when the warhead lands.
   Fly fast and level before releasing by hand.
 - A blast that catches another Pluto does not set off its warheads.
