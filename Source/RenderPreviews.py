@@ -30,6 +30,8 @@ PRIVATE_CHUNKS = {b"tEXt", b"zTXt", b"iTXt", b"tIME", b"eXIf"}
 def skin_material(skin_path):
     material = bpy.data.materials.new("Pluto skin")
     material.use_nodes = True
+    # KSP draws each face from one side only; so must the pictures, or inside-out parts go unnoticed.
+    material.use_backface_culling = True
     nodes = material.node_tree.nodes
     shader = nodes["Principled BSDF"]
     shader.inputs["Roughness"].default_value = 0.55

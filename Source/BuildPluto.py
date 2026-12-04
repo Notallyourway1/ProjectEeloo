@@ -45,6 +45,9 @@ for i in range(17):
 POD_CENTRE_Y = 0.68
 POD = [(1.6, 0.56), (1.42, 0.66), (-1.2, 0.66), (-3.6, 0.48), (-5.2, 0.12), (-5.3, 0.0)]
 INTAKE_LIP = 1.6
+# Ramjet exit at the tail, and how far in its throat sits.
+NOZZLE_RADIUS = 0.50
+NOZZLE_DEPTH = 1.1
 # Copper forward body, white aft (as on the Vought model).
 WHITE_FROM = -5.6
 WARHEAD_BAY = (2.7, -3.1)
@@ -54,6 +57,8 @@ FIN_ANGLES = (270, 30, 150)
 BOOSTER_ANGLES = (90, 210, 330)
 BOOSTER_RADIUS = 0.36
 BOOSTER_LENGTH = 7.2
+# Heights up each booster of the clamps that hold it to the body.
+CLAMP_STATIONS = (1.1, 5.4)
 
 # Texture: rows 0..SWATCH_ROWS hold flat colour swatches; the body uses the rest.
 TEX = 1024
@@ -82,8 +87,40 @@ def new_mesh(Mu):
     return mesh
 
 
-def add_lathe(mesh, profile, segments, centre=(0.0, 0.0), uv=None, caps=False):
+def check_mesh(name, mesh):
+    """Stops the build on faces KSP would draw wrongly. KSP draws a face from one side only, so a face
+    must be wound toward its normals; a face added both ways (thin plates, boxes) must be flat-shaded."""
+    faces = [face for submesh in mesh.submeshes for face in submesh]
+    uses = {}
+    for face in faces:
+        uses[frozenset(face)] = uses.get(frozenset(face), 0) + 1
+    for normal in mesh.normals:
+        if abs(math.sqrt(sum(n * n for n in normal)) - 1) > 0.01:
+            raise ValueError(f"{name}: a normal is not unit length: {normal}")
+    for face in faces:
+        a, b, c = (mesh.verts[i] for i in face)
+        u = [b[k] - a[k] for k in range(3)]
+        v = [c[k] - a[k] for k in range(3)]
+        cross = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        length = math.sqrt(sum(n * n for n in cross))
+        if length < 1e-7:
+            continue  # a sliver at a point, such as a nose tip
+        stored = [sum(mesh.normals[i][k] for i in face) for k in range(3)]
+        stored_length = math.sqrt(sum(n * n for n in stored)) or 1
+        facing = sum(cross[k] * stored[k] for k in range(3)) / (length * stored_length)
+        if uses[frozenset(face)] > 1:
+            if abs(facing) < 0.9:
+                raise ValueError(f"{name}: a flat face is shaded as if it were rounded near {a}")
+        elif facing < 0:
+            raise ValueError(f"{name}: a face is inside out near {a}")
+
+
+def add_lathe(mesh, profile, segments, centre=(0.0, 0.0), uv=None, caps=False, inward=False):
     """Revolve (height, radius) points around the Z axis through `centre`.
+
+    The surface faces away from the axis whichever way the heights run; inward=True turns it to face the
+    axis, for the inside of a duct or nozzle. At one height (a flat disc or ring) it faces aft when the
+    radius grows. caps: True closes both ends, "top" only the last.
 
     uv: None maps the body texture by height and angle; a (u, v) pair is one flat colour; a function
     of height returns the (u, v) for that height."""
@@ -95,6 +132,7 @@ def add_lathe(mesh, profile, segments, centre=(0.0, 0.0), uv=None, caps=False):
     cx, cy = centre
     start = len(mesh.verts)
     faces = mesh.submeshes[0]
+    side = -1 if inward else 1
     for row, (height, radius) in enumerate(profile):
         low = profile[max(0, row - 1)]
         high = profile[min(len(profile) - 1, row + 1)]
@@ -104,15 +142,19 @@ def add_lathe(mesh, profile, segments, centre=(0.0, 0.0), uv=None, caps=False):
             t = math.tau * s / segments
             x, y = math.cos(t), math.sin(t)
             mesh.verts.append((cx + radius * x, cy + radius * y, height))
-            mesh.normals.append((x / n, y / n, -dr / n))
+            mesh.normals.append((side * x / n, side * y / n, -side * dr / n))
             mesh.uvs.append(uv_at(height) if uv else (s / segments, body_v(height)))
     for row in range(len(profile) - 1):
+        # Heights running downward would otherwise wind the band inside out.
+        turned = (profile[row + 1][0] < profile[row][0]) != inward
         for s in range(segments):
             lo = start + row * (segments + 1) + s
             hi = lo + segments + 1
-            faces.extend(((lo, lo + 1, hi), (lo + 1, hi + 1, hi)))
+            for a, b, c in ((lo, lo + 1, hi), (lo + 1, hi + 1, hi)):
+                faces.append((a, c, b) if turned else (a, b, c))
     if caps:
-        for end, direction in ((0, -1), (len(profile) - 1, 1)):
+        ends = ((0, -1), (len(profile) - 1, 1))
+        for end, direction in ends[1:] if caps == "top" else ends:
             height, radius = profile[end]
             centre_index = len(mesh.verts)
             mesh.verts.append((cx, cy, height))
@@ -131,18 +173,22 @@ def add_lathe(mesh, profile, segments, centre=(0.0, 0.0), uv=None, caps=False):
 def add_box(mesh, lo, hi, uv):
     """Axis-aligned box, faces wound both ways so it renders from any side."""
     (x0, y0, z0), (x1, y1, z1) = lo, hi
-    corners = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    add_solid(mesh, [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)], uv)
+
+
+def add_solid(mesh, corners, uv):
+    """A six-sided block from its corners, ordered as add_box orders them."""
     quads = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))
-    centre = tuple((a + b) / 2 for a, b in zip(lo, hi))
+    centre = tuple(sum(c[k] for c in corners) / 8 for k in range(3))
     faces = mesh.submeshes[0]
     for quad in quads:
         base = len(mesh.verts)
+        # Flat shading: every corner of a side points straight out of that side.
+        out = [sum(corners[i][k] for i in quad) / 4 - centre[k] for k in range(3)]
+        length = math.sqrt(sum(v * v for v in out)) or 1
         for i in quad:
-            c = corners[i]
-            mesh.verts.append(c)
-            d = [c[k] - centre[k] for k in range(3)]
-            length = math.sqrt(sum(v * v for v in d)) or 1
-            mesh.normals.append(tuple(v / length for v in d))
+            mesh.verts.append(corners[i])
+            mesh.normals.append(tuple(v / length for v in out))
             mesh.uvs.append(uv)
         faces.extend(((base, base + 1, base + 2), (base, base + 2, base + 3)))
         faces.extend(((base, base + 2, base + 1), (base, base + 3, base + 2)))
@@ -170,10 +216,22 @@ def add_plate(mesh, root_chord, tip_chord, span, sweep, thickness, uv):
         base = len(mesh.verts)
         for x, z, y in ((x0, z0, -half_t), (x1, z1, -half_t), (x1, z1, half_t), (x0, z0, half_t)):
             mesh.verts.append((x, y, z))
-            mesh.normals.append((z1 - z0, 0, x0 - x1))
+            length = math.hypot(x1 - x0, z1 - z0)
+            mesh.normals.append(((z0 - z1) / length, 0, (x1 - x0) / length))
             mesh.uvs.append(uv)
         faces.extend(((base, base + 1, base + 2), (base, base + 2, base + 3)))
         faces.extend(((base, base + 2, base + 1), (base, base + 3, base + 2)))
+
+
+def add_saddle(mesh, towards, gap_to_body, station, uv):
+    """A flat block from a booster's side to the body, `towards` being the unit (x, y) from the booster's
+    axis to the body's, `gap_to_body` the distance from that axis to the body's skin."""
+    ux, uy = towards
+    near, far = BOOSTER_RADIUS - 0.03, gap_to_body + 0.03
+    half = 0.09
+    corners = [(ux * reach - uy * across, uy * reach + ux * across, z)
+               for z in (station, station + 0.18) for across in (-half, half) for reach in (near, far)]
+    add_solid(mesh, corners, uv)
 
 
 def build_model(Mu, asset_dir):
@@ -189,6 +247,7 @@ def build_model(Mu, asset_dir):
         return obj
 
     def visible(obj, mesh, material_index=0):
+        check_mesh(obj.transform.name, mesh)
         obj.shared_mesh = mesh
         obj.renderer = Mu.MuRenderer()
         obj.renderer.materials = [material_index]
@@ -209,13 +268,17 @@ def build_model(Mu, asset_dir):
 
     body = node("Body")
     body_mesh = new_mesh(Mu)
-    add_lathe(body_mesh, BODY, 40, caps=True)
+    add_lathe(body_mesh, BODY, 40, caps="top")
+    # The tail is a ring around the open nozzle.
+    add_lathe(body_mesh, [(BASE, NOZZLE_RADIUS), (BASE, BODY[0][1])], 40, uv=swatch["steel"])
     visible(body, body_mesh)
     root.children.append(body)
-    # Nozzle insert with its own emissive material: the plugin makes it glow with exhaust temperature.
+    # Nozzle bore with its own emissive material: the plugin makes it glow with exhaust temperature.
     nozzle = node("NozzleGlow")
     nozzle_mesh = new_mesh(Mu)
-    add_lathe(nozzle_mesh, [(BASE - 0.02, 0.0), (BASE - 0.01, 0.5), (BASE + 0.3, 0.5)], 24, uv=swatch["dark"])
+    add_lathe(nozzle_mesh, [(BASE, NOZZLE_RADIUS), (BASE + 0.35, 0.40), (BASE + NOZZLE_DEPTH, 0.34)], 40,
+              uv=swatch["dark"], inward=True)
+    add_lathe(nozzle_mesh, [(BASE + NOZZLE_DEPTH, 0.0), (BASE + NOZZLE_DEPTH, 0.34)], 40, uv=swatch["dark"])
     visible(nozzle, nozzle_mesh, 1)
     root.children.append(nozzle)
     # Terrain-avoidance antenna probe ahead of the nose.
@@ -241,7 +304,7 @@ def build_model(Mu, asset_dir):
     scoop_mesh = new_mesh(Mu)
     add_lathe(scoop_mesh, POD, 28, centre=(0.0, POD_CENTRE_Y), uv=skin)
     add_lathe(scoop_mesh, [(INTAKE_LIP - 0.4, 0.0), (INTAKE_LIP - 0.02, 0.55), (INTAKE_LIP, 0.56)], 28,
-              centre=(0.0, POD_CENTRE_Y), uv=swatch["dark"])
+              centre=(0.0, POD_CENTRE_Y), uv=swatch["dark"], inward=True)
     add_lathe(scoop_mesh, [(INTAKE_LIP - 0.3, 0.34), (INTAKE_LIP + 0.25, 0.30), (INTAKE_LIP + 1.05, 0.0)], 20,
               centre=(0.0, POD_CENTRE_Y), uv=swatch["dark"])
     visible(scoop, scoop_mesh)
@@ -279,9 +342,17 @@ def build_model(Mu, asset_dir):
         booster = node(f"Booster{i}", position)
         mesh = new_mesh(Mu)
         add_lathe(mesh, booster_profile, 20, uv=swatch["white"], caps=True)
-        add_lathe(mesh, [(-0.25, 0.30), (0.0, 0.24)], 16, uv=swatch["dark"])
-        # Strut back to the body.
-        add_box(mesh, (-0.06, -0.06, 1.0), (0.06, 0.06, 1.3), swatch["steel"])
+        add_lathe(mesh, [(-0.25, 0.30), (0.0, 0.24)], 20, uv=swatch["dark"])
+        # The bell's inside, and a dark throat over the white end of the casing.
+        add_lathe(mesh, [(-0.25, 0.29), (-0.012, 0.23)], 20, uv=swatch["dark"], inward=True)
+        add_lathe(mesh, [(-0.012, 0.0), (-0.012, 0.23)], 20, uv=swatch["dark"])
+        # Clamp bands, and a saddle on each that meets the body.
+        towards = (-math.cos(t), -math.sin(t))
+        for station in CLAMP_STATIONS:
+            add_lathe(mesh, [(station - 0.01, BOOSTER_RADIUS), (station, BOOSTER_RADIUS + 0.015),
+                             (station + 0.18, BOOSTER_RADIUS + 0.015), (station + 0.19, BOOSTER_RADIUS)],
+                      20, uv=swatch["steel"])
+            add_saddle(mesh, towards, offset - RADIUS, station, swatch["steel"])
         visible(booster, mesh)
         col_mesh = new_mesh(Mu)
         add_lathe(col_mesh, [(0.0, BOOSTER_RADIUS), (BOOSTER_LENGTH, BOOSTER_RADIUS)], 8, caps=True)
@@ -334,6 +405,7 @@ def build_launch_pad(Mu, asset_dir):
         return obj
 
     def visible(obj, mesh):
+        check_mesh(obj.transform.name, mesh)
         obj.shared_mesh = mesh
         obj.renderer = Mu.MuRenderer()
         obj.renderer.materials = [0]
