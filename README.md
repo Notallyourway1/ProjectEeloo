@@ -5,6 +5,8 @@ Project Pluto, a nuclear ramjet cruise missile, as one part with its boosters, r
 core and a bombing-run autopilot built in, plus a ground launcher to fire it from. No other mods or DLC
 are needed.
 
+**[Flight manual](docs/FLIGHT-MANUAL.md):** step-by-step use, controls, limits and warnings.
+
 > **Status:** compiled and unit-tested, **not yet tested in game**. Expect tuning changes after the
 > first flights.
 

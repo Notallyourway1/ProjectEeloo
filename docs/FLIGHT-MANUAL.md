@@ -1,0 +1,308 @@
+# Project Pluto flight manual
+
+How to fly the SLAM, what it can't do, and what can go wrong.
+
+The numbers here come from the mod's code and part settings. Figures marked "calculated" assume stock
+Kerbin air at 288 K and are not measurements from flights. Much of the mod has **not been confirmed in
+game** yet (see [the last section](#not-yet-confirmed-in-game)).
+
+- [Read this first](#read-this-first)
+- [Quick start](#quick-start)
+- [Parts and building](#parts-and-building)
+- [Launch](#launch)
+- [Engine and reactor](#engine-and-reactor)
+- [Take-off autopilot](#take-off-autopilot)
+- [Bombing run](#bombing-run)
+- [Warheads](#warheads)
+- [Controls and action groups](#controls-and-action-groups)
+- [Limits](#limits)
+- [Hazards](#hazards)
+- [Troubleshooting](#troubleshooting)
+- [Settings you can change](#settings-you-can-change)
+- [Not yet confirmed in game](#not-yet-confirmed-in-game)
+
+## Read this first
+
+> **The manual "Release warhead" button has no safety lock.** It works on the launch pad. It only warns
+> you, then drops the warhead anyway. Auto-release and the bombing run hold unsafe releases; the button
+> and its action group do not.
+
+> **It cannot land.** It has no wheels or parachute. A hard impact with any warhead aboard sets off a
+> nuclear blast with a 500 m damage radius.
+
+> **The reactor is unshielded.** It kills kerbals near it: about 4 seconds at 100 m at full power.
+
+> **Auto-release drops the first warhead as soon as you switch it on** (if the release is safe).
+
+> **In a bombing run, "Release on target" is off by default.** With it off, warheads start dropping on
+> a timer as soon as the missile reaches run height, even if you have a target selected.
+
+> **Don't press "Jettison boosters" on the ground.** The ramjet makes no thrust at rest, so the missile
+> can't take off without them.
+
+## Quick start
+
+1. In the VAB, start a craft with **Project Pluto SLAM**.
+2. Attach **Project Pluto Launcher** under its belly (the side with the air scoop).
+3. Check the staging list: launcher and boosters in the same stage.
+4. Launch, then stage once.
+5. Let the take-off autopilot climb and cruise, or move the controls to take over.
+6. Pick a target, turn **Release on target** on, then choose **Commence bombing run**.
+
+## Parts and building
+
+Both parts are in the **Command** tab (search "pluto"). Career and Science modes unlock both with
+**Nuclear Propulsion**.
+
+| Part | Mass | Cost | What it is |
+|---|---|---|---|
+| Project Pluto SLAM | 30.5 t plus 12.75 t of booster fuel | 45,000 | The whole missile: boosters, reactor, ramjet, 16 warheads, probe core, antenna, reaction wheels, autopilot |
+| Project Pluto Launcher | 2 t | 1,500 | Cradle and tower that holds it until launch |
+
+- The missile is 26.8 m long and needs no other parts.
+- At about 45 t with the launcher, it is over the 18 t limit of a level 1 stock launch pad.
+- **Direction:** the missile flies toward the side its belly faced before tilting. Turn the missile
+  before attaching the launcher.
+- **Launch elevation:** 15–90°, default 45°, set in the launcher's menu in the VAB.
+- The tower length adjusts itself to reach the ground.
+- You can also place the launcher first and attach the missile to it.
+
+**Optional mods:** Waterfall with Stock Waterfall Effects gives a better exhaust plume. Waterfall also
+provides the light-bending ripple at the sound barrier.
+
+## Launch
+
+1. Before launch, check the **Autopilot** group: take-off autopilot on or off, and cruise height.
+2. If you will fly it yourself, set the throttle up first.
+3. Stage once. The boosters light, the missile slides off the cradle and the reactor starts warming up.
+4. The launcher blows itself up when the missile is 60 m away, or 3 s after release if the missile is
+   gone.
+5. The boosters burn for about 18–20 s. They can't be throttled or shut down.
+6. At burnout they drop off by themselves and the ramjet takes over.
+
+Keep other craft and kerbals well away from the launch site: the reactor is powering up as it leaves.
+
+## Engine and reactor
+
+The right-click menu's **Reactor and engine** group has two lines:
+
+- **Reactor:** state (Cold, Warming, Running, Scrammed, Breached), power and core temperature.
+- **Ramjet:** thrust, exhaust temperature, cooling air and inlet state.
+
+How it behaves:
+
+- The throttle sets how much reactor power you ask for.
+- Power is also capped by what the incoming air can cool. Slow or thin air means less power.
+- The ramjet burns no fuel and needs no oxygen. It only needs air moving through it.
+- The reactor warms up in about 20 s and produces 5 units of electricity a second.
+- **SCRAM** shuts it down. **Restart** works once the core is below 800 °C (about 5 s after a SCRAM
+  from full power, calculated).
+- An automatic SCRAM happens if the core passes 1,500 °C.
+- **Inlet unstart:** above Mach 4.5 the scoop loses 80% of its air. Slow below Mach 4.0 for 2 s to get
+  it back.
+
+## Take-off autopilot
+
+On by default. It starts when the boosters are lit and the missile is off the launcher.
+
+1. Flies straight for at least 1.5 s, until it reaches 80 m/s.
+2. Climbs toward the **Cruise height** (300–5,000 m above the ground ahead, default 1,000 m).
+3. After burnout, holds the climb to about level while below 400 m/s so the ramjet can build speed.
+4. Cruises at the **Cruise and run speed** (Mach 2–4, default 3), wings level.
+
+- It does not steer to a target. It flies on in the direction it was launched.
+- Moving pitch, yaw or roll (more than 5%) hands control to you at once. The throttle stays where the
+  autopilot had it.
+- It also ends if you switch it off, start a bombing run, leave the atmosphere, lose the reactor after
+  burnout, or load a save.
+- It turns SAS off while flying and turns it back on afterwards.
+- It only works once the missile is its own craft, with the missile as the root part.
+
+## Bombing run
+
+**To start it you need:** the reactor running (not still warming up), at least one warhead, and an
+altitude inside the atmosphere below 20 km.
+
+1. **Pick a target:** another craft, a planted flag or an active navigation waypoint. Or none, to fly
+   straight.
+2. Decide on **Release on target** (see below).
+3. Set **Run height** (100–500 m, default 150 m) and **Cruise and run speed**.
+4. **Commence bombing run.** It dives, then follows the terrain.
+
+| Release on target | Target | What happens |
+|---|---|---|
+| On | Selected | One warhead is thrown to land on the target, then the run ends |
+| On | None | A warhead every **Release interval** until none are left |
+| Off | Selected | Steers toward the target, but drops a warhead every **Release interval** from the moment it reaches run height |
+| Off | None | A warhead every **Release interval** along a straight line |
+
+- **Release interval:** 2–120 s, default 60 s. At Mach 3, 10 s is about 10 km.
+- On-target release only starts working out the throw within 20 km, and only releases if it can land
+  within 400 m to either side. Otherwise it keeps the warhead and keeps steering toward the target.
+- If an on-target release would leave the missile inside its own blast, **the run is aborted**.
+- The run also ends if you move the controls, choose **Abort bombing run**, the reactor stops, the
+  missile leaves the atmosphere, or you load a save.
+
+## Warheads
+
+- 16 warheads of 0.5 t each. The missile gets lighter with each release.
+- Each is tossed up (30 m/s) and back (10 m/s) from the top hatches.
+- It arms after 2 s and explodes when it hits the ground or water. If it never does, it explodes after
+  120 s, wherever it is.
+- Blast: 280 m fireball radius, 3 km cloud, **500 m damage radius**. Loaded craft and kerbals inside it
+  are destroyed. Space Center buildings are not damaged.
+- A release counts as unsafe if the missile would still be within 500 m when the warhead lands.
+  Fly fast and level before releasing by hand.
+- A blast that catches another Pluto does not set off its warheads.
+- Warheads still falling vanish if you quickload or leave the flight scene.
+
+## Controls and action groups
+
+| Right-click menu | Action group | Notes |
+|---|---|---|
+| Release warhead | yes | **No safety lock** |
+| Auto-release | Toggle auto-release | First drop is immediate; unsafe drops are held |
+| Release interval | – | 2–120 s |
+| Release on target (bombing run) | – | Off by default |
+| Commence bombing run | yes | |
+| Abort bombing run | yes | |
+| Take-off autopilot | – | Also settable in the VAB |
+| Cruise height | – | 300–5,000 m |
+| Run height | – | 100–500 m |
+| Cruise and run speed (Mach) | – | 2.0–4.0 |
+| SCRAM reactor | yes | |
+| Restart reactor | yes | Core below 800 °C |
+| Jettison boosters | yes | Emergency only, in flight |
+| Release missile (launcher) | yes | Normally done by staging |
+
+## Limits
+
+### Speed and height
+
+Thrust at full throttle, calculated, including the mod's 1.5 multiplier:
+
+| Mach | Speed at sea level | Sea level | Half sea-level air | A tenth of sea-level air |
+|---|---|---|---|---|
+| 0 | 0 m/s | none | none | none |
+| 0.25 | 85 m/s | 21 kN | 10 kN | 2 kN |
+| 0.5 | 170 m/s | 80 kN | 40 kN | 8 kN |
+| 0.8 | 272 m/s | 192 kN | 96 kN | 19 kN |
+| 1.2 | 408 m/s | 297 kN | 190 kN | 38 kN |
+| 2 | 681 m/s | 415 kN | 367 kN | 74 kN |
+| 3 | 1,021 m/s | 439 kN | 408 kN | 88 kN |
+| 4 | 1,361 m/s | 408 kN | 267 kN | 53 kN |
+| 4.5 (inlet limit) | 1,531 m/s | 165 kN | 82 kN | 16 kN |
+
+- **Minimum:** nothing at rest, weak below about Mach 0.7.
+- **Maximum:** keep below Mach 4.5. Thrust falls to nothing around Mach 4.7 at sea level.
+- **Height:** thrust fades as the air thins and stops above the atmosphere.
+- These are engine figures only. Top speed also depends on KSP's drag.
+
+### Structure and impact
+
+| Limit | Value |
+|---|---|
+| Impact tolerance | 12 m/s |
+| Maximum temperature | 2,000 K (skin 2,400 K) |
+| Reactor heat into the airframe at full power | about 1.2 MW |
+
+Watch the temperature gauge on long, fast, low flights.
+
+### Autopilot terrain following
+
+- It sees **terrain and sea only**: not buildings, trees or other craft.
+- It looks 5 km straight ahead in 250 m steps. Narrow peaks between steps, or hills to the side during
+  a turn, can be missed.
+- It plans on climbing no steeper than 8°. Cliffs and sharp mountains can be too much for it.
+- Limits: 30° climb, 15° dive, 60° bank, and it eases off above 6 g.
+- A low run height in mountains is a good way to lose the missile.
+
+### Time warp, saving and switching craft
+
+- Keep the missile as the craft you're flying. Stock KSP removes craft left flying in the atmosphere
+  once they are out of range.
+- Loading a save ends both autopilots.
+- The exhaust trail and falling warheads are not saved. Radiation doses and crash sites are.
+- Autopilots and effects have not been checked under physics time warp.
+
+### Power and control
+
+- Without the reactor you have the 200-unit battery. Reaction wheels drain it quickly.
+- The built-in antenna is small. Far away or very low, it may lose its CommNet link, which can cost you
+  control if your save requires a signal.
+
+## Hazards
+
+### Radiation
+
+Distance is the only protection: walls and parts don't shield. Calculated at full power:
+
+| Distance | Dose rate | Lethal dose (6 Sv) after |
+|---|---|---|
+| 10 m | 136 Sv/s | under 0.1 s |
+| 50 m | 5.4 Sv/s | 1 s |
+| 100 m | 1.4 Sv/s | 4 s |
+| 250 m | 0.22 Sv/s | 28 s |
+| 500 m | 0.054 Sv/s | 2 minutes |
+| 1 km | 0.014 Sv/s | 7 minutes |
+
+- Warnings appear at 0.1 Sv and 1 Sv. **Doses add up and never wear off.**
+- A kerbal on EVA who takes a lethal dose is destroyed.
+- Kerbals aboard the same craft as the missile are not dosed.
+- The **exhaust trail** doses kerbals under the flight path and fades over about five minutes.
+
+### Crashes
+
+- Hard impact on ground, water or a building with warheads aboard: one nuclear blast.
+- No blast with no warheads left, with KSP's **No Crash Damage** cheat on, or if the missile is lost by
+  overheating, another blast or hitting another craft.
+- A reactor destroyed above 10% power breaches and leaves a radiation source for 10 minutes.
+- **To crash with less harm:** SCRAM first, so there is no breach or radiation site. Dropping every
+  warhead first (a safe distance from anything you care about) also means no crash blast.
+
+### The sound barrier
+
+The vapour cone, ring and sonic boom are looks and sound only. They damage nothing.
+
+## Troubleshooting
+
+| Problem | Check |
+|---|---|
+| Can't find the launcher | **Command** tab, or search "pluto" |
+| Launches the wrong way | Turn the missile before attaching the launcher |
+| No thrust after burnout | Throttle up; is the reactor Running; speed above Mach 0.7; inlet not unstarted; still in the air |
+| "Bombing run needs the reactor running" | Wait until the reactor line says Running |
+| "Auto-release holding" | Too slow or low: climb or speed up |
+| "Core too hot to restart" | Wait a few seconds |
+| Inlet unstarted | Slow below Mach 4.0 and hold for 2 s |
+| Autopilot won't start | The missile must be off the launcher and be the root part |
+| Autopilot pitches or rolls the wrong way | Set `pitchSign` or `rollSign` to `-1` (below) |
+| No ripple at the sound barrier | Needs Waterfall |
+| Ripple looks wrong | Set `refractionStrength = 0` (below) |
+
+## Settings you can change
+
+Edit the files in `GameData/ProjectPluto/Parts/` with KSP closed.
+
+| File | Setting | Default | Effect |
+|---|---|---|---|
+| Pluto.cfg | `thrustMultiplier` | 1.5 | Ramjet strength |
+| Pluto.cfg | `electricRate` | 5 | Electricity from the reactor, units a second |
+| Pluto.cfg | `autoReleaseSeconds` | 60 | Starting release interval |
+| Pluto.cfg | `pitchSign`, `rollSign` | 1 | Flip an autopilot control |
+| Pluto.cfg | `vapourDepth` | 0.9 | Vapour cone thickness; 0 turns it off |
+| Pluto.cfg | `refractionStrength` | 0.25 | Light-bending ripple; 0 turns it off |
+| PlutoLaunchPad.cfg | `selfDestructDistance` | 60 | Distance in metres; 0 keeps the launcher |
+
+## Not yet confirmed in game
+
+These are built and covered by tests where possible, but have not been confirmed in flight:
+
+- The take-off and bombing-run autopilots, including the roll-direction fix.
+- The crash blast and the launcher blowing itself up.
+- The vapour cone, ring, ripple and sonic boom.
+- Flying on planets without oxygen.
+
+The rest has not been checked item by item in game either. Expect tuning changes. If something behaves
+differently from this manual, the game is right and the
+manual needs fixing.
