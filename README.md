@@ -78,6 +78,9 @@ These are gameplay choices, not history:
   impact (or after 120 s). A screen warning appears if a release is slow or low enough that the
   missile will still be inside the blast. Each burst is a 1 Mt effect scaled for Kerbin: about 280 m fireball radius, 3 km cloud,
   500 m damage radius. A nearby blast does not set off another missile's warheads.
+- **Crashing:** a missile that hits the ground, water or a building hard with at least one warhead
+  aboard goes off as one blast of the same size (real warheads would not). It does not with no
+  warheads left, with the "No Crash Damage" cheat on, or when it is lost some other way.
 - **The bombing-run autopilot.**
 - **The launcher:** a cradle and tower that tilts the missile to a set elevation and holds it until
   launch. The real SLAM's launch arrangement was never settled.

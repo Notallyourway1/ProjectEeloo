@@ -38,11 +38,13 @@ namespace ProjectPluto
         private Transform hatch;
         private bool lastAutoRelease;
         private bool holdingWarned;
+        private bool crashDetonated;
 
         public override string GetInfo() =>
             $"{PlutoConstants.WarheadCount} thermonuclear warheads, {PlutoConstants.WarheadMassT:0.#} t each " +
             "(historical sources give 14 to 26).\n" +
-            $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {PlutoConstants.DamageRadiusM:0} m damage radius).";
+            $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {PlutoConstants.DamageRadiusM:0} m damage radius).\n" +
+            "A crash with any warhead aboard sets off one blast of the same size.";
 
         public override void OnStart(StartState state)
         {
@@ -56,7 +58,45 @@ namespace ProjectPluto
                 if (nextAutoReleaseUT > now + autoReleaseSeconds)
                     nextAutoReleaseUT = now + autoReleaseSeconds;
             };
+            if (HighLogic.LoadedSceneIsFlight)
+            {
+                GameEvents.onCrash.Add(OnCrash);
+                GameEvents.onCrashSplashdown.Add(OnCrash);
+            }
             RefreshControls();
+        }
+
+        public void OnDestroy()
+        {
+            GameEvents.onCrash.Remove(OnCrash);
+            GameEvents.onCrashSplashdown.Remove(OnCrash);
+        }
+
+        // A missile that hits the ground, water or a building hard with warheads aboard goes off as one
+        // nuclear blast. KSP reports this from inside its collision handling, so the blast waits for the
+        // next physics step; the spot is held in the body's frame so it does not drift meanwhile.
+        private void OnCrash(EventReport report)
+        {
+            if (report.origin != part || !HighLogic.LoadedSceneIsFlight ||
+                !PlutoCrash.Detonates(warheadsLeft, CheatOptions.NoCrashDamage, crashDetonated))
+                return;
+            CelestialBody body = vessel != null ? vessel.mainBody : FlightGlobals.currentMainBody;
+            if (body == null)
+                return;
+            crashDetonated = true;
+
+            // Keep the view where it is rather than letting it close in on the wreck, inside the fireball.
+            if (vessel != null && PlutoCameraZoom.WatchedVessel() == vessel)
+                PlutoCameraZoom.Preserve();
+
+            var marker = new GameObject("Pluto crash");
+            marker.transform.position = part.transform.position;
+            PlutoFallingObject pending = PlutoFallingObject.Attach(marker, body, marker.transform.position, Vector3.zero);
+            pending.CustomUpdate = (obj, height) =>
+            {
+                PlutoBlast.Detonate(obj.WorldPosition, obj.Body, (float)PlutoConstants.DamageRadiusM);
+                return true;
+            };
         }
 
         public bool InFlight => HighLogic.LoadedSceneIsFlight && vessel != null && !vessel.packed;
