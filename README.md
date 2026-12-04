@@ -83,7 +83,8 @@ These are gameplay choices, not history:
   warheads left, with the "No Crash Damage" cheat on, or when it is lost some other way.
 - **The bombing-run autopilot.**
 - **The launcher:** a cradle and tower that tilts the missile to a set elevation and holds it until
-  launch. The real SLAM's launch arrangement was never settled.
+  launch, then blows itself up once the missile is 60 m away. The real SLAM's launch arrangement was
+  never settled.
 - The model's details. Its shape and paint follow Vought's 1/10 scale model and its cutaway drawing
   (copper forward body, white tail section, USAF star-and-bar insignia), but exact fin sizes, booster
   shape and positions are estimates from photos.
@@ -108,14 +109,15 @@ These are gameplay choices, not history:
    tilting, so turn the missile before attaching the launcher to choose the direction.
    Check the staging list: the launcher and the boosters should fire in the same stage. Launch, and
    the tower stands on the ground and holds the missile still. Stage once: the boosters fire, the
-   missile slides off the cradle, the launcher stays behind, and the reactor starts warming up.
+   missile slides off the cradle, the launcher blows itself up once the missile is clear, and the
+   reactor starts warming up.
 2. **Take-off autopilot.** On by default (**Autopilot** group of the right-click menu, in the VAB or in
    flight). Once the missile is off the launcher it flies straight for 1.5 s, then climbs toward the
    **Cruise height** (default 1,000 m above the ground ahead, 300–5,000 m) on full throttle. After the
    boosters drop off it holds about level until it passes Mach 1.2, so the ramjet can build speed,
    then finishes the climb and cruises there at the **Cruise and run speed** (default Mach 3). Touching
-   pitch, yaw or roll, switching it off, or starting the bombing run hands over at once. Switch it off
-   to fly the take-off yourself.
+   pitch, yaw or roll, switching it off, or starting the bombing run hands over at once. Your throttle
+   is left where the autopilot had it. Switch it off to fly the take-off yourself.
 3. **Booster burnout.** The boosters drop off by themselves, the reactor is at full power and the
    ramjet takes over. The **Reactor and engine** group of the right-click menu shows two lines: reactor
    state, power and core temperature; and ramjet thrust, exhaust temperature, cooling air and inlet

@@ -4,7 +4,7 @@ namespace ProjectPluto
 {
     // A ground launcher for the Pluto missile. Attached under the missile's belly in the editor, it tilts
     // the craft to the launch elevation, stands on a tower that reaches the ground, holds the missile
-    // still until staged, then lets go and stays behind on the ground.
+    // still until staged, then lets go and blows itself up once the missile is clear.
     public sealed class ModulePlutoLaunchPad : PartModule, IStageSeparator
     {
         // Physics layer of terrain and the KSC buildings (the stock clamp anchors to the same layer).
@@ -22,8 +22,16 @@ namespace ProjectPluto
             UI_FloatRange(minValue = 15f, maxValue = 90f, stepIncrement = 5f, scene = UI_Scene.Editor)]
         public float launchElevation = (float)PlutoLaunchGeometry.DefaultElevationDeg;
 
+        // Once released, the pad blows itself up when the missile is this far away; 0 keeps it standing.
+        [KSPField] public float selfDestructDistance = 60f;
+
         [KSPField(isPersistant = true)] public bool released;
         [KSPField(isPersistant = true)] public float towerLength = 4f;
+        [KSPField(isPersistant = true)] public uint missileId;
+
+        // Size of the stock explosion shown when the pad blows itself up.
+        private const float SelfDestructBang = 0.5f;
+        private double sinceRelease;
 
         private Transform rail, stand, tower, foot;
         private readonly System.Collections.Generic.List<Collider> colliders = new System.Collections.Generic.List<Collider>();
@@ -32,7 +40,8 @@ namespace ProjectPluto
 
         public override string GetInfo() =>
             "Ground launcher for Project Pluto. Attach it under the missile's belly; the craft tilts to the " +
-            "launch elevation set here. It holds the missile still until staged, then stays on the ground.";
+            "launch elevation set here. It holds the missile still until staged, then blows itself up once the " +
+            "missile is clear.";
 
         // Also sizes the tower on load: a launch puts the craft's lowest collider on the ground before
         // OnStart runs, and that should be the foot at its editor length.
@@ -84,9 +93,17 @@ namespace ProjectPluto
 
         private void OnEditorPartEvent(ConstructionEventType type, Part p)
         {
-            if (p == part && type == ConstructionEventType.PartAttached)
+            // Either way round: the launcher onto the missile, or the missile onto a launcher placed first.
+            if ((p == part || p.parent == part) && type == ConstructionEventType.PartAttached)
                 TiltCraft();
         }
+
+        // The part this pad launches: whatever it is attached to or, when the pad was placed first, the
+        // missile attached to it.
+        private Part Missile => part.parent != null ? part.parent : part.children.Find(IsMissile);
+
+        private static readonly System.Predicate<Part> IsMissile =
+            p => p.FindModuleImplementing<ModulePlutoReactor>() != null;
 
         [KSPEvent(guiActiveEditor = true, guiName = "Tilt craft to launch elevation")]
         public void TiltCraftEvent() => TiltCraft();
@@ -94,7 +111,7 @@ namespace ProjectPluto
         // Turns the whole craft about the missile so its nose is at launchElevation with this pad underneath.
         private void TiltCraft()
         {
-            Part missile = part.parent;
+            Part missile = Missile;
             Part root = EditorLogic.RootPart;
             if (missile == null || root == null)
                 return;
@@ -133,12 +150,15 @@ namespace ProjectPluto
         [KSPAction("Release missile")]
         public void ReleaseAction(KSPActionParam param) => Release();
 
-        // Lets the missile go. The pad keeps its ground anchor and stays where it is.
+        // Lets the missile go. The pad keeps its ground anchor and blows itself up once the missile is clear.
         public void Release()
         {
             if (released)
                 return;
             released = true;
+            Part missile = Missile;
+            missileId = missile != null ? missile.flightID : 0;
+            sinceRelease = 0;
             PlutoAudio.Play(part, PlutoAudio.Cue.LauncherRelease);
             if (part.parent != null)
                 part.decouple(0f);
@@ -170,6 +190,23 @@ namespace ProjectPluto
                 anchor.breakTorque = float.PositiveInfinity;
                 part.PermanentGroundContact = true;
             }
+            if (released)
+                CheckSelfDestruct();
+        }
+
+        private void CheckSelfDestruct()
+        {
+            sinceRelease += TimeWarp.fixedDeltaTime;
+            Part missile = missileId != 0 ? FlightGlobals.FindPartByID(missileId) : null;
+            bool found = missile != null && missile.State != PartStates.DEAD;
+            double distance = found ? (missile.transform.position - part.transform.position).magnitude : 0;
+            if (!PlutoPadRule.SelfDestructs(sinceRelease, found, distance, selfDestructDistance))
+                return;
+            // A launcher placed first in the editor still holds the camera and controls: pass them on.
+            if (found && vessel == FlightGlobals.ActiveVessel && missile.vessel != null && missile.vessel != vessel)
+                FlightGlobals.ForceSetActiveVessel(missile.vessel);
+            part.explosionPotential = SelfDestructBang;
+            part.explode();
         }
 
         // Stretches the tower down to the ground found under the stand.
@@ -184,10 +221,11 @@ namespace ProjectPluto
 
         public void LateUpdate()
         {
-            if (rail != null && part.parent != null)
+            Part missile = Missile;
+            if (rail != null && missile != null)
             {
                 // Keep the cradle along the missile, however the pad was turned when attached.
-                Vector3 axis = Vector3.ProjectOnPlane(part.parent.transform.up, part.transform.up);
+                Vector3 axis = Vector3.ProjectOnPlane(missile.transform.up, part.transform.up);
                 if (axis.sqrMagnitude > 1e-6f)
                     rail.rotation = Quaternion.LookRotation(axis, part.transform.up);
             }
@@ -236,7 +274,8 @@ namespace ProjectPluto
 
         private void OrientStand(Vector3 worldUp)
         {
-            Vector3 forward = Vector3.ProjectOnPlane(part.parent != null ? part.parent.transform.up : part.transform.forward, worldUp);
+            Part missile = Missile;
+            Vector3 forward = Vector3.ProjectOnPlane(missile != null ? missile.transform.up : part.transform.forward, worldUp);
             if (forward.sqrMagnitude < 1e-6f)
                 forward = Vector3.ProjectOnPlane(part.transform.forward, worldUp);
             if (forward.sqrMagnitude < 1e-6f)
