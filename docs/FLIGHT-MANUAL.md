@@ -27,8 +27,8 @@ game** yet (see [the last section](#not-yet-confirmed-in-game)).
 > you, then drops the warhead anyway. Auto-release and the bombing run hold unsafe releases; the button
 > and its action group do not.
 
-> **It cannot land.** It has no wheels or parachute. A hard impact with any warhead aboard sets off a
-> nuclear blast with a 500 m damage radius.
+> **It cannot land.** It has no wheels or parachute. However it is destroyed in flight, it goes off as a
+> nuclear blast with a 500 m damage radius, even with no warheads left.
 
 > **The reactor is unshielded.** It kills kerbals near it: about 4 seconds at 100 m at full power.
 
@@ -280,12 +280,15 @@ Distance is the only protection: walls and parts don't shield. Calculated at ful
 
 ### Crashes
 
-- Hard impact on ground, water or a building with warheads aboard: one nuclear blast.
-- No blast with no warheads left, with KSP's **No Crash Damage** cheat on, or if the missile is lost by
-  overheating, another blast or hitting another craft.
+- **However the missile is destroyed in flight, it goes off as one nuclear blast:** hitting the ground,
+  water, a building or another craft, overheating or breaking up. It does so even with no warheads left.
+- No blast with KSP's **No Crash Damage** cheat on, if the missile is caught in a warhead's blast, or if
+  you only recover, revert or terminate it.
+- **This includes accidents at the Space Center.** A missile destroyed on the runway or pad destroys
+  every craft within 500 m, permanently.
 - A reactor destroyed above 10% power breaches and leaves a radiation source for 10 minutes.
-- **To crash with less harm:** SCRAM first, so there is no breach or radiation site. Dropping every
-  warhead first (a safe distance from anything you care about) also means no crash blast.
+- **To crash with less harm:** SCRAM first, so there is no breach or radiation site. There is no way to
+  avoid the blast itself short of the cheat.
 
 ### The sound barrier
 

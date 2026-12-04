@@ -68,6 +68,7 @@ namespace ProjectPluto
                 if (p == null || p.State == PartStates.DEAD)
                     continue;
                 p.FindModuleImplementing<ModulePlutoReactor>()?.TriggerBreach();
+                p.FindModuleImplementing<ModulePlutoWarheads>()?.CaughtInBlast();
                 p.explode();
             }
             foreach (Vessel v in packedHit)

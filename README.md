@@ -88,9 +88,10 @@ These are gameplay choices, not history:
   missile will still be inside the blast. Each burst is a 1 Mt effect scaled for Kerbin: about 280 m fireball radius, 3 km cloud,
   500 m damage radius. It destroys every craft in range, including ones too far away to be loaded
   (permanently; a message names them). A nearby blast does not set off another missile's warheads.
-- **Crashing:** a missile that hits the ground, water or a building hard with at least one warhead
-  aboard goes off as one blast of the same size (real warheads would not). It does not with no
-  warheads left, with the "No Crash Damage" cheat on, or when it is lost some other way.
+- **Crashing:** however the missile is destroyed in flight (hitting the ground, water, a building or
+  another craft, overheating or breaking up), it goes off as one blast of the same size, even with no
+  warheads left (nothing real would). It does not with the "No Crash Damage" cheat on, or when a
+  warhead's blast is what destroys it.
 - **The bombing-run autopilot.**
 - **The launcher:** a cradle and tower that tilts the missile to a set elevation and holds it until
   launch, then blows itself up once the missile is 60 m away. The real SLAM's launch arrangement was

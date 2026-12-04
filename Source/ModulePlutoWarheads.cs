@@ -39,12 +39,13 @@ namespace ProjectPluto
         private bool lastAutoRelease;
         private bool holdingWarned;
         private bool crashDetonated;
+        private bool caughtInBlast;
 
         public override string GetInfo() =>
             $"{PlutoConstants.WarheadCount} thermonuclear warheads, {PlutoConstants.WarheadMassT:0.#} t each " +
             "(historical sources give 14 to 26).\n" +
             $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {PlutoConstants.DamageRadiusM:0} m damage radius).\n" +
-            "A crash with any warhead aboard sets off one blast of the same size.";
+            "However the missile is destroyed in flight, it goes off as one blast of the same size.";
 
         public override void OnStart(StartState state)
         {
@@ -58,27 +59,26 @@ namespace ProjectPluto
                 if (nextAutoReleaseUT > now + autoReleaseSeconds)
                     nextAutoReleaseUT = now + autoReleaseSeconds;
             };
+            // Part.Die fires this however the part is destroyed; KSP's crash events only cover hitting the
+            // ground, water or a building, not overheating, breaking up or hitting another craft.
             if (HighLogic.LoadedSceneIsFlight)
-            {
-                GameEvents.onCrash.Add(OnCrash);
-                GameEvents.onCrashSplashdown.Add(OnCrash);
-            }
+                GameEvents.onPartWillDie.Add(OnPartWillDie);
             RefreshControls();
         }
 
-        public void OnDestroy()
-        {
-            GameEvents.onCrash.Remove(OnCrash);
-            GameEvents.onCrashSplashdown.Remove(OnCrash);
-        }
+        public void OnDestroy() => GameEvents.onPartWillDie.Remove(OnPartWillDie);
 
-        // A missile that hits the ground, water or a building hard with warheads aboard goes off as one
-        // nuclear blast. KSP reports this from inside its collision handling, so the blast waits for the
-        // next physics step; the spot is held in the body's frame so it does not drift meanwhile.
-        private void OnCrash(EventReport report)
+        // Another warhead's blast is about to destroy this missile: it must not set one off in turn.
+        public void CaughtInBlast() => caughtInBlast = true;
+
+        // A missile destroyed in flight goes off as one nuclear blast. KSP reports this from inside its
+        // own destruction handling, so the blast waits for the next physics step; the spot is held in the
+        // body's frame so it does not drift meanwhile.
+        private void OnPartWillDie(Part dying)
         {
-            if (report.origin != part || !HighLogic.LoadedSceneIsFlight ||
-                !PlutoCrash.Detonates(warheadsLeft, CheatOptions.NoCrashDamage, crashDetonated))
+            if (dying != part || !HighLogic.LoadedSceneIsFlight ||
+                !PlutoCrash.Detonates(vessel != null && vessel.packed, CheatOptions.NoCrashDamage, crashDetonated,
+                    caughtInBlast))
                 return;
             CelestialBody body = vessel != null ? vessel.mainBody : FlightGlobals.currentMainBody;
             if (body == null)
