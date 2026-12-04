@@ -97,7 +97,7 @@ These are gameplay choices, not history:
    **Nuclear Propulsion**:
    - **Project Pluto SLAM** under **Command**: the missile. It is its own probe core with a built-in
      antenna, strong reaction wheels (120 kN·m pitch and yaw, 30 roll) and SAS, so it needs no other part.
-   - **Project Pluto Launcher** under **Structural**: the ground launcher.
+   - **Project Pluto Launcher**, also under **Command**: the ground launcher.
 
 ## Fly a mission
 
