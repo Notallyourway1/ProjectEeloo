@@ -28,6 +28,10 @@ namespace ProjectPluto
         [KSPField(isPersistant = true)] public bool released;
         [KSPField(isPersistant = true)] public float towerLength = 4f;
         [KSPField(isPersistant = true)] public uint missileId;
+        // Where the cradle and tower head were last put, in the part's frame, so that they load in place.
+        [KSPField(isPersistant = true)] public Vector3 standAt = new Vector3(0f, -(float)PlutoLaunchGeometry.StandDropM, 0f);
+        [KSPField(isPersistant = true)] public Vector3 railAt = Vector3.zero;
+        [KSPField(isPersistant = true)] public Quaternion railTurn = Quaternion.identity;
 
         // Size of the stock explosion shown when the pad blows itself up.
         private const float SelfDestructBang = 0.5f;
@@ -49,8 +53,35 @@ namespace ProjectPluto
         {
             base.OnLoad(node);
             FindTransforms();
+            if (stand != null)
+                stand.localPosition = standAt;
+            if (rail != null)
+            {
+                rail.localPosition = railAt;
+                rail.localRotation = railTurn;
+            }
             // A craft saved with a runaway tower would load with the missile far up out of sight.
             SetTower((float)PlutoLaunchGeometry.LoadedTowerLength(towerLength));
+        }
+
+        // Puts the cradle against the missile and the tower head behind it. Worked out from the missile,
+        // not from how the part sits: KSP attaches it the other way up from how the model was drawn.
+        private void MountOnMissile()
+        {
+            Part missile = Missile;
+            if (missile == null || !IsMissile(missile) || rail == null || stand == null)
+                return;
+            Vector3 nose = missile.transform.up, belly = missile.transform.forward;
+            Vector3 centre = missile.transform.position;
+            PlutoVec offset = ToVec(part.transform.position - centre);
+            Vector3 side = ToVector3(PlutoLaunchGeometry.CradleSide(ToVec(nose), ToVec(belly), offset));
+            rail.position = centre + ToVector3(PlutoLaunchGeometry.CradleOrigin(ToVec(nose), ToVec(belly), offset));
+            // The model's cradle opens toward its own +y: that goes toward the missile.
+            rail.rotation = Quaternion.LookRotation(nose, -side);
+            stand.position = rail.position + side * (float)PlutoLaunchGeometry.StandDropM;
+            railAt = rail.localPosition;
+            railTurn = rail.localRotation;
+            standAt = stand.localPosition;
         }
 
         private void FindTransforms()
@@ -119,10 +150,9 @@ namespace ProjectPluto
 
             Vector3 up = Vector3.up;
             Vector3 nose = missile.transform.up;
-            Vector3 padSide = Vector3.ProjectOnPlane(part.transform.position - missile.transform.position, nose);
-            if (padSide.sqrMagnitude < 1e-6f)
-                padSide = missile.transform.forward;
-            Vector3 belly = padSide.normalized;
+            // The side the cradle is on goes underneath: the belly itself when the launcher is near it.
+            Vector3 belly = ToVector3(PlutoLaunchGeometry.CradleSide(ToVec(nose), ToVec(missile.transform.forward),
+                ToVec(part.transform.position - missile.transform.position)));
 
             PlutoVec heading = PlutoLaunchGeometry.Heading(ToVec(nose), ToVec(belly), ToVec(up));
             PlutoLaunchGeometry.TargetAxes(launchElevation, heading, ToVec(up), out PlutoVec wantNose, out PlutoVec wantBelly);
@@ -215,6 +245,7 @@ namespace ProjectPluto
         {
             if (stand == null)
                 return;
+            MountOnMissile();
             OrientStand(Up());
             if (Physics.Raycast(stand.position, -Up(), out RaycastHit hit, GroundRayM, GroundMask))
                 SetTower((float)PlutoLaunchGeometry.FlightTowerLength(hit.distance));
@@ -222,14 +253,9 @@ namespace ProjectPluto
 
         public void LateUpdate()
         {
-            Part missile = Missile;
-            if (rail != null && missile != null)
-            {
-                // Keep the cradle along the missile, however the pad was turned when attached.
-                Vector3 axis = Vector3.ProjectOnPlane(missile.transform.up, part.transform.up);
-                if (axis.sqrMagnitude > 1e-6f)
-                    rail.rotation = Quaternion.LookRotation(axis, part.transform.up);
-            }
+            // Once let go, the launcher keeps the shape it had.
+            if (!released)
+                MountOnMissile();
             if (stand == null)
                 return;
             if (HighLogic.LoadedSceneIsFlight)

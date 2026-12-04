@@ -36,6 +36,36 @@ namespace ProjectPluto
             return length < 1e-9 ? new PlutoVec(1, 0, 0) : flat * (1 / length);
         }
 
+        // From this far off the missile's centre line the cradle clears the intake pod, and a booster riding
+        // between its rails.
+        public const double CradleRadiusM = 1.34;
+        // A launcher clicked within this angle of the belly is meant to go under it.
+        public const double BellySnapDeg = 45;
+        // The tower's head hangs this far behind the cradle.
+        public const double StandDropM = 0.6;
+
+        // Which side of the missile the cradle goes: the belly if the launcher was put near it, otherwise
+        // the side it was put on. nose and belly are the missile's own, offset runs from its centre to the
+        // launcher.
+        public static PlutoVec CradleSide(PlutoVec nose, PlutoVec belly, PlutoVec offset)
+        {
+            PlutoVec radial = offset - nose * PlutoVec.Dot(offset, nose);
+            double length = radial.Length;
+            if (length < 1e-6)
+                return belly;
+            radial = radial * (1 / length);
+            return PlutoVec.Dot(radial, belly) >= Math.Cos(BellySnapDeg * Math.PI / 180) ? belly : radial;
+        }
+
+        // Where the cradle sits, from the missile's centre: level with the launcher along the missile, on
+        // that side, and far enough out to clear it.
+        public static PlutoVec CradleOrigin(PlutoVec nose, PlutoVec belly, PlutoVec offset)
+        {
+            double along = PlutoVec.Dot(offset, nose);
+            double out_ = Math.Max((offset - nose * along).Length, CradleRadiusM);
+            return nose * along + CradleSide(nose, belly, offset) * out_;
+        }
+
         // Editor: tower length so the foot sits GroundClearanceM below the craft's lowest point.
         public static double EditorTowerLength(double pivotHeight, double craftLowest) =>
             Math.Max(MinTowerM, pivotHeight - craftLowest + GroundClearanceM - FootThicknessM);
