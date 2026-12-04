@@ -44,7 +44,8 @@ These are gameplay choices, not history:
   1.5 (`thrustMultiplier` in the part config). The result is about 190 kN at Mach 0.8 and 440 kN at
   Mach 3 at sea level (Tory II-C made about 170 kN at a simulated Mach 2.8), nothing at rest, less in
   thin air, and no thrust near Mach 4.8 at sea level (higher in colder air), where ram heating alone
-  brings the air to core temperature. Other planets' atmospheres use their own gas properties.
+  brings the air to core temperature. Other planets' atmospheres use their own gas properties, and no
+  oxygen is needed.
 - **Reactor governor and SCRAM:** power is limited to the heat the airflow can carry away. Power
   rises at 5% a second but control rods can cut it at up to 500% a second, so a sudden loss of air
   (inlet unstart, booster burnout) is ridden out; the core still shuts down (SCRAM) above 1,500 °C.

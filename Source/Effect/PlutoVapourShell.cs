@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace ProjectPluto
 {
-    // A cloud of condensed vapour drawn as nested see-through shells (see PlutoShockLook.CloudVertex):
+    // A cloud of condensed vapour drawn as nested see-through shells (see PlutoVapourField):
     // swept back for the cone around the missile, flat for the ring left at the sound barrier. All of it
     // is one colour, so the layers need no sorting. The caller places and turns the object; +y is the
     // flight direction.
@@ -18,6 +18,7 @@ namespace ProjectPluto
         private readonly Mesh mesh;
         private readonly Vector3[] vertices = new Vector3[PlutoShockLook.Layers * Rows * Segments];
         private readonly Color32[] colors = new Color32[PlutoShockLook.Layers * Rows * Segments];
+        private readonly PlutoVapourField field = new PlutoVapourField(Segments, Rows);
 
         public Transform Transform => node.transform;
 
@@ -76,23 +77,13 @@ namespace ProjectPluto
         {
             node.SetActive(true);
             Vector3 viewerLocal = node.transform.InverseTransformPoint(viewerWorld);
-            var viewer = new PlutoVec(viewerLocal.x, viewerLocal.y, viewerLocal.z);
+            field.Fill(innerRadius, outerRadius, halfAngleDeg, depth, time,
+                new PlutoVec(viewerLocal.x, viewerLocal.y, viewerLocal.z));
             byte red = (byte)(245 * brightness), green = (byte)(250 * brightness), blue = (byte)(255 * brightness);
-            int v = 0;
-            for (int layer = 0; layer < PlutoShockLook.Layers; layer++)
+            for (int v = 0; v < vertices.Length; v++)
             {
-                for (int row = 0; row < Rows; row++)
-                {
-                    double across = (double)row / (Rows - 1);
-                    for (int segment = 0; segment < Segments; segment++, v++)
-                    {
-                        double angle = segment * (2 * System.Math.PI / Segments);
-                        PlutoShockLook.CloudVertex(innerRadius, outerRadius, halfAngleDeg, depth, layer, across,
-                            angle, time, viewer, out PlutoVec position, out double alpha);
-                        vertices[v] = new Vector3((float)position.X, (float)position.Y, (float)position.Z);
-                        colors[v] = new Color32(red, green, blue, (byte)(255 * alpha + 0.5));
-                    }
-                }
+                vertices[v] = new Vector3(field.X[v], field.Y[v], field.Z[v]);
+                colors[v] = new Color32(red, green, blue, field.Alpha[v]);
             }
             mesh.vertices = vertices;
             mesh.colors32 = colors;
@@ -108,11 +99,14 @@ namespace ProjectPluto
             Object.Destroy(mesh);
         }
 
+        // The star lighting the scene. Planet packs can add more stars, and then the first body is not
+        // necessarily the one in the sky.
+        internal static CelestialBody Star => Sun.Instance != null ? Sun.Instance.sun : null;
+
         // Brightness of the vapour at a place: dim at night, as it has no light of its own.
         internal static double LightAt(CelestialBody body, Vector3 world)
         {
-            CelestialBody sun = FlightGlobals.Bodies != null && FlightGlobals.Bodies.Count > 0
-                ? FlightGlobals.Bodies[0] : null;
+            CelestialBody sun = Star;
             if (sun == null || sun == body)
                 return 1;
             Vector3d up = ((Vector3d)world - body.position).normalized;

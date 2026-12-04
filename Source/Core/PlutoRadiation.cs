@@ -11,6 +11,10 @@ namespace ProjectPluto
         public static double DoseRate(double powerMW, double distanceM) =>
             PlutoConstants.DoseK * (powerMW / PlutoConstants.ReactorMaxMW) / Math.Max(distanceM * distanceM, 1);
 
+        // How much of a step of dt seconds ending at now came before a source expired.
+        public static double ExposureSeconds(double now, double dt, double expiresUT) =>
+            Math.Max(0, Math.Min(now, expiresUT) - (now - dt));
+
         // The highest threshold passed when a total dose goes from `before` to `after`.
         public static Threshold Crossed(double before, double after)
         {

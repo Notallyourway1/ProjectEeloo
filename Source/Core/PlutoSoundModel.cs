@@ -80,8 +80,8 @@ namespace ProjectPluto
             distanceM <= Math.Max(0, secondsSinceBurst) * SpeedOfSound(speedOfSound);
 
         // The front has spread past hearing range: nobody can hear it any more.
-        public static bool BoomExpired(double secondsSinceBurst, double speedOfSound) =>
-            secondsSinceBurst * SpeedOfSound(speedOfSound) > MaxHearRangeM;
+        public static bool BoomExpired(double secondsSinceBurst, double speedOfSound, double rangeM = MaxHearRangeM) =>
+            secondsSinceBurst * SpeedOfSound(speedOfSound) > rangeM;
 
         public static double SpeedOfSound(double measured) => measured > 1 ? measured : FallbackSpeedOfSound;
 

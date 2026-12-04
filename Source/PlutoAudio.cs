@@ -283,7 +283,8 @@ namespace ProjectPluto
 
                 if (!b.Playing)
                 {
-                    if (PlutoSoundModel.BoomExpired(age, speed) || here != b.Body)
+                    double range = b.Sonic ? PlutoSoundModel.SonicRangeM : PlutoSoundModel.MaxHearRangeM;
+                    if (PlutoSoundModel.BoomExpired(age, speed, range) || here != b.Body)
                     {
                         booms.RemoveAt(i);
                         continue;

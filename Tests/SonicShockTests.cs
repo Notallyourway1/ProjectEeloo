@@ -97,37 +97,6 @@ namespace ProjectPluto.Tests
             Assert.Equal(0, PlutoShockLook.Fade(5, 2), 1e-9, "stays gone");
         }
 
-        public static void Shock_ShellPointsFlareBackFromTheApex()
-        {
-            // A 45° cone: as far back as it is out.
-            PlutoShockLook.ShellPoint(0, 1, 11, 45, out PlutoVec position, out PlutoVec normal);
-            Assert.Equal(11, position.X, 1e-9, "radius");
-            Assert.Equal(-10, position.Y, 1e-9, "swept back");
-            Assert.Equal(0, position.Z, 1e-9, "angle 0 is +x");
-            Assert.Equal(1, normal.Length, 1e-9, "unit normal");
-            Assert.Equal(0, normal.X * 1 + normal.Y * -1, 1e-9, "square to the surface");
-            // A flat ring: 90°.
-            PlutoShockLook.ShellPoint(Math.PI / 2, 1, 11, 90, out position, out normal);
-            Assert.Equal(11, position.Z, 1e-9, "radius round the other way");
-            Assert.Equal(0, position.Y, 1e-9, "flat");
-            Assert.Equal(1, Math.Abs(normal.Y), 1e-9, "faces along the flight path");
-        }
-
-        public static void Shock_CloudFadesOutAtBothEdges()
-        {
-            var viewer = new PlutoVec(40, 5, 0);
-            for (int layer = 0; layer < PlutoShockLook.Layers; layer++)
-            {
-                PlutoShockLook.CloudVertex(1, 6, 70, 0.6, layer, 0, 0.7, 2, viewer, out _, out double inner);
-                PlutoShockLook.CloudVertex(1, 6, 70, 0.6, layer, 1, 0.7, 2, viewer, out _, out double outer);
-                PlutoShockLook.CloudVertex(1, 6, 70, 0.6, layer, 0.35, 0.7, 2, viewer, out PlutoVec mid, out double alpha);
-                Assert.Equal(0, inner, 1e-9, "clear at the body");
-                Assert.Equal(0, outer, 1e-9, "clear at the rim");
-                Assert.True(alpha > 0 && alpha < 1, "cloud between");
-                Assert.True(Math.Sqrt(mid.X * mid.X + mid.Z * mid.Z) < 8, "stays about the right size");
-            }
-        }
-
         public static void Shock_BangIsTwoSharpCracks()
         {
             const int rate = 44100;

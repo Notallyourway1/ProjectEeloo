@@ -194,7 +194,8 @@ namespace ProjectPluto
             // The readout shows what the engine delivers, not what the air could give a shut-down one.
             thrustKN = pushing ? (float)(thrustN / 1000) : 0f;
             SetRamjetLevel(pushing ? (float)PlutoSoundModel.RamjetLevel(air.ThrustN, 1) : 0f);
-            RecordTrail(air.ThrustN);
+            // No exhaust, no trail: a shut-down engine leaves none even while air still heats in the reactor.
+            RecordTrail(pushing ? air.ThrustN : 0);
             double heatKW = PlutoReactorModel.StructureHeatKW(Model.PowerMW, Model.CoreTempC);
             if (heatKW > 0 && Model.State != PlutoReactorState.Breached)
                 part.AddThermalFlux(heatKW);

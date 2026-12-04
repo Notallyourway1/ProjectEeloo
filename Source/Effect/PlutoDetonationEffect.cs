@@ -633,10 +633,11 @@ namespace ProjectPluto
         private Vector3 LocalSunDirection()
         {
             Vector3 fallback = new Vector3(0.6f, 0.65f, 0.3f).normalized;
-            if (FlightGlobals.Bodies == null || FlightGlobals.Bodies.Count == 0 || FlightGlobals.Bodies[0] == null)
+            CelestialBody sun = PlutoVapourShell.Star;
+            if (sun == null)
                 return fallback;
 
-            Vector3d toSun = FlightGlobals.Bodies[0].position - (Vector3d)transform.position;
+            Vector3d toSun = sun.position - (Vector3d)transform.position;
             if (toSun.sqrMagnitude < 1d)
                 return fallback;
 

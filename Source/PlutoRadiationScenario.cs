@@ -172,16 +172,16 @@ namespace ProjectPluto
             for (int i = breaches.Count - 1; i >= 0; i--)
             {
                 Breach b = breaches[i];
+                // At high time warp a step can run well past the end: count only the part before it.
+                double exposed = PlutoRadiation.ExposureSeconds(now, dt, b.ExpiresUT);
                 if (b.ExpiresUT <= now)
-                {
                     breaches.RemoveAt(i);
-                    continue;
-                }
-                if (b.BodyIndex < 0 || b.BodyIndex >= FlightGlobals.Bodies.Count)
+                if (exposed <= 0 || b.BodyIndex < 0 || b.BodyIndex >= FlightGlobals.Bodies.Count)
                     continue;
                 CelestialBody body = FlightGlobals.Bodies[b.BodyIndex];
                 Vector3 position = body.GetWorldSurfacePosition(b.Latitude, b.Longitude, b.Altitude);
-                IrradiateFrom(body, position, PlutoConstants.ReactorMaxMW * PlutoConstants.BreachStrength, dt, null);
+                IrradiateFrom(body, position, PlutoConstants.ReactorMaxMW * PlutoConstants.BreachStrength, exposed,
+                    null);
             }
         }
 

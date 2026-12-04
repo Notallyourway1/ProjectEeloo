@@ -436,14 +436,16 @@ namespace ProjectPluto
         private void Finish()
         {
             Post(run.Message);
-            status = run.Phase == PlutoRunPhase.Done ? "Complete" : "Aborted";
             if (warheads != null && runOwnsAutoRelease)
                 warheads.autoRelease = false;
             runOwnsAutoRelease = false;
-            if (run.Phase == PlutoRunPhase.Done)
+            bool done = run.Phase == PlutoRunPhase.Done;
+            if (done)
                 levelOffLeft = LevelOffSeconds;
             else
                 Detach();
+            // After Detach, which writes "Manual control" over it.
+            status = done ? "Complete" : "Aborted";
             RefreshControls();
         }
 
