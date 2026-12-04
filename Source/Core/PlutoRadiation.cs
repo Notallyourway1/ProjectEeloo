@@ -15,6 +15,11 @@ namespace ProjectPluto
         public static double ExposureSeconds(double now, double dt, double expiresUT) =>
             Math.Max(0, Math.Min(now, expiresUT) - (now - dt));
 
+        // What to start a respawn with, from a part's crewRespawnTime, as stock reads it: positive is the
+        // part's own time, 0 (the usual) the difficulty setting's time (-1), negative no respawn (null).
+        public static double? RespawnPeriod(double partRespawnTime) =>
+            partRespawnTime > 0 ? partRespawnTime : partRespawnTime == 0 ? -1 : (double?)null;
+
         // The highest threshold passed when a total dose goes from `before` to `after`.
         public static Threshold Crossed(double before, double after)
         {

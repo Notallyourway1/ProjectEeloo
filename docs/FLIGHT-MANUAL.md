@@ -163,7 +163,9 @@ altitude inside the atmosphere below 20 km.
 - The run also ends if you move the controls, choose **Abort bombing run**, the reactor stops, the
   missile leaves the atmosphere, or you load a save. With **Release on target** on, it also ends if the
   target is lost, and **Auto-release** is switched off when the run starts.
-- Only the miss along the ground counts, so a target on a hill is fine.
+- Only the miss along the ground counts, so a target on a hill is fine. Nothing is thrown at a plane or
+  a station: the target must be on or near the ground.
+- With **Release on target** on and only a target on another planet selected, the run does not start.
 
 ## Warheads
 

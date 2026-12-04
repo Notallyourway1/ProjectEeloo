@@ -123,6 +123,14 @@ namespace ProjectPluto
                 return;
             }
 
+            // A target elsewhere is ignored; going on would drop warheads on the timer, not what was asked.
+            if (warheads != null && warheads.releaseOnTarget && !FindTarget(vessel.mainBody).Has
+                && HasTargetElsewhere(vessel.mainBody))
+            {
+                Post("Bombing run not started: the target is not on this planet.");
+                return;
+            }
+
             // The bombing run takes over from the take-off autopilot.
             if (takeoff != null)
                 Detach();
@@ -399,6 +407,12 @@ namespace ProjectPluto
         {
             if (warheads.releaseOnTarget && target.Has)
             {
+                // No timer alongside the throw, even one started before the target was picked.
+                if (warheads.autoRelease)
+                    warheads.autoRelease = runOwnsAutoRelease = false;
+                // Keep steering toward a plane or station, but there is nothing on the ground to hit.
+                if (!target.Reachable)
+                    return;
                 double ahead = Vector3d.Dot(target.Position - position, track);
                 if (frame % PredictEveryFrames != 0 || ahead > PredictRangeM)
                     return;
@@ -432,6 +446,18 @@ namespace ProjectPluto
             public Vector3d Position;
             // Equal for the same target, null for none.
             public object Key;
+            // On or near the ground, so a warhead can be thrown at it.
+            public bool Reachable;
+        }
+
+        // Something is selected as a target, but on another planet or moon, or is one.
+        private bool HasTargetElsewhere(CelestialBody body)
+        {
+            ITargetable t = vessel.targetObject;
+            if (t is CelestialBody || (t != null && t.GetVessel() != null && t.GetVessel().mainBody != body))
+                return true;
+            NavWaypoint nav = NavWaypoint.fetch;
+            return nav != null && nav.IsActive && nav.Body != body;
         }
 
         private RunTarget FindTarget(CelestialBody body)
@@ -441,7 +467,13 @@ namespace ProjectPluto
             ITargetable t = vessel.targetObject;
             if (t != null && t.GetTransform() != null && !(t is CelestialBody)
                 && (t.GetVessel() == null || t.GetVessel().mainBody == body))
-                return new RunTarget { Has = true, Position = t.GetTransform().position, Key = t };
+            {
+                Vector3d at = t.GetTransform().position;
+                Vessel other = t.GetVessel();
+                bool reachable = other == null || PlutoTossTrigger.CanBeHit(other.LandedOrSplashed,
+                    body.GetAltitude(at) - TerrainAsl(body, at));
+                return new RunTarget { Has = true, Position = at, Key = t, Reachable = reachable };
+            }
             NavWaypoint nav = NavWaypoint.fetch;
             if (nav != null && nav.IsActive && nav.Body == body)
             {
@@ -453,6 +485,7 @@ namespace ProjectPluto
                     // A waypoint's altitude is above the terrain, whose height it keeps separately.
                     Position = body.GetWorldSurfacePosition(nav.Latitude, nav.Longitude, nav.Height + nav.Altitude),
                     Key = waypointKey,
+                    Reachable = true,
                 };
             }
             return new RunTarget { Has = false };

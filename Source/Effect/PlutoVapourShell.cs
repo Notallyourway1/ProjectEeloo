@@ -90,7 +90,12 @@ namespace ProjectPluto
             mesh.RecalculateBounds();
         }
 
-        internal void Hide() => node.SetActive(false);
+        internal void Hide()
+        {
+            // At a scene change the cloud, an object of its own, can already be gone.
+            if (node != null)
+                node.SetActive(false);
+        }
 
         internal void Release()
         {

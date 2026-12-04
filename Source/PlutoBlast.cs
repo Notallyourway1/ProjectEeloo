@@ -69,7 +69,7 @@ namespace ProjectPluto
             var crew = new List<ProtoCrewMember>(v.GetVesselCrew());
             if (crew.Count > 0)
             {
-                double respawnSeconds = v.rootPart != null ? v.rootPart.crewRespawnTime : 7200;
+                double respawnSeconds = v.rootPart != null ? v.rootPart.crewRespawnTime : 0;
                 v.MurderCrew();
                 foreach (ProtoCrewMember kerbal in crew)
                     PlutoRadiationScenario.RespawnIfSet(kerbal, respawnSeconds);

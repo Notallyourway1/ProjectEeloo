@@ -150,18 +150,18 @@ namespace ProjectPluto
                 seat.RemoveCrewmember(kerbal);
             // Die announces the death itself; announcing it again would take the reputation penalty twice.
             kerbal.Die();
-            if (seat != null)
-                RespawnIfSet(kerbal, seat.crewRespawnTime);
+            RespawnIfSet(kerbal, seat != null ? seat.crewRespawnTime : 0);
             v.CrewListSetDirty();
             GameEvents.onVesselCrewWasModified.Fire(v);
         }
 
         // What stock does for a kerbal lost with a part when "missing crews respawn" is on.
-        internal static void RespawnIfSet(ProtoCrewMember kerbal, double seconds)
+        internal static void RespawnIfSet(ProtoCrewMember kerbal, double partRespawnTime)
         {
             Game game = HighLogic.CurrentGame;
-            if (game != null && game.Parameters.Difficulty.MissingCrewsRespawn)
-                kerbal.StartRespawnPeriod(seconds);
+            double? period = PlutoRadiation.RespawnPeriod(partRespawnTime);
+            if (game != null && game.Parameters.Difficulty.MissingCrewsRespawn && period.HasValue)
+                kerbal.StartRespawnPeriod(period.Value);
         }
 
         private static void Message(string text) =>

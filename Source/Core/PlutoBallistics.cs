@@ -113,6 +113,11 @@ namespace ProjectPluto
         private double previousAlong;
         private bool fired;
 
+        // A warhead lands on the ground, so only a target on it or just above it is worth throwing at; not
+        // the spot under a plane or a station.
+        public static bool CanBeHit(bool landedOrSplashed, double heightAboveGroundM) =>
+            landedOrSplashed || heightAboveGroundM < PlutoConstants.TossMaxCrossTrackM;
+
         public bool ShouldRelease(PlutoVec predictedImpact, PlutoVec target, PlutoVec trackDir, PlutoVec up)
         {
             if (fired)
