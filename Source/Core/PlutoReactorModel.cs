@@ -66,6 +66,14 @@ namespace ProjectPluto
                 Scram();
         }
 
+        // On-rails time warp has no airflow or thrust to work from: a core that is off still cools, and
+        // one that is running is held as it was.
+        public void CoolOnRails(double dt)
+        {
+            if (!IsPowered)
+                Update(dt, 0, 0);
+        }
+
         // Power wanted this frame. During the boost the reactor warms to full power whatever the throttle
         // (design ruling); a restart in flight follows the throttle and the airflow like normal running.
         public static double Demand(PlutoReactorState state, bool boostersAttached, double throttle, double airflowFraction) =>

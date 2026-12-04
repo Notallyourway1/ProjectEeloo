@@ -142,6 +142,10 @@ namespace ProjectPluto
             {
                 // On-rails time warp: no thrust, so no engine sound left hanging at its last level.
                 SetRamjetLevel(0);
+                Model.CoolOnRails(TimeWarp.fixedDeltaTime);
+                coreTempC = (float)Model.CoreTempC;
+                if (!Model.IsPowered)
+                    stateText = PlutoReadout.Reactor(StateNames[(int)Model.State], false, 0, coreTempC);
                 return;
             }
 

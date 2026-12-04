@@ -408,11 +408,14 @@ namespace ProjectPluto
 
         private RunTarget FindTarget(CelestialBody body)
         {
+            // Only things on this planet: a target or waypoint left on a moon would steer the run at the sky,
+            // or at the same latitude and longitude here.
             ITargetable t = vessel.targetObject;
-            if (t != null && t.GetTransform() != null && !(t is CelestialBody))
+            if (t != null && t.GetTransform() != null && !(t is CelestialBody)
+                && (t.GetVessel() == null || t.GetVessel().mainBody == body))
                 return new RunTarget { Has = true, Position = t.GetTransform().position };
             NavWaypoint nav = NavWaypoint.fetch;
-            if (nav != null && nav.IsActive)
+            if (nav != null && nav.IsActive && nav.Body == body)
                 return new RunTarget
                 {
                     Has = true,
