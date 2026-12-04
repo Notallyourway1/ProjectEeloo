@@ -30,7 +30,7 @@ namespace ProjectPluto.Tests
             double firedAt = double.NaN;
             for (double x = 4000; x <= 6000; x += 100)
             {
-                if (trigger.ShouldRelease(new PlutoVec(x, 0, 0), target, track))
+                if (trigger.ShouldRelease(new PlutoVec(x, 0, 0), target, track, new PlutoVec(0, 1, 0)))
                 {
                     fired++;
                     firedAt = x;
@@ -45,7 +45,8 @@ namespace ProjectPluto.Tests
             var trigger = new PlutoTossTrigger();
             bool fired = false;
             for (double x = 4000; x <= 6000; x += 100)
-                fired |= trigger.ShouldRelease(new PlutoVec(x, 0, 1000), new PlutoVec(5000, 0, 0), new PlutoVec(1, 0, 0));
+                fired |= trigger.ShouldRelease(new PlutoVec(x, 0, 1000), new PlutoVec(5000, 0, 0), new PlutoVec(1, 0, 0),
+                    new PlutoVec(0, 1, 0));
             Assert.True(!fired, "never fires on a 1 km miss");
         }
 

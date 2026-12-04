@@ -43,6 +43,24 @@ namespace ProjectPluto
             vel = vel + accel * dt;
         }
 
+        // A falling object's whole physics step. Time warp can hand over minutes at once, so a long step is
+        // taken in short ones that stop at the ground. Returns the height above ground at the end.
+        public const double MaxFallStepSeconds = 0.5;
+        private const int MaxFallSteps = 400;
+
+        public static double Fall(ref PlutoVec pos, ref PlutoVec vel, Func<PlutoVec, PlutoVec> gravity,
+            double dragPerM, double dt, Func<PlutoVec, double> heightAboveGround)
+        {
+            int steps = (int)Math.Max(1, Math.Min(MaxFallSteps, Math.Ceiling(dt / MaxFallStepSeconds)));
+            double height = double.PositiveInfinity;
+            for (int i = 0; i < steps && height > 0; i++)
+            {
+                Step(ref pos, ref vel, gravity(pos), dragPerM, dt / steps);
+                height = heightAboveGround(pos);
+            }
+            return height;
+        }
+
         // Warhead velocity at release: the missile's velocity plus a toss up and backward from the hatch.
         public static PlutoVec TossVelocity(PlutoVec missileVelocity, PlutoVec up)
         {
@@ -95,12 +113,14 @@ namespace ProjectPluto
         private double previousAlong;
         private bool fired;
 
-        public bool ShouldRelease(PlutoVec predictedImpact, PlutoVec target, PlutoVec trackDir)
+        public bool ShouldRelease(PlutoVec predictedImpact, PlutoVec target, PlutoVec trackDir, PlutoVec up)
         {
             if (fired)
                 return false;
 
             PlutoVec offset = target - predictedImpact;
+            // Only the miss along the ground counts: a target up a hill or mast is not off to one side.
+            offset = offset - up * PlutoVec.Dot(offset, up);
             double along = PlutoVec.Dot(offset, trackDir);
             double cross = (offset - trackDir * along).Length;
             bool crossed = hasPrevious && previousAlong > 0 && along <= 0;

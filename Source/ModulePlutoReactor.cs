@@ -57,6 +57,8 @@ namespace ProjectPluto
         private float ramjetIsp;
         private PlutoExhaustTrail trail;
         private readonly PlutoInlet inlet = new PlutoInlet();
+        // Saved so that reloading does not quietly restart an unstarted inlet.
+        [KSPField(isPersistant = true)] public bool inletUnstarted;
         private float glowTempC = (float)PlutoConstants.AmbientC;
         private ModulePlutoBoosters boosters;
         private bool breachHandled;
@@ -89,6 +91,7 @@ namespace ProjectPluto
         {
             base.OnStart(state);
             boosters = part.FindModuleImplementing<ModulePlutoBoosters>();
+            inlet.Restore(!inletUnstarted);
             foreach (ModuleEnginesFX engine in part.FindModulesImplementing<ModuleEnginesFX>())
             {
                 if (engine.engineID == ramjetEngineID)
@@ -166,6 +169,7 @@ namespace ProjectPluto
                     ScreenMessages.PostScreenMessage("Inlet restarted.", 3f, ScreenMessageStyle.UPPER_CENTER);
                     break;
             }
+            inletUnstarted = !inlet.Started;
             double area = PlutoConstants.IntakeAreaM2 * inlet.CaptureFactor;
 
             // How much heat the rammed air can carry away decides cooling; the same physics gives thrust.
@@ -311,6 +315,9 @@ namespace ProjectPluto
             groupDisplayName = PlutoReadout.GroupTitle)]
         public void Restart()
         {
+            // The action group reaches here whatever the reactor is doing.
+            if (Model.State != PlutoReactorState.Scrammed)
+                return;
             if (Model.CoreTempC >= PlutoConstants.RestartTempC)
             {
                 ScreenMessages.PostScreenMessage(

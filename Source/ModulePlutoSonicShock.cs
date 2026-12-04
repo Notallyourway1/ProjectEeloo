@@ -41,17 +41,13 @@ namespace ProjectPluto
 
         public void LateUpdate()
         {
-            double strength = Flying && vapourDepth > 0
+            // Not in the map view, where the cloud cannot be seen.
+            double strength = Flying && vapourDepth > 0 && !MapView.MapIsEnabled
                 ? PlutoShockLook.VapourStrength(vessel.mach, vessel.atmDensity) : 0;
             Camera camera = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
             if (strength <= 0.002 || camera == null)
             {
-                if (showing)
-                {
-                    front?.Hide();
-                    rear?.Hide();
-                    showing = false;
-                }
+                HideCloud();
                 return;
             }
 
@@ -87,6 +83,19 @@ namespace ProjectPluto
             Vector3 velocity = vessel.srf_velocity;
             return velocity.sqrMagnitude > 1f ? velocity.normalized : part.transform.up;
         }
+
+        private void HideCloud()
+        {
+            if (!showing)
+                return;
+            front?.Hide();
+            rear?.Hide();
+            showing = false;
+        }
+
+        // A wrecked missile's part can be switched off rather than destroyed: the cloud, which is not its
+        // child, would then hang in the air.
+        public void OnDisable() => HideCloud();
 
         public void OnDestroy()
         {

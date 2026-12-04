@@ -18,6 +18,9 @@ namespace ProjectPluto
         public Func<PlutoFallingObject, double, bool> CustomUpdate;
 
         private Quaternion localRotation;
+        // Made once, so falling allocates nothing each step.
+        private Func<PlutoVec, PlutoVec> gravity;
+        private Func<PlutoVec, double> groundHeight;
 
         public static PlutoFallingObject Attach(GameObject go, CelestialBody body, Vector3 worldPosition,
             Vector3 surfaceVelocity)
@@ -75,10 +78,15 @@ namespace ProjectPluto
 
             double dt = TimeWarp.fixedDeltaTime;
             Age += dt;
-            PlutoBallistics.Step(ref LocalPosition, ref LocalVelocity, Gravity(Body, LocalPosition), DragPerM, dt);
+            if (gravity == null)
+            {
+                gravity = p => Gravity(Body, p);
+                groundHeight = p => HeightAboveGround(Body, p);
+            }
+            double height = PlutoBallistics.Fall(ref LocalPosition, ref LocalVelocity, gravity, DragPerM, dt,
+                groundHeight);
             PlaceTransform();
 
-            double height = HeightAboveGround(Body, LocalPosition);
             if (CustomUpdate != null)
             {
                 if (CustomUpdate(this, height))

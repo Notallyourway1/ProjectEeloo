@@ -11,6 +11,13 @@ namespace ProjectPluto
         public bool Started { get; private set; } = true;
         public double CaptureFactor => Started ? 1 : PlutoConstants.UnstartCapture;
 
+        // Puts back a saved state.
+        public void Restore(bool started)
+        {
+            Started = started;
+            slowFor = 0;
+        }
+
         public Change Update(double dt, double mach)
         {
             if (Started)

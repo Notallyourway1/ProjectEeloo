@@ -142,7 +142,11 @@ namespace ProjectPluto
             {
                 GameObject copy = Instantiate(booster.gameObject, booster.position, booster.rotation);
                 foreach (Collider c in copy.GetComponentsInChildren<Collider>(true))
+                {
+                    // Destroy waits for the end of the frame; a physics step must not meet it first.
+                    c.enabled = false;
                     Destroy(c);
+                }
                 // Debris must not keep the booster's flame and smoke.
                 foreach (Transform child in copy.GetComponentsInChildren<Transform>(true))
                 {

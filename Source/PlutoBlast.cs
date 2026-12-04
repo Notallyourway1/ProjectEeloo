@@ -58,8 +58,23 @@ namespace ProjectPluto
             foreach (Vessel v in packedHit)
             {
                 if (v != null && v.state != Vessel.State.DEAD)
-                    v.Die();
+                    Destroy(v);
             }
+        }
+
+        // Vessel.Die on a loaded craft leaves its crew listed as aboard something that no longer exists,
+        // so they are killed first.
+        private static void Destroy(Vessel v)
+        {
+            var crew = new List<ProtoCrewMember>(v.GetVesselCrew());
+            if (crew.Count > 0)
+            {
+                double respawnSeconds = v.rootPart != null ? v.rootPart.crewRespawnTime : 7200;
+                v.MurderCrew();
+                foreach (ProtoCrewMember kerbal in crew)
+                    PlutoRadiationScenario.RespawnIfSet(kerbal, respawnSeconds);
+            }
+            v.Die();
         }
 
         // Far-away bursts are drawn with fewer smoke puffs: the detail cannot be seen.

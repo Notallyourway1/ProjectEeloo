@@ -51,6 +51,8 @@ namespace ProjectPluto
 
         private PlutoRunController run;
         private readonly PlutoTossTrigger toss = new PlutoTossTrigger();
+        private readonly PlutoTargetWatch targetWatch = new PlutoTargetWatch();
+        private System.Tuple<double, double> waypointKey;
         private PlutoPid pitchPid, rollPid, throttlePid;
         private ModulePlutoWarheads warheads;
         private ModulePlutoReactor reactor;
@@ -125,11 +127,18 @@ namespace ProjectPluto
             if (takeoff != null)
                 Detach();
             toss.Reset();
+            targetWatch.Reset();
             runOwnsAutoRelease = false;
             levelOffLeft = 0;
             Attach();
             runActive = true;
             Post(run.Message);
+            // A timer left running would drop more warheads during a run meant to throw one.
+            if (warheads != null && warheads.releaseOnTarget && warheads.autoRelease && FindTarget(vessel.mainBody).Has)
+            {
+                warheads.autoRelease = false;
+                Post("Auto-release switched off: this run throws one warhead at the target.");
+            }
             RefreshControls();
         }
 
@@ -138,6 +147,12 @@ namespace ProjectPluto
         {
             if (!attached || takeoff != null || run == null)
                 return;
+            // The run is already over and only levelling off: just hand the controls back.
+            if (levelOffLeft > 0)
+            {
+                Detach();
+                return;
+            }
             run.Abort("Bombing run aborted.");
             Finish();
         }
@@ -326,6 +341,16 @@ namespace ProjectPluto
             }
 
             RunTarget target = FindTarget(body);
+            PlutoTargetChange change = targetWatch.Update(target.Key);
+            if (change == PlutoTargetChange.Changed)
+                toss.Reset();
+            else if (change == PlutoTargetChange.Lost && warheads != null && warheads.releaseOnTarget)
+            {
+                // Carrying on would start dropping warheads on the timer, wherever the missile happens to be.
+                run.Abort("Bombing run aborted: target lost.");
+                Finish();
+                return;
+            }
             double? heading = PlutoRunController.HeadingToTarget(target.Has, target.Has
                 ? SignedAngle(track, Vector3d.Exclude(up, target.Position - position).normalized, up) : 0);
             FlyTo(s, run.TargetFlightPathDeg, heading, up, velocity, track, dt);
@@ -380,7 +405,8 @@ namespace ProjectPluto
                 PlutoVec impact = warheads.PredictImpactBodyRelative();
                 PlutoVec targetLocal = PlutoFallingObject.ToLocalPoint(body, target.Position);
                 PlutoVec trackLocal = PlutoFallingObject.ToLocalVector(body, track);
-                if (!toss.ShouldRelease(impact, targetLocal, trackLocal))
+                PlutoVec upLocal = targetLocal * (1 / Math.Max(targetLocal.Length, 1));
+                if (!toss.ShouldRelease(impact, targetLocal, trackLocal, upLocal))
                     return;
                 if (warheads.ReleaseWarhead(onlyIfSafe: true))
                     run.NotifyReleasedOnTarget();
@@ -404,6 +430,8 @@ namespace ProjectPluto
         {
             public bool Has;
             public Vector3d Position;
+            // Equal for the same target, null for none.
+            public object Key;
         }
 
         private RunTarget FindTarget(CelestialBody body)
@@ -413,14 +441,20 @@ namespace ProjectPluto
             ITargetable t = vessel.targetObject;
             if (t != null && t.GetTransform() != null && !(t is CelestialBody)
                 && (t.GetVessel() == null || t.GetVessel().mainBody == body))
-                return new RunTarget { Has = true, Position = t.GetTransform().position };
+                return new RunTarget { Has = true, Position = t.GetTransform().position, Key = t };
             NavWaypoint nav = NavWaypoint.fetch;
             if (nav != null && nav.IsActive && nav.Body == body)
+            {
+                if (waypointKey == null || waypointKey.Item1 != nav.Latitude || waypointKey.Item2 != nav.Longitude)
+                    waypointKey = System.Tuple.Create(nav.Latitude, nav.Longitude);
                 return new RunTarget
                 {
                     Has = true,
-                    Position = body.GetWorldSurfacePosition(nav.Latitude, nav.Longitude, nav.Altitude),
+                    // A waypoint's altitude is above the terrain, whose height it keeps separately.
+                    Position = body.GetWorldSurfacePosition(nav.Latitude, nav.Longitude, nav.Height + nav.Altitude),
+                    Key = waypointKey,
                 };
+            }
             return new RunTarget { Has = false };
         }
 

@@ -55,6 +55,25 @@ namespace ProjectPluto
 
     public enum PlutoRunPhase { Idle, Dive, Follow, Done, Aborted }
 
+    public enum PlutoTargetChange { Same, Changed, Lost }
+
+    // Notices the bombing target being swapped or disappearing. The key is anything that is equal for
+    // the same target, and null for no target.
+    public sealed class PlutoTargetWatch
+    {
+        private object current;
+
+        public PlutoTargetChange Update(object key)
+        {
+            if (Equals(key, current))
+                return PlutoTargetChange.Same;
+            current = key;
+            return key == null ? PlutoTargetChange.Lost : PlutoTargetChange.Changed;
+        }
+
+        public void Reset() => current = null;
+    }
+
     public sealed class PlutoRunController
     {
         // Vertical acceleration the flight path may ask for when levelling off (1.5 g), and the time

@@ -161,7 +161,9 @@ altitude inside the atmosphere below 20 km.
   within 400 m to either side. Otherwise it keeps the warhead and keeps steering toward the target.
 - If an on-target release would leave the missile inside its own blast, **the run is aborted**.
 - The run also ends if you move the controls, choose **Abort bombing run**, the reactor stops, the
-  missile leaves the atmosphere, or you load a save.
+  missile leaves the atmosphere, or you load a save. With **Release on target** on, it also ends if the
+  target is lost, and **Auto-release** is switched off when the run starts.
+- Only the miss along the ground counts, so a target on a hill is fine.
 
 ## Warheads
 
