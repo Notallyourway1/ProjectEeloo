@@ -40,6 +40,17 @@ namespace ProjectPluto
         public static double EditorTowerLength(double pivotHeight, double craftLowest) =>
             Math.Max(MinTowerM, pivotHeight - craftLowest + GroundClearanceM - FootThicknessM);
 
+        // Longer than any craft needs; a saved tower beyond this is damage and is cut to it.
+        public const double MaxLoadedTowerM = 30;
+
+        public static double LoadedTowerLength(double saved) =>
+            Math.Max(MinTowerM, Math.Min(MaxLoadedTowerM, saved));
+
+        // Adds one collider to the search for the craft's lowest point. The launcher's own colliders never
+        // count: the tower would reach below its own foot and grow without end.
+        public static double LowestPoint(double lowestSoFar, double colliderBottom, bool onLauncher) =>
+            onLauncher ? lowestSoFar : Math.Min(lowestSoFar, colliderBottom);
+
         // Flight: tower length for the measured distance from the pivot to the ground.
         public static double FlightTowerLength(double groundDistance) =>
             Math.Max(MinTowerM, groundDistance - FootThicknessM);

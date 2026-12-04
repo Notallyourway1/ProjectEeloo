@@ -84,8 +84,13 @@ namespace ProjectPluto
             }
             else
                 trail.line.enabled = false;
+            // The planet it hangs from outlives the scene, so a revert or quickload would keep the old
+            // flight's trail, radiation and all.
+            GameEvents.onGameSceneLoadRequested.Add(trail.OnSceneLoad);
             return trail;
         }
+
+        private void OnSceneLoad(GameScenes scene) => Destroy(gameObject);
 
         // Drops a trail point when due, and keeps the line's head at the nozzle.
         public void Record(Vector3 worldPosition, double powerMW, double now)
@@ -109,6 +114,7 @@ namespace ProjectPluto
 
         private void OnDestroy()
         {
+            GameEvents.onGameSceneLoadRequested.Remove(OnSceneLoad);
             if (material != null)
                 Destroy(material);
         }

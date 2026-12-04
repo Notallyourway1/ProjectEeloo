@@ -49,7 +49,8 @@ namespace ProjectPluto
         {
             base.OnLoad(node);
             FindTransforms();
-            SetTower(towerLength);
+            // A craft saved with a runaway tower would load with the missile far up out of sight.
+            SetTower((float)PlutoLaunchGeometry.LoadedTowerLength(towerLength));
         }
 
         private void FindTransforms()
@@ -264,8 +265,13 @@ namespace ProjectPluto
                 p.GetComponentsInChildren(false, colliders);
                 foreach (Collider c in colliders)
                 {
-                    if (c.enabled && !c.isTrigger)
-                        lowest = Mathf.Min(lowest, c.bounds.min.y);
+                    if (!c.enabled || c.isTrigger)
+                        continue;
+                    // Child parts hang under their parent in the editor, so searching the missile also
+                    // turns up this launcher's tower and foot.
+                    Part owner = c.GetComponentInParent<Part>();
+                    bool onLauncher = owner != null && owner.FindModuleImplementing<ModulePlutoLaunchPad>() != null;
+                    lowest = (float)PlutoLaunchGeometry.LowestPoint(lowest, c.bounds.min.y, onLauncher);
                 }
             }
             if (!float.IsInfinity(lowest))
