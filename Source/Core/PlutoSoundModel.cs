@@ -26,6 +26,36 @@ namespace ProjectPluto
         // the thrust multiplier).
         public const double RamjetFullSoundKN = 300;
 
+        // The sonic boom: two sharp cracks (the bow and tail shocks), then a short rumble.
+        public const double SecondCrackSeconds = 0.14;
+        public const double SonicBoomSeconds = 0.6;
+        public const double SonicRangeM = 6000;
+        public const double SonicHalfLoudnessM = 600;
+
+        // The boom's waveform at t seconds, given a noise value from -1 to 1.
+        public static double SonicBoomSample(double t, double noise)
+        {
+            double sample = Crack(t, noise) + 0.85 * Crack(t - SecondCrackSeconds, noise);
+            return Math.Max(-1, Math.Min(1, sample));
+        }
+
+        private static double Crack(double t, double noise)
+        {
+            if (t < 0)
+                return 0;
+            double snap = Math.Min(1, t / 0.001) * Math.Exp(-t / 0.018)
+                * (0.75 * Math.Cos(2 * Math.PI * 55 * t) + 0.25 * noise);
+            return snap + 0.25 * Math.Min(1, t / 0.01) * Math.Exp(-t / 0.09) * noise;
+        }
+
+        public static double SonicLoudness(double distanceM)
+        {
+            if (distanceM >= SonicRangeM)
+                return 0;
+            double near = 1 / (1 + Math.Pow(Math.Max(0, distanceM) / SonicHalfLoudnessM, 1.2));
+            return near * Math.Min(1, (SonicRangeM - distanceM) / (0.2 * SonicRangeM));
+        }
+
         // 0..1 loudness of a blast heard distanceM away.
         public static double BoomLoudness(double distanceM)
         {
