@@ -143,8 +143,8 @@ On by default. It starts when the boosters are lit and the missile is off the la
 **To start it you need:** the reactor running (not still warming up), at least one warhead, and an
 altitude inside the atmosphere below 20 km.
 
-1. **Pick a target:** another craft, a planted flag or an active navigation waypoint. Or none, to fly
-   straight.
+1. **Pick a target:** another craft, a planted flag or an active navigation waypoint on the same
+   planet. Or none, to fly straight. Targets on other planets and moons are ignored.
 2. Decide on **Release on target** (see below).
 3. Set **Run height** (100–500 m, default 150 m) and **Cruise and run speed**.
 4. **Commence bombing run.** It dives, then follows the terrain.
