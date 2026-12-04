@@ -28,7 +28,7 @@ game** yet (see [the last section](#not-yet-confirmed-in-game)).
 > and its action group do not.
 
 > **It cannot land.** It has no wheels or parachute. However it is destroyed in flight, it goes off as a
-> nuclear blast with a 500 m damage radius, even with no warheads left.
+> nuclear blast with a 1.5 km damage radius (adjustable), even with no warheads left.
 
 > **The reactor is unshielded.** It kills kerbals near it: about 4 seconds at 100 m at full power.
 
@@ -173,16 +173,30 @@ altitude inside the atmosphere below 20 km.
 - Each is tossed up (30 m/s) and back (10 m/s) from the top hatches.
 - It arms after 2 s and explodes when it hits the ground or water. If it never does, it explodes after
   120 s, wherever it is.
-- Blast: 280 m fireball radius, 3 km cloud, **500 m damage radius**. Craft and kerbals inside it are
-  destroyed, including craft too far from you to be loaded; a message names those. Space Center
-  buildings are not damaged.
-- **This is permanent.** A base, flag or parked craft within 500 m of any warhead is gone, whether or
-  not you could see it. A crash blast does the same.
-- **To switch destruction off:** pause menu → **Settings** → the **Difficulty** button → **Project
-  Pluto** → **Blasts destroy craft**. It is on by default and saved with each game. Off, blasts are only looks
-  and sound; radiation still applies, and an unsafe release is still held.
-- A release counts as unsafe if the missile would still be within 500 m when the warhead lands.
-  Fly fast and level before releasing by hand.
+- Blast: 280 m fireball radius, 3 km cloud, **1.5 km damage radius** (adjustable). Craft and kerbals
+  inside it are destroyed, including craft too far from you to be loaded; a message names those. Space
+  Center buildings are not damaged. The visible shockwave rolls out farther than the damage does.
+- **This is permanent.** A base, flag or parked craft within the damage radius of any warhead is gone,
+  whether or not you could see it. A crash blast does the same.
+- **Settings:** pause menu → **Settings** → the **Difficulty** button → **Project Pluto**. Saved with
+  each game.
+  - **Blasts destroy craft** (on by default). Off, blasts are only looks and sound; radiation still
+    applies, and an unsafe release is still held.
+  - **Damage radius** (500 m to 5 km, default 1.5 km).
+- A release counts as unsafe if the missile would still be within the damage radius when the warhead
+  lands. Fly fast and level before releasing by hand.
+
+**A bigger damage radius limits bombing.** How far the missile is from the impact when the warhead
+lands (sea level on Kerbin); a release is held, or an on-target run aborted, if the damage radius is
+bigger than this:
+
+| Run height | Mach 2 | Mach 2.5 | Mach 3 | Mach 4 |
+|---|---|---|---|---|
+| 150 m | 1.2 km | 1.7 km | 2.3 km | 3.7 km |
+| 300 m | 1.7 km | 2.5 km | 3.3 km | 5.3 km |
+| 500 m | 2.4 km | 3.4 km | 4.6 km | 7.3 km |
+
+At the default 1.5 km, fly Mach 2.5 or faster at 150 m. Mach 2 needs 300 m or more.
 - A blast that catches another Pluto does not set off its warheads.
 - Warheads still falling vanish if you quickload or leave the flight scene.
 
@@ -288,10 +302,10 @@ Distance is the only protection: walls and parts don't shield. Calculated at ful
 - No blast with KSP's **No Crash Damage** cheat on, if the missile is caught in a warhead's blast, or if
   you only recover, revert or terminate it.
 - **This includes accidents at the Space Center.** A missile destroyed on the runway or pad destroys
-  every craft within 500 m, permanently.
+  every craft within the damage radius (1.5 km by default), permanently.
 - A reactor destroyed above 10% power breaches and leaves a radiation source for 10 minutes.
-- **To crash with less harm:** SCRAM first, so there is no breach or radiation site. There is no way to
-  avoid the blast itself short of the cheat.
+- **To crash with less harm:** SCRAM first, so there is no breach or radiation site. To keep the blast
+  from destroying anything, switch **Blasts destroy craft** off.
 
 ### The sound barrier
 

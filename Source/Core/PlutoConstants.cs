@@ -59,7 +59,10 @@ namespace ProjectPluto
         // 1 Mt effect sizes on Kerbin.
         public const double FireballRadiusM = 280;
         public const double CloudTopM = 3000;
-        public const double DamageRadiusM = 500;
+        // What a blast destroys: this far by default, adjustable in the game settings.
+        public const double DamageRadiusM = 1500;
+        public const double DamageRadiusMinM = 500;
+        public const double DamageRadiusMaxM = 5000;
 
         // Bombing run.
         public const double RunHeightM = 150;

@@ -16,8 +16,18 @@ namespace ProjectPluto
             "including craft too far away to be loaded. Off: the blast is only looks and sound.")]
         public bool blastsDestroy = true;
 
+        [GameParameters.CustomIntParameterUI("Damage radius (m)", minValue = (int)PlutoConstants.DamageRadiusMinM,
+            maxValue = (int)PlutoConstants.DamageRadiusMaxM, stepSize = 250, toolTip =
+            "How far from a blast craft are destroyed. Beyond about 2 km, bombing runs at the default height " +
+            "and speed are held because the missile would be caught too.")]
+        public int damageRadiusM = (int)PlutoConstants.DamageRadiusM;
+
+        private static PlutoSettings Current => HighLogic.CurrentGame?.Parameters.CustomParams<PlutoSettings>();
+
         // On unless switched off, also where there is no game to ask.
-        public static bool BlastsDestroy =>
-            HighLogic.CurrentGame?.Parameters.CustomParams<PlutoSettings>()?.blastsDestroy ?? true;
+        public static bool BlastsDestroy => Current?.blastsDestroy ?? true;
+
+        public static double DamageRadius =>
+            PlutoBlastRule.Radius(Current?.damageRadiusM ?? PlutoConstants.DamageRadiusM);
     }
 }

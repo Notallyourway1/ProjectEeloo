@@ -44,7 +44,7 @@ namespace ProjectPluto
         public override string GetInfo() =>
             $"{PlutoConstants.WarheadCount} thermonuclear warheads, {PlutoConstants.WarheadMassT:0.#} t each " +
             "(historical sources give 14 to 26).\n" +
-            $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {PlutoConstants.DamageRadiusM:0} m damage radius).\n" +
+            $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {PlutoConstants.DamageRadiusM:0} m damage radius by default).\n" +
             "However the missile is destroyed in flight, it goes off as one blast of the same size.";
 
         public override void OnStart(StartState state)
@@ -94,7 +94,7 @@ namespace ProjectPluto
             PlutoFallingObject pending = PlutoFallingObject.Attach(marker, body, marker.transform.position, Vector3.zero);
             pending.CustomUpdate = (obj, height) =>
             {
-                PlutoBlast.Detonate(obj.WorldPosition, obj.Body, (float)PlutoConstants.DamageRadiusM);
+                PlutoBlast.Detonate(obj.WorldPosition, obj.Body, (float)PlutoSettings.DamageRadius);
                 return true;
             };
         }
@@ -170,7 +170,7 @@ namespace ProjectPluto
                 Vector3 burst = obj.WorldPosition;
                 if (height < 0)
                     burst += (burst - (Vector3)obj.Body.position).normalized * (float)-height;
-                PlutoBlast.Detonate(burst, obj.Body, (float)PlutoConstants.DamageRadiusM);
+                PlutoBlast.Detonate(burst, obj.Body, (float)PlutoSettings.DamageRadius);
                 return true;
             };
 
@@ -209,7 +209,8 @@ namespace ProjectPluto
         {
             PlutoVec impact = Predict(body, position, tossVelocity, out double fallTime);
             PlutoVec missileVelocity = PlutoFallingObject.ToLocalVector(body, vessel.srf_velocity);
-            return PlutoBallistics.MissileInsideBlast(position, missileVelocity, impact, fallTime, PlutoConstants.DamageRadiusM);
+            return PlutoBallistics.MissileInsideBlast(position, missileVelocity, impact, fallTime,
+                PlutoSettings.DamageRadius);
         }
 
         private static double DragPerM(double density) => SeaLevelDragPerM * Math.Max(0, density) / SeaLevelDensity;
