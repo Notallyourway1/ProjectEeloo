@@ -166,7 +166,11 @@ namespace ProjectPluto
             {
                 if (!fuse.Update(TimeWarp.fixedDeltaTime, height))
                     return false;
-                PlutoBlast.Detonate(obj.WorldPosition, obj.Body, (float)PlutoConstants.DamageRadiusM);
+                // A step covers tens of metres: put a burst that ended below the surface back on it.
+                Vector3 burst = obj.WorldPosition;
+                if (height < 0)
+                    burst += (burst - (Vector3)obj.Body.position).normalized * (float)-height;
+                PlutoBlast.Detonate(burst, obj.Body, (float)PlutoConstants.DamageRadiusM);
                 return true;
             };
 
@@ -181,13 +185,11 @@ namespace ProjectPluto
         }
 
         // Where a warhead released now would land, in the body's own frame.
-        public PlutoVec PredictImpactBodyRelative() => PredictImpactBodyRelative(out _);
-
-        private PlutoVec PredictImpactBodyRelative(out double fallTime)
+        public PlutoVec PredictImpactBodyRelative()
         {
             CelestialBody body = vessel.mainBody;
             ReleaseState(body, out _, out PlutoVec position, out PlutoVec localVelocity);
-            return Predict(body, position, localVelocity, out fallTime);
+            return Predict(body, position, localVelocity, out _);
         }
 
         private PlutoVec Predict(CelestialBody body, PlutoVec position, PlutoVec localVelocity, out double fallTime) =>

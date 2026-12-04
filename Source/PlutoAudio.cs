@@ -219,6 +219,8 @@ namespace ProjectPluto
             Vessel active = FlightGlobals.ActiveVessel;
             Vector3 listener = ListenerPosition(active, inCabin);
             Transform view = ViewTransform();
+            // There may be no active craft: the one the player was flying can be what just blew up.
+            CelestialBody here = active != null ? active.mainBody : FlightGlobals.currentMainBody;
             for (int i = booms.Count - 1; i >= 0; i--)
             {
                 Boom b = booms[i];
@@ -229,7 +231,7 @@ namespace ProjectPluto
 
                 if (!b.Playing)
                 {
-                    if (PlutoSoundModel.BoomExpired(age, speed) || active == null || active.mainBody != b.Body)
+                    if (PlutoSoundModel.BoomExpired(age, speed) || here != b.Body)
                     {
                         booms.RemoveAt(i);
                         continue;
@@ -237,7 +239,8 @@ namespace ProjectPluto
                     if (!PlutoSoundModel.BoomArrived(distance, age, speed))
                         continue;
                     // A listener above the air hears nothing.
-                    if (ListenerInVacuum(active, listener) || PlutoSoundModel.BoomLoudness(distance) <= 0.001)
+                    if (PlutoDetonationEffect.IsVacuum(b.Body, b.Body.GetAltitude(listener))
+                        || PlutoSoundModel.BoomLoudness(distance) <= 0.001)
                     {
                         booms.RemoveAt(i);
                         continue;
@@ -324,12 +327,6 @@ namespace ProjectPluto
         {
             Camera camera = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
             return camera != null ? camera.transform : null;
-        }
-
-        private static bool ListenerInVacuum(Vessel active, Vector3 listener)
-        {
-            CelestialBody body = active.mainBody;
-            return PlutoDetonationEffect.IsVacuum(body, body.GetAltitude(listener));
         }
 
         // ---- Geiger counter ----------------------------------------------------------------------

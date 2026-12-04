@@ -94,7 +94,11 @@ namespace ProjectPluto
             PlutoAudio.ReportActiveDose(activeStepSv);
             activeStepSv = 0;
             for (int i = 0; i < dying.Count; i++)
+            {
+                // A respawned kerbal starts clean; keeping the old total would make them immune.
+                doses.Remove(dying[i].Value.name);
                 Kill(dying[i].Key, dying[i].Value);
+            }
             dying.Clear();
         }
 

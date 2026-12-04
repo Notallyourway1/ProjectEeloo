@@ -34,12 +34,6 @@ namespace ProjectPluto
             return Clamp(kp * error + ki * integral + kd * derivative);
         }
 
-        public void Reset()
-        {
-            integral = 0;
-            hasLast = false;
-        }
-
         private double Clamp(double v) => v < min ? min : v > max ? max : v;
     }
 
@@ -131,7 +125,10 @@ namespace ProjectPluto
                 return;
             }
 
-            if (Phase == PlutoRunPhase.Dive && Math.Abs(agl - runHeight) < PlutoConstants.RunCaptureBandM)
+            // The dive is over at run height above the ground below, or at the height the look-ahead asks
+            // for: with ground rising ahead the missile holds that and never gets down to the first.
+            if (Phase == PlutoRunPhase.Dive && (Math.Abs(agl - runHeight) < PlutoConstants.RunCaptureBandM
+                    || Math.Abs(altitudeAsl - desiredAsl) < PlutoConstants.RunCaptureBandM))
             {
                 Phase = PlutoRunPhase.Follow;
                 Message = "Bombing run: following terrain.";
@@ -172,6 +169,11 @@ namespace ProjectPluto
             double wrapped = ((bankDeg + 180) % 360 + 360) % 360 - 180;
             return Math.Max(0, Math.Cos(wrapped * Math.PI / 180));
         }
+
+        // What the roll controller should act on, the short way round. A positive roll command rolls right,
+        // which lowers a bank measured this way, so the error is bank minus wanted, not wanted minus bank.
+        public static double RollError(double wantedBankDeg, double bankDeg) =>
+            ((bankDeg - wantedBankDeg + 180) % 360 + 360) % 360 - 180;
 
         public static double? HeadingToTarget(bool hasTarget, double bearing) => hasTarget ? bearing : (double?)null;
 

@@ -64,6 +64,8 @@ namespace ProjectPluto
         private double[] samples;
         private double desiredAsl;
         private double groundAsl;
+        // The throttle the autopilot last set, or below zero if it has not set one yet.
+        private float ownThrottle = -1f;
 
         public override string GetInfo() =>
             "Take-off autopilot (on by default): flies off the launcher, climbs to the cruise height and cruises " +
@@ -153,6 +155,7 @@ namespace ProjectPluto
             rollPid = new PlutoPid(0.03, 0.005, 0.01, -1, 1);
             throttlePid = new PlutoPid(2.0, 0.4, 0, 0, 1);
             frame = 0;
+            ownThrottle = -1f;
             samples = new double[(int)(PlutoConstants.LookaheadRangeM / PlutoConstants.LookaheadStepM) + 1];
             sasWasOn = vessel.ActionGroups[KSPActionGroup.SAS];
             vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
@@ -235,9 +238,9 @@ namespace ProjectPluto
             }
             if (takeoff.Steering)
                 FlyTo(s, takeoff.TargetFlightPathDeg, null, up, velocity, track, dt);
-            s.mainThrottle = takeoff.Phase == PlutoTakeoffPhase.Cruise
+            SetThrottle(s, takeoff.Phase == PlutoTakeoffPhase.Cruise
                 ? (float)throttlePid.Update(runMach - vessel.mach, dt)
-                : 1f;
+                : 1f);
 
             if (takeoff.Phase != shownTakeoffPhase)
             {
@@ -294,6 +297,8 @@ namespace ProjectPluto
                     return;
                 }
                 FlyTo(s, 0, null, up, velocity, track, dt);
+                if (ownThrottle >= 0)
+                    s.mainThrottle = ownThrottle;
                 levelOffLeft -= dt;
                 if (levelOffLeft <= 0)
                     Detach();
@@ -324,7 +329,7 @@ namespace ProjectPluto
             double? heading = PlutoRunController.HeadingToTarget(target.Has, target.Has
                 ? SignedAngle(track, Vector3d.Exclude(up, target.Position - position).normalized, up) : 0);
             FlyTo(s, run.TargetFlightPathDeg, heading, up, velocity, track, dt);
-            s.mainThrottle = (float)throttlePid.Update(runMach - vessel.mach, dt);
+            SetThrottle(s, (float)throttlePid.Update(runMach - vessel.mach, dt));
 
             if (run.Phase == PlutoRunPhase.Follow && warheads != null)
                 Release(body, target, track, position);
@@ -359,9 +364,11 @@ namespace ProjectPluto
             pitch *= PlutoRunController.PitchScaleForBank(bank);
 
             s.pitch = pitchSign * (float)pitch;
-            s.roll = rollSign * (float)rollPid.Update(wantedBank - bank, dt);
+            s.roll = rollSign * (float)rollPid.Update(PlutoRunController.RollError(wantedBank, bank), dt);
             s.yaw = 0;
         }
+
+        private void SetThrottle(FlightCtrlState s, float throttle) => s.mainThrottle = ownThrottle = throttle;
 
         private void Release(CelestialBody body, RunTarget target, Vector3d track, Vector3d position)
         {
@@ -420,12 +427,11 @@ namespace ProjectPluto
             return body.ocean ? Math.Max(0, terrain) : terrain;
         }
 
-        // Angle from a to b around axis, in degrees, positive counter-clockwise looking down the axis.
-        private static double SignedAngle(Vector3d a, Vector3d b, Vector3d axis)
-        {
-            double angle = Vector3d.Angle(a, b);
-            return Vector3d.Dot(axis, Vector3d.Cross(a, b)) < 0 ? -angle : angle;
-        }
+        // Angle from a to b in degrees, signed about axis: the same measure the tests use.
+        private static double SignedAngle(Vector3d a, Vector3d b, Vector3d axis) =>
+            PlutoVec.SignedAngle(ToVec(a), ToVec(b), ToVec(axis));
+
+        private static PlutoVec ToVec(Vector3d v) => new PlutoVec(v.x, v.y, v.z);
 
         private void Finish()
         {
@@ -455,6 +461,10 @@ namespace ProjectPluto
                 subscribed.OnFlyByWire -= Fly;
                 if (sasWasOn && subscribed == vessel)
                     vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
+                // Hand over at the throttle being flown: without this it jumps to wherever the player's
+                // lever was left, which can cut the ramjet the moment they take the controls.
+                if (ownThrottle >= 0 && subscribed == vessel && vessel == FlightGlobals.ActiveVessel)
+                    FlightInputHandler.state.mainThrottle = ownThrottle;
                 subscribed = null;
             }
             status = "Manual control";

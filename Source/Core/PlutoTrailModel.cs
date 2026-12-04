@@ -49,9 +49,5 @@ namespace ProjectPluto
             double age = Math.Max(0, now - p.Time);
             return p.PowerMW * PlutoConstants.TrailFraction * Math.Exp(-age / PlutoConstants.TrailDecaySeconds);
         }
-
-        // 0..1 visibility of point i (fades with its strength).
-        public double Fade(int i, double now) =>
-            Math.Exp(-Math.Max(0, now - points[i].Time) / PlutoConstants.TrailDecaySeconds);
     }
 }

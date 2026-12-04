@@ -14,7 +14,7 @@ namespace ProjectPluto
         public double DragPerM;
         public double MaxLifetime = 60;
         public double Age { get; private set; }
-        public Action<PlutoFallingObject> OnGround;
+        // Replaces the default of vanishing on the ground or after MaxLifetime; return true to remove.
         public Func<PlutoFallingObject, double, bool> CustomUpdate;
 
         private Quaternion localRotation;
@@ -87,10 +87,7 @@ namespace ProjectPluto
             }
 
             if (height <= 0 || Age >= MaxLifetime)
-            {
-                OnGround?.Invoke(this);
                 Destroy(gameObject);
-            }
         }
 
         private void LateUpdate()

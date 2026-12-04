@@ -189,9 +189,10 @@ namespace ProjectPluto
 
             PlutoRamjet.Heat(ref air, Model.PowerMW * 1e6);
             double thrustN = air.ThrustN * Math.Max(0, thrustMultiplier);
-            thrustKN = (float)(thrustN / 1000);
             ApplyThrust(thrustN);
             bool pushing = ramjet != null && ramjet.EngineIgnited && !ramjet.flameout;
+            // The readout shows what the engine delivers, not what the air could give a shut-down one.
+            thrustKN = pushing ? (float)(thrustN / 1000) : 0f;
             SetRamjetLevel(pushing ? (float)PlutoSoundModel.RamjetLevel(air.ThrustN, 1) : 0f);
             RecordTrail(air.ThrustN);
             double heatKW = PlutoReactorModel.StructureHeatKW(Model.PowerMW, Model.CoreTempC);
