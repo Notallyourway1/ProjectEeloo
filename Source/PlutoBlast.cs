@@ -19,7 +19,8 @@ namespace ProjectPluto
             if (body == null)
                 return;
 
-            float radiusSquared = damageRadius * damageRadius;
+            // Switched off in the game settings, the blast is looks and sound only.
+            bool destroys = PlutoSettings.BlastsDestroy;
             Vessel watched = PlutoCameraZoom.WatchedVessel();
             bool watchedHit = false;
             var targets = new List<Part>();
@@ -30,7 +31,8 @@ namespace ProjectPluto
                     continue;
                 foreach (Part p in v.parts)
                 {
-                    if (p == null || (p.transform.position - center).sqrMagnitude > radiusSquared)
+                    if (p == null || !PlutoBlastRule.Reaches(destroys, (p.transform.position - center).magnitude,
+                            damageRadius))
                         continue;
                     watchedHit |= v == watched;
                     if (v.packed)
@@ -52,8 +54,8 @@ namespace ProjectPluto
                     continue;
                 bool sameBody = v.mainBody == body;
                 double distance = sameBody ? (Position(v) - (Vector3d)center).magnitude : double.NaN;
-                if (PlutoBlastRule.DestroysUnloaded(v.loaded, sameBody, v.state == Vessel.State.DEAD, distance,
-                        damageRadius))
+                if (PlutoBlastRule.DestroysUnloaded(destroys, v.loaded, sameBody, v.state == Vessel.State.DEAD,
+                        distance, damageRadius))
                     distantHit.Add(v);
             }
 

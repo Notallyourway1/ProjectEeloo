@@ -178,6 +178,9 @@ altitude inside the atmosphere below 20 km.
   buildings are not damaged.
 - **This is permanent.** A base, flag or parked craft within 500 m of any warhead is gone, whether or
   not you could see it. A crash blast does the same.
+- **To switch destruction off:** pause menu → **Settings** → the **Difficulty** button → **Project
+  Pluto** → **Blasts destroy craft**. It is on by default and saved with each game. Off, blasts are only looks
+  and sound; radiation still applies, and an unsafe release is still held.
 - A release counts as unsafe if the missile would still be within 500 m when the warhead lands.
   Fly fast and level before releasing by hand.
 - A blast that catches another Pluto does not set off its warheads.

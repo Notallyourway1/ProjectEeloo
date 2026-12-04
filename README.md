@@ -88,6 +88,8 @@ These are gameplay choices, not history:
   missile will still be inside the blast. Each burst is a 1 Mt effect scaled for Kerbin: about 280 m fireball radius, 3 km cloud,
   500 m damage radius. It destroys every craft in range, including ones too far away to be loaded
   (permanently; a message names them). A nearby blast does not set off another missile's warheads.
+  Destruction can be switched off per save (Settings → Difficulty Options → Project Pluto → Blasts
+  destroy craft), leaving the looks and sound.
 - **Crashing:** however the missile is destroyed in flight (hitting the ground, water, a building or
   another craft, overheating or breaking up), it goes off as one blast of the same size, even with no
   warheads left (nothing real would). It does not with the "No Crash Damage" cheat on, or when a
