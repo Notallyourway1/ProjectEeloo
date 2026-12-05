@@ -116,6 +116,9 @@ namespace ProjectPluto
 
             ApplyJettisonedState();
             GameEvents.onVesselWasModified.Fire(vessel);
+            // No part left the vessel, but its shape did change. Mods that outline the vessel (Firefly's
+            // airflow effects) rebuild only on this event, and otherwise keep drawing the hidden boosters.
+            GameEvents.onVesselPartCountChanged.Fire(vessel);
             part.FindModuleImplementing<ModulePlutoReactor>()?.OnBoostersGone();
         }
 
