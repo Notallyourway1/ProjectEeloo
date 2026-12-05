@@ -36,6 +36,11 @@ namespace ProjectPluto
         // Size of the stock explosion shown when the pad blows itself up.
         private const float SelfDestructBang = 0.5f;
         private double sinceRelease;
+        // The rail after release: which way it points, where the missile started from the launcher, and how
+        // far it holds the missile. Not saved: a launch is over in a second or two.
+        private bool guiding;
+        private Vector3 railAxis, startOffset;
+        private double railSeconds, clearTravel;
 
         private Transform rail, stand, tower, foot;
         private readonly System.Collections.Generic.List<Collider> colliders = new System.Collections.Generic.List<Collider>();
@@ -190,6 +195,7 @@ namespace ProjectPluto
             Part missile = Missile;
             missileId = missile != null ? missile.flightID : 0;
             sinceRelease = 0;
+            StartRail(missile);
             PlutoAudio.Play(part, PlutoAudio.Cue.LauncherRelease);
             if (part.parent != null)
                 part.decouple(0f);
@@ -222,7 +228,47 @@ namespace ProjectPluto
                 part.PermanentGroundContact = true;
             }
             if (released)
+            {
+                GuideMissile();
                 CheckSelfDestruct();
+            }
+        }
+
+        private void StartRail(Part missile)
+        {
+            guiding = missile != null && IsMissile(missile) && rail != null;
+            if (!guiding)
+                return;
+            railAxis = missile.transform.up;
+            startOffset = missile.transform.position - part.transform.position;
+            railSeconds = 0;
+            clearTravel = PlutoRailGuide.ClearTravelM(Vector3.Dot(rail.position - missile.transform.position, railAxis));
+        }
+
+        // Carries the missile's weight across the rail until its tail is past the cradle.
+        private void GuideMissile()
+        {
+            if (!guiding)
+                return;
+            Part missile = missileId != 0 ? FlightGlobals.FindPartByID(missileId) : null;
+            if (missile == null || missile.State == PartStates.DEAD || missile.vessel == null || missile.vessel.packed)
+            {
+                guiding = false;
+                return;
+            }
+            railSeconds += TimeWarp.fixedDeltaTime;
+            // Measured from the launcher, so that the game moving its origin does not count.
+            double travel = Vector3.Dot(missile.transform.position - part.transform.position - startOffset, railAxis);
+            if (!PlutoRailGuide.Holds(railSeconds, travel, clearTravel))
+            {
+                guiding = false;
+                return;
+            }
+            Vector3 gravity = FlightGlobals.getGeeForceAtPosition(missile.transform.position);
+            Vector3 support = ToVector3(PlutoRailGuide.Support(ToVec(gravity), ToVec(railAxis)));
+            foreach (Part p in missile.vessel.parts)
+                if (p.rb != null)
+                    p.rb.AddForce(support, ForceMode.Acceleration);
         }
 
         private void CheckSelfDestruct()

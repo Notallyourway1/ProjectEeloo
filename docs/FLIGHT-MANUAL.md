@@ -95,6 +95,7 @@ To update, delete the old `GameData/ProjectPluto` folder first. To remove the mo
 1. Before launch, check the **Autopilot** group: take-off autopilot on or off, and cruise height.
 2. If you will fly it yourself, set the throttle up first.
 3. Stage once. The boosters light, the missile slides off the cradle and the reactor starts warming up.
+   The cradle keeps it on a straight line until its tail is clear.
 4. The launcher blows itself up when the missile is 60 m away, or 3 s after release if the missile is
    gone.
 5. The boosters burn for about 18–20 s. They can't be throttled or shut down.

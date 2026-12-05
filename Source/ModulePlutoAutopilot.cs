@@ -389,10 +389,10 @@ namespace ProjectPluto
             Vector3d forward = vessel.ReferenceTransform.up;
             Vector3d top = -vessel.ReferenceTransform.forward;
             Vector3d levelTop = Vector3d.Exclude(forward, up);
-            // Pointing straight up there is no "level": hold the roll where it is.
-            double bank = levelTop.sqrMagnitude < 1e-4
-                ? 0
-                : SignedAngle(levelTop.normalized, Vector3d.Exclude(forward, top).normalized, forward);
+            // Pointing nearly straight up there is no "level": take it as level, so pitching goes belly-wards.
+            double bank = PlutoRunController.BankReadable(levelTop.sqrMagnitude)
+                ? SignedAngle(levelTop.normalized, Vector3d.Exclude(forward, top).normalized, forward)
+                : 0;
             // No pull while steeply banked or inverted: roll upright first.
             pitch *= PlutoRunController.PitchScaleForBank(bank);
 

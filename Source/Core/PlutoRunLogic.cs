@@ -182,6 +182,14 @@ namespace ProjectPluto
         public static double WantedBankDeg(double headingErrorDeg) =>
             -Math.Max(-MaxBankDeg, Math.Min(MaxBankDeg, headingErrorDeg * 2));
 
+        // Whether the roll can be read from where "up" lies across the nose (levelTopSqr is that part of up,
+        // squared). Near straight up it swings with the smallest lean, and a lean away from the belly reads as
+        // upside down: a vertical launch would then roll round and pitch over the wrong way.
+        public const double MinOffVerticalDeg = 10;
+
+        public static bool BankReadable(double levelTopSqr) =>
+            levelTopSqr >= Math.Pow(Math.Sin(MinOffVerticalDeg * Math.PI / 180), 2);
+
         // Pitch authority while banked: full when level, none at 90° or more (pulling would not lift the nose).
         public static double PitchScaleForBank(double bankDeg)
         {
