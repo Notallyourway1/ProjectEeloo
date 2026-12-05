@@ -28,16 +28,15 @@ namespace ProjectPluto
                     FieldInfo id = type.GetField("moduleID", Public);
                     if (id == null || !string.Equals(id.GetValue(module) as string, moduleID))
                         continue;
-                    MethodInfo get = type.GetMethod("GetControllerValues", Public, null, new[] { typeof(string) }, null);
+                    Func<string, float[]> getValues = PlutoPlumeLink.Reader(module);
                     MethodInfo set = type.GetMethod("SetControllerValue", Public, null,
                         new[] { typeof(string), typeof(float) }, null);
-                    if (get == null || set == null || get.ReturnType != typeof(float[]))
+                    if (getValues == null || set == null)
                     {
                         Debug.LogWarning("[ProjectPluto] This Waterfall version has no controller methods the " +
                             "plugin knows; the ramjet plume will not follow thrust.");
                         return null;
                     }
-                    var getValues = (Func<string, float[]>)Delegate.CreateDelegate(typeof(Func<string, float[]>), module, get);
                     var setValue = (Action<string, float>)Delegate.CreateDelegate(typeof(Action<string, float>), module, set);
                     return new PlutoPlumeLink(controller, getValues, setValue);
                 }

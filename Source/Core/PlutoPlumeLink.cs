@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 
 namespace ProjectPluto
 {
@@ -27,6 +28,33 @@ namespace ProjectPluto
 
         public bool IsOff { get; private set; }
         public Exception Error { get; private set; }
+
+        // How to read a controller's values from a Waterfall module; null if this version offers no way
+        // the plugin knows. Up to 0.9 the module hands them out (GetControllerValues); 0.11 removed that,
+        // and the controller is found first (FindController) and then asked (Get).
+        public static Func<string, float[]> Reader(object module)
+        {
+            const BindingFlags Public = BindingFlags.Public | BindingFlags.Instance;
+            Type type = module.GetType();
+            var named = new[] { typeof(string) };
+
+            MethodInfo direct = type.GetMethod("GetControllerValues", Public, null, named, null);
+            if (direct != null && direct.ReturnType == typeof(float[]))
+                return (Func<string, float[]>)Delegate.CreateDelegate(typeof(Func<string, float[]>), module, direct);
+
+            MethodInfo find = type.GetMethod("FindController", Public, null, named, null);
+            MethodInfo get = find?.ReturnType.GetMethod("Get", Public, null, Type.EmptyTypes, null);
+            if (get == null || get.ReturnType != typeof(float[]))
+                return null;
+            // Reused, as this is read every physics step.
+            var arguments = new object[1];
+            return name =>
+            {
+                arguments[0] = name;
+                object found = find.Invoke(module, arguments);
+                return found != null ? (float[])get.Invoke(found, null) : null;
+            };
+        }
 
         public Outcome Push(float value)
         {

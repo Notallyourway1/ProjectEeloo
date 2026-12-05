@@ -75,7 +75,7 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 
 | Mod | Adds | It needs |
 |---|---|---|
-| [Waterfall](https://github.com/post-kerbin-mining-corporation/Waterfall) (written against 0.9.0) | The light-bending ripple at the sound barrier | Module Manager |
+| [Waterfall](https://github.com/KSPModStewards/Waterfall/releases) (0.9.0 or 0.11.0) | The light-bending ripple at the sound barrier | Module Manager |
 | Stock Waterfall Effects (0.8.0), with Waterfall | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch |
 
 CKAN can install these and what they need. Without them the missile works the same; it keeps its

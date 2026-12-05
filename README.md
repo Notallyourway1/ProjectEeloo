@@ -110,12 +110,15 @@ Needs Kerbal Space Program 1.12.x; no other mods or DLC.
 
 | Mod | What it adds | It needs | Version used here |
 |---|---|---|---|
-| [Waterfall](https://github.com/KSPModStewards/Waterfall/releases) | The light-bending ripple at the sound barrier | Module Manager | 0.9.0 |
+| [Waterfall](https://github.com/KSPModStewards/Waterfall/releases) | The light-bending ripple at the sound barrier | Module Manager | 0.9.0 and 0.11.0 |
 | [Stock Waterfall Effects](https://github.com/KnightofStJohn/StockWaterfallEffects/releases) | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch | 0.8.0 |
 | [Module Manager](https://github.com/sarbian/ModuleManager/releases) | Nothing by itself; the two above need it | – | 4.2.3 |
 | [B9PartSwitch](https://github.com/KSPModStewards/B9PartSwitch/releases) | Nothing by itself; Stock Waterfall Effects needs it | Module Manager | 2.21.0 |
 
 CKAN can install these and what they need. Newer releases than the versions listed have not been tried.
+Waterfall 0.11 changed how a plume is driven: builds of Project Pluto from before 5 December 2026 show
+**no ramjet exhaust** with it and Stock Waterfall Effects, so rebuild or update together. The plume and
+ripple have not yet been checked in game with 0.11.0.
 Without any of them the missile works the same, with its stock exhaust and no ripple.
 
 1. Quit KSP and unzip the archive.
