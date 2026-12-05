@@ -346,8 +346,26 @@ namespace ProjectPluto
                     lowest = (float)PlutoLaunchGeometry.LowestPoint(lowest, c.bounds.min.y, onLauncher);
                 }
             }
-            if (!float.IsInfinity(lowest))
-                SetTower((float)PlutoLaunchGeometry.EditorTowerLength(stand.position.y, lowest));
+            if (float.IsInfinity(lowest))
+                return;
+            SetTower((float)PlutoLaunchGeometry.EditorTowerLength(stand.position.y, lowest));
+            LiftOffFloor();
+        }
+
+        // Editor: raises the whole craft when the launcher's base has gone under the hangar floor. Not while
+        // a part is being held or moved, which would fight the player's mouse.
+        private void LiftOffFloor()
+        {
+            Part root = EditorLogic.RootPart;
+            if (root == null || EditorLogic.SelectedPart != null)
+                return;
+            float lift = (float)PlutoLaunchGeometry.LiftAboveFloor(
+                stand.position.y - towerLength - PlutoLaunchGeometry.FootThicknessM);
+            if (lift <= 0)
+                return;
+            root.transform.position += Vector3.up * lift;
+            // The next fit reads the colliders: with their old places it would lift the craft again.
+            Physics.SyncTransforms();
         }
 
         private void OrientStand(Vector3 worldUp)

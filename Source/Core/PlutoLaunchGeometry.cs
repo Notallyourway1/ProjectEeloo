@@ -70,6 +70,17 @@ namespace ProjectPluto
         public static double EditorTowerLength(double pivotHeight, double craftLowest) =>
             Math.Max(MinTowerM, pivotHeight - craftLowest + GroundClearanceM - FootThicknessM);
 
+        // World height of the VAB and SPH floor (the stock launch clamp reaches down to it too).
+        public const double EditorFloorY = 0;
+        private const double FloorSlackM = 0.01;
+
+        // Editor: how far to raise the craft so the launcher's base is not under the floor.
+        public static double LiftAboveFloor(double footBottomY)
+        {
+            double under = EditorFloorY - footBottomY;
+            return under > FloorSlackM ? under : 0;
+        }
+
         // Longer than any craft needs; a saved tower beyond this is damage and is cut to it.
         public const double MaxLoadedTowerM = 30;
 

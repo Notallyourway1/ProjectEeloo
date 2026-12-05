@@ -64,7 +64,8 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 - **Direction:** the missile flies toward the side its belly faced before tilting. Turn the missile
   before attaching the launcher.
 - **Launch elevation:** 15–90°, default 45°, set in the launcher's menu in the VAB.
-- The tower length adjusts itself to reach the ground.
+- The tower length adjusts itself to reach the ground. In the VAB or SPH the craft is raised if the
+  launcher's base would go under the floor.
 - You can also place the launcher first and attach the missile to it.
 
 ### Requirements and optional mods
