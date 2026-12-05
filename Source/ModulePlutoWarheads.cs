@@ -209,8 +209,9 @@ namespace ProjectPluto
         {
             PlutoVec impact = Predict(body, position, tossVelocity, out double fallTime);
             PlutoVec missileVelocity = PlutoFallingObject.ToLocalVector(body, vessel.srf_velocity);
-            return PlutoBallistics.MissileInsideBlast(position, missileVelocity, impact, fallTime,
-                PlutoSettings.DamageRadius);
+            return PlutoBlastRule.EndangersMissile(PlutoSettings.BlastsDestroy,
+                PlutoBallistics.MissileInsideBlast(position, missileVelocity, impact, fallTime,
+                    PlutoSettings.DamageRadius));
         }
 
         private static double DragPerM(double density) => SeaLevelDragPerM * Math.Max(0, density) / SeaLevelDensity;

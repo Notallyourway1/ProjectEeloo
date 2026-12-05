@@ -39,6 +39,9 @@ namespace ProjectPluto
         // The rail after release: which way it points, where the missile started from the launcher, and how
         // far it holds the missile. Not saved: a launch is over in a second or two.
         private bool guiding;
+        // The missile let go, once looked up; found again by its id after a reload.
+        private Part launched;
+        private readonly PlutoFloorLift floorLift = new PlutoFloorLift();
         private Vector3 railAxis, startOffset;
         private double railSeconds, clearTravel;
 
@@ -167,6 +170,7 @@ namespace ProjectPluto
             Vector3 pivot = missile.transform.position;
             root.transform.position = pivot + turn * (root.transform.position - pivot);
             root.transform.rotation = turn * root.transform.rotation;
+            floorLift.Reset();
             editorTimer = 0;
             if (EditorLogic.fetch != null && EditorLogic.fetch.ship != null)
                 GameEvents.onEditorShipModified.Fire(EditorLogic.fetch.ship);
@@ -194,6 +198,7 @@ namespace ProjectPluto
             released = true;
             Part missile = Missile;
             missileId = missile != null ? missile.flightID : 0;
+            launched = missile;
             sinceRelease = 0;
             StartRail(missile);
             PlutoAudio.Play(part, PlutoAudio.Cue.LauncherRelease);
@@ -245,18 +250,29 @@ namespace ProjectPluto
             clearTravel = PlutoRailGuide.ClearTravelM(Vector3.Dot(rail.position - missile.transform.position, railAxis));
         }
 
+        // The missile let go; null once it is gone or out of loading range.
+        private Part Launched()
+        {
+            if (launched == null && missileId != 0)
+                launched = FlightGlobals.FindPartByID(missileId);
+            return launched;
+        }
+
         // Carries the missile's weight across the rail until its tail is past the cradle.
         private void GuideMissile()
         {
             if (!guiding)
                 return;
-            Part missile = missileId != 0 ? FlightGlobals.FindPartByID(missileId) : null;
-            if (missile == null || missile.State == PartStates.DEAD || missile.vessel == null || missile.vessel.packed)
+            Part missile = Launched();
+            if (missile == null || missile.State == PartStates.DEAD || missile.vessel == null)
             {
                 guiding = false;
                 return;
             }
             railSeconds += TimeWarp.fixedDeltaTime;
+            // A new craft can sit out its first step before physics takes it: wait rather than let go.
+            if (missile.vessel.packed)
+                return;
             // Measured from the launcher, so that the game moving its origin does not count.
             double travel = Vector3.Dot(missile.transform.position - part.transform.position - startOffset, railAxis);
             if (!PlutoRailGuide.Holds(railSeconds, travel, clearTravel))
@@ -273,8 +289,11 @@ namespace ProjectPluto
 
         private void CheckSelfDestruct()
         {
+            // A distance of 0 keeps the launcher standing: nothing to watch for.
+            if (selfDestructDistance <= 0)
+                return;
             sinceRelease += TimeWarp.fixedDeltaTime;
-            Part missile = missileId != 0 ? FlightGlobals.FindPartByID(missileId) : null;
+            Part missile = Launched();
             bool found = missile != null && missile.State != PartStates.DEAD;
             double distance = found ? (missile.transform.position - part.transform.position).magnitude : 0;
             if (!PlutoPadRule.SelfDestructs(sinceRelease, found, distance, selfDestructDistance))
@@ -340,10 +359,12 @@ namespace ProjectPluto
                     if (!c.enabled || c.isTrigger)
                         continue;
                     // Child parts hang under their parent in the editor, so searching the missile also
-                    // turns up this launcher's tower and foot.
+                    // turns up this launcher's tower and foot. Stock launch clamps are left out too: they
+                    // reach down to the floor wherever the craft is.
                     Part owner = c.GetComponentInParent<Part>();
-                    bool onLauncher = owner != null && owner.FindModuleImplementing<ModulePlutoLaunchPad>() != null;
-                    lowest = (float)PlutoLaunchGeometry.LowestPoint(lowest, c.bounds.min.y, onLauncher);
+                    bool ignored = owner != null && (owner.FindModuleImplementing<ModulePlutoLaunchPad>() != null
+                        || owner.FindModuleImplementing<LaunchClamp>() != null);
+                    lowest = (float)PlutoLaunchGeometry.LowestPoint(lowest, c.bounds.min.y, ignored);
                 }
             }
             if (float.IsInfinity(lowest))
@@ -353,13 +374,15 @@ namespace ProjectPluto
         }
 
         // Editor: raises the whole craft when the launcher's base has gone under the hangar floor. Not while
-        // a part is being held or moved, which would fight the player's mouse.
+        // the mouse button is down or a loose part is on the cursor, which would fight the player. (The game's
+        // selected part alone does not say that: it can still name a part already placed.)
         private void LiftOffFloor()
         {
             Part root = EditorLogic.RootPart;
-            if (root == null || EditorLogic.SelectedPart != null)
+            Part held = EditorLogic.SelectedPart;
+            if (root == null || Input.GetMouseButton(0) || (held != null && !EditorLogic.fetch.ship.Contains(held)))
                 return;
-            float lift = (float)PlutoLaunchGeometry.LiftAboveFloor(
+            float lift = (float)floorLift.Update(
                 stand.position.y - towerLength - PlutoLaunchGeometry.FootThicknessM);
             if (lift <= 0)
                 return;

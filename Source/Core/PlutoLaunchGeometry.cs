@@ -2,6 +2,37 @@ using System;
 
 namespace ProjectPluto
 {
+    // Raises the craft off the hangar floor, giving up if that does not raise the launcher's base: something
+    // that reaches for the floor by itself would otherwise have the craft climbing for ever.
+    public sealed class PlutoFloorLift
+    {
+        private const double MovedM = 0.01;
+        private double liftedFrom = double.NaN;
+        private bool stuck;
+
+        public double Update(double footBottomY)
+        {
+            double lift = PlutoLaunchGeometry.LiftAboveFloor(footBottomY);
+            if (lift <= 0)
+            {
+                Reset();
+                return 0;
+            }
+            // False while nothing has been lifted yet (NaN compares false).
+            stuck |= footBottomY <= liftedFrom + MovedM;
+            if (stuck)
+                return 0;
+            liftedFrom = footBottomY;
+            return lift;
+        }
+
+        public void Reset()
+        {
+            liftedFrom = double.NaN;
+            stuck = false;
+        }
+    }
+
     // Geometry for the Pluto launch pad: where the missile's nose and belly point at a launch elevation,
     // and how long the pad's support tower must be to reach the ground.
     public static class PlutoLaunchGeometry

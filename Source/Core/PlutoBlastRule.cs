@@ -13,6 +13,9 @@ namespace ProjectPluto
         public static bool Reaches(bool destructionOn, double distanceM, double radiusM) =>
             destructionOn && distanceM <= radiusM;
 
+        // Whether a release has to be held or warned about: only a blast that destroys can take the missile.
+        public static bool EndangersMissile(bool destructionOn, bool insideBlast) => destructionOn && insideBlast;
+
         public static bool DestroysUnloaded(bool destructionOn, bool loaded, bool sameBody, bool alreadyDead,
             double distanceM, double radiusM) =>
             !loaded && sameBody && !alreadyDead && Reaches(destructionOn, distanceM, radiusM);

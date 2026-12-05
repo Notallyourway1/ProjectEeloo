@@ -24,7 +24,7 @@ game** yet (see [the last section](#not-yet-confirmed-in-game)).
 ## Read this first
 
 > **The manual "Release warhead" button has no safety lock.** It works on the launch pad. It only warns
-> you, then drops the warhead anyway. Auto-release and the bombing run hold unsafe releases; the button
+> you, then drops the warhead anyway. Auto-release and the bombing run hold unsafe releases (not with **Blasts destroy craft** off); the button
 > and its action group do not.
 
 > **It cannot land.** It has no wheels or parachute. However it is destroyed in flight, it goes off as a
@@ -182,8 +182,8 @@ altitude inside the atmosphere below 20 km.
   whether or not you could see it. A crash blast does the same.
 - **Settings:** pause menu → **Settings** → the **Difficulty** button → **Project Pluto**. Saved with
   each game.
-  - **Blasts destroy craft** (on by default). Off, blasts are only looks and sound; radiation still
-    applies, and an unsafe release is still held.
+  - **Blasts destroy craft** (on by default). Off, blasts are only looks and sound and no release is
+    held; radiation still applies.
   - **Damage radius** (500 m to 5 km, default 1.5 km).
 - A release counts as unsafe if the missile would still be within the damage radius when the warhead
   lands. Fly fast and level before releasing by hand.
