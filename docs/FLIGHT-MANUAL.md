@@ -79,13 +79,18 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 | [Waterfall](https://github.com/KSPModStewards/Waterfall/releases) (0.9.0 or 0.11.0) | The light-bending ripple at the sound barrier | Module Manager |
 | Stock Waterfall Effects (0.8.0), with Waterfall | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch |
 | Blackrack's True Volumetric Clouds (V5, paid) | A volumetric mushroom cloud for a warhead burst on the ground on Kerbin, replacing the smoke one as it forms | Module Manager |
-| BDArmory (1.13.1) | Nothing to fly. The missile gets a fixed 6,000 hit points; one BDArmory shoots down goes off as a single warhead blast | Module Manager |
+| BDArmory (1.13.1) | Nothing to fly. BDArmory's radar and weapons can target the missile; it gets a fixed 6,000 hit points, and one they shoot down goes off as a single warhead blast | Module Manager |
 
 CKAN can install these and what they need. Without them the missile works the same; it keeps its
 simpler stock exhaust and has no ripple.
 
-**With BDArmory:** Pluto is not a BDArmory missile, so its weapon manager cannot fire or guide it, and it
-has no BDArmory team. Pluto's own controls work as before. What changes:
+**With BDArmory:** Pluto is not a BDArmory missile, so BDArmory's weapon manager cannot fire or guide it.
+Pluto's own controls work as before. What changes:
+- The missile carries BDArmory's weapon manager (with no weapons), so BDArmory counts it as an aircraft
+  on a team. Its radar, guard mode, turrets and missile platforms can then lock on and shoot at it. They
+  only shoot at another team: a new weapon manager starts on team A, so set the missile to a different
+  team than the defenders (the weapon manager's Team button or its "Next team" action). A team marked
+  neutral is never shot at.
 - The missile has 6,000 hit points, a gameplay estimate; BDArmory would otherwise work a figure out from
   the part's mass and size. Change `maxHitPoints` in `PlutoBDArmory.cfg` to make it harder or easier to
   shoot down.
@@ -367,8 +372,9 @@ These are built and covered by tests where possible, but have not been confirmed
 - The volumetric mushroom cloud (needs True Volumetric Clouds V5; Kerbin, ground bursts, ground below
   600 m). It is Project Kundial's cloud shrunk to Pluto's blast, and the cloud mod's maps are about 460 m
   across, so the stem may look chunky. Delete `ProjectPlutoClouds.dll` to go back to the smoke cloud.
-- BDArmory: that `PlutoBDArmory.cfg` applies (6,000 hit points on the missile), and that a missile it
-  shoots down goes off as one blast. Both follow from reading BDArmory's source, not from a test in game.
+- BDArmory: that `PlutoBDArmory.cfg` applies (6,000 hit points and a weapon manager on the missile),
+  that BDArmory radar, turrets and missile platforms lock on and fire at it, and that one it shoots down
+  goes off as one blast. All follow from reading BDArmory's source, not from a test in game.
 
 The rest has not been checked item by item in game either. Expect tuning changes. If something behaves
 differently from this manual, the game is right and the
