@@ -63,7 +63,9 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 - At about 45 t with the launcher, it is over the 18 t limit of a level 1 stock launch pad.
 - **Direction:** the missile flies toward the side its belly faced before tilting. Turn the missile
   before attaching the launcher.
-- **Launch elevation:** 15–90°, default 45°, set in the launcher's menu in the VAB.
+- **Launch elevation:** 15–90°, default 45°, set in the launcher's menu in the VAB. It can also be changed
+  on the pad in flight, until the missile is released: the whole craft turns about the missile and is put
+  back on the ground, and the tower is measured again. Not yet checked in game.
 - The tower length adjusts itself to reach the ground. In the VAB or SPH the craft is raised if the
   launcher's base would go under the floor.
 - You can also place the launcher first and attach the missile to it.
@@ -86,8 +88,10 @@ simpler stock exhaust and has no ripple.
 
 **With BDArmory:** Pluto is not a BDArmory missile, so BDArmory's weapon manager cannot fire or guide it.
 Pluto's own controls work as before. What changes:
-- The missile carries BDArmory's weapon manager (with no weapons), so BDArmory counts it as an aircraft
-  on a team. Its radar, guard mode, turrets and missile platforms can then lock on and shoot at it. They
+- When the boosters light, the missile gets BDArmory's weapon manager (with no weapons), so BDArmory
+  counts it as an aircraft on a team. It is added then, not in the editor: the weapon manager activates
+  its whole part when it starts, and the missile is one part, so it lit the boosters when the flight scene
+  loaded. Its radar, guard mode, turrets and missile platforms can then lock on and shoot at it. They
   only shoot at another team: a new weapon manager starts on team A, so set the missile to a different
   team than the defenders (the weapon manager's Team button or its "Next team" action). A team marked
   neutral is never shot at.
@@ -372,6 +376,7 @@ These are built and covered by tests where possible, but have not been confirmed
 - The volumetric mushroom cloud (needs True Volumetric Clouds V5; Kerbin, ground bursts, ground below
   600 m). It is Project Kundial's cloud shrunk to Pluto's blast, and the cloud mod's maps are about 460 m
   across, so the stem may look chunky. Delete `ProjectPlutoClouds.dll` to go back to the smoke cloud.
+- Changing the launch elevation on the pad in flight.
 - BDArmory: that `PlutoBDArmory.cfg` applies (6,000 hit points and a weapon manager on the missile),
   that BDArmory radar, turrets and missile platforms lock on and fire at it, and that one it shoots down
   goes off as one blast. All follow from reading BDArmory's source, not from a test in game.

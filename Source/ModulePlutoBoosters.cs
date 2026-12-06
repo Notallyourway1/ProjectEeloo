@@ -69,8 +69,56 @@ namespace ProjectPluto
                 || vessel.packed)
                 return;
 
+            if (PlutoBdaLink.ShouldAttach(BdaInstalled(), boostEngine.EngineIgnited,
+                    part.Modules.Contains(WeaponManagerName), weaponManagerTried))
+                AttachWeaponManager();
+
             if (boostEngine.EngineIgnited && (boostEngine.flameout || SolidFuelLeft() <= 0.01))
                 Jettison(true);
+        }
+
+        private const string WeaponManagerName = "MissileFire";
+        private bool weaponManagerTried;
+        private static bool? bdaInstalled;
+
+        private static bool BdaInstalled()
+        {
+            if (bdaInstalled == null)
+            {
+                bdaInstalled = false;
+                foreach (AssemblyLoader.LoadedAssembly loaded in AssemblyLoader.loadedAssemblies)
+                    if (loaded.name == "BDArmory")
+                        bdaInstalled = true;
+            }
+            return bdaInstalled.Value;
+        }
+
+        // With BDArmory installed, gives the missile BDArmory's weapon manager so that its radar and
+        // weapons can target it (they only keep vessels that have one). Added by name, so the mod is not
+        // needed to build or run Pluto. Done here, once the boosters are lit, because the weapon manager
+        // activates its whole part when it starts.
+        private void AttachWeaponManager()
+        {
+            weaponManagerTried = true;
+            try
+            {
+                var node = new ConfigNode("MODULE");
+                node.AddValue("name", WeaponManagerName);
+                PartModule added = part.AddModule(node, true);
+                if (added == null)
+                {
+                    Debug.Log("[ProjectPluto] BDArmory is installed but its weapon manager could not be added.");
+                    return;
+                }
+                added.OnStart(StartState.Flying);
+                added.OnStartFinished(StartState.Flying);
+                GameEvents.onVesselWasModified.Fire(vessel);
+                Debug.Log("[ProjectPluto] BDArmory weapon manager added to the missile.");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[ProjectPluto] Could not add BDArmory's weapon manager: " + e.Message);
+            }
         }
 
         private PartResource solidFuel;

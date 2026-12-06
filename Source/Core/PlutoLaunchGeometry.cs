@@ -125,6 +125,20 @@ namespace ProjectPluto
         public static double LowestPoint(double lowestSoFar, double colliderBottom, bool onLauncher) =>
             onLauncher ? lowestSoFar : Math.Min(lowestSoFar, colliderBottom);
 
+        // Turning the craft about the missile moves its tail a few metres at most; a larger move means the
+        // measurement is wrong.
+        public const double MaxGroundFitShiftM = 15;
+
+        // Flight, after the launcher is re-aimed: how far to move the craft up (positive) so that its lowest
+        // point is GroundClearanceM above the ground, given how high above it that point is now.
+        public static double GroundFitShiftM(double lowestAboveGround)
+        {
+            if (double.IsNaN(lowestAboveGround))
+                return 0;
+            double shift = GroundClearanceM - lowestAboveGround;
+            return Math.Max(-MaxGroundFitShiftM, Math.Min(MaxGroundFitShiftM, shift));
+        }
+
         // Flight: tower length for the measured distance from the pivot to the ground.
         public static double FlightTowerLength(double groundDistance) =>
             Math.Max(MinTowerM, groundDistance - FootThicknessM);

@@ -18,8 +18,10 @@ namespace ProjectPluto
         [KSPField] public string footTransform = "Foot";
         [KSPField] public string railColliderTransform = "RailCollider";
 
-        [KSPField(isPersistant = true, guiActiveEditor = true, guiName = "Launch elevation", guiUnits = "°"),
-            UI_FloatRange(minValue = 15f, maxValue = 90f, stepIncrement = 5f, scene = UI_Scene.Editor)]
+        // Adjustable in the editor, and in flight until the missile is released.
+        [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Launch elevation",
+            guiUnits = "°"),
+            UI_FloatRange(minValue = 15f, maxValue = 90f, stepIncrement = 5f, scene = UI_Scene.All)]
         public float launchElevation = (float)PlutoLaunchGeometry.DefaultElevationDeg;
 
         // Once released, the pad blows itself up when the missile is this far away; 0 keeps it standing.
@@ -112,7 +114,9 @@ namespace ProjectPluto
             }
             else if (HighLogic.LoadedSceneIsFlight)
             {
-                Fields[nameof(launchElevation)].guiActiveEditor = false;
+                Fields[nameof(launchElevation)].uiControlFlight.onFieldChanged = (field, old) => TiltOnPad();
+                // Once let go there is nothing left to aim.
+                Fields[nameof(launchElevation)].guiActive = !released;
                 // The cradle's collider is only for clicking it in the editor.
                 Transform railCollider = part.FindModelTransform(railColliderTransform);
                 if (railCollider != null)
@@ -148,6 +152,89 @@ namespace ProjectPluto
         [KSPEvent(guiActiveEditor = true, guiName = "Tilt craft to launch elevation")]
         public void TiltCraftEvent() => TiltCraft();
 
+        // The turn about the missile that puts its nose at launchElevation with this pad underneath, for the
+        // given world up.
+        private Quaternion ElevationTurn(Part missile, Vector3 up)
+        {
+            Vector3 nose = missile.transform.up;
+            // The side the cradle is on goes underneath: the belly itself when the launcher is near it.
+            Vector3 belly = ToVector3(PlutoLaunchGeometry.CradleSide(ToVec(nose), ToVec(missile.transform.forward),
+                ToVec(part.transform.position - missile.transform.position)));
+
+            PlutoVec heading = PlutoLaunchGeometry.Heading(ToVec(nose), ToVec(belly), ToVec(up));
+            PlutoLaunchGeometry.TargetAxes(launchElevation, heading, ToVec(up), out PlutoVec wantNose, out PlutoVec wantBelly);
+            return Quaternion.LookRotation(ToVector3(wantBelly), ToVector3(wantNose))
+                * Quaternion.Inverse(Quaternion.LookRotation(belly, nose));
+        }
+
+        // Flight, before release: turns the whole craft on the pad to the new launch elevation, keeps the
+        // missile where it was, then puts the craft back at its usual height above the ground. The pad's
+        // tower is measured again and the craft anchored afresh on the next physics step.
+        private void TiltOnPad()
+        {
+            Part missile = Missile;
+            if (!HighLogic.LoadedSceneIsFlight || released || vessel == null || vessel.packed || missile == null
+                || !(vessel.Landed || vessel.situation == Vessel.Situations.PRELAUNCH))
+                return;
+            try
+            {
+                Vector3 up = Up();
+                Vector3 pivot = missile.transform.position;
+                Quaternion turn = ElevationTurn(missile, up);
+                // Destroy waits for the end of the frame: the old anchor must not hold the craft meanwhile.
+                if (anchor != null)
+                {
+                    DestroyImmediate(anchor);
+                    anchor = null;
+                }
+                vessel.SetRotation(turn * vessel.transform.rotation);
+                vessel.SetPosition((Vector3d)vessel.transform.position + (Vector3d)(pivot - missile.transform.position));
+                Physics.SyncTransforms();
+
+                float shift = (float)PlutoLaunchGeometry.GroundFitShiftM(LowestAboveGround(up, missile.transform.position));
+                if (shift != 0)
+                {
+                    vessel.SetPosition((Vector3d)vessel.transform.position + (Vector3d)(up * shift));
+                    Physics.SyncTransforms();
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[ProjectPluto] Could not re-aim the launcher: " + e.Message);
+            }
+        }
+
+        // How far the craft's lowest collider (the launcher's own tower and foot left out) is above the
+        // ground under the missile, along up. NaN when there is no ground to measure against.
+        private float LowestAboveGround(Vector3 up, Vector3 pivot)
+        {
+            const float RayStartM = 50f;
+            if (!Physics.Raycast(pivot + up * RayStartM, -up, out RaycastHit hit, RayStartM + GroundRayM, GroundMask))
+                return float.NaN;
+            float groundHeight = RayStartM - hit.distance;
+            float lowest = float.PositiveInfinity;
+            foreach (Part p in vessel.parts)
+            {
+                if (p == null || p.FindModuleImplementing<ModulePlutoLaunchPad>() != null
+                    || p.FindModuleImplementing<LaunchClamp>() != null)
+                    continue;
+                p.GetComponentsInChildren(false, colliders);
+                foreach (Collider c in colliders)
+                {
+                    if (!c.enabled || c.isTrigger)
+                        continue;
+                    Bounds b = c.bounds;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        Vector3 corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y,
+                            (i & 4) == 0 ? b.min.z : b.max.z);
+                        lowest = Mathf.Min(lowest, Vector3.Dot(corner - pivot, up));
+                    }
+                }
+            }
+            return float.IsInfinity(lowest) ? float.NaN : lowest - groundHeight;
+        }
+
         // Turns the whole craft about the missile so its nose is at launchElevation with this pad underneath.
         private void TiltCraft()
         {
@@ -156,17 +243,7 @@ namespace ProjectPluto
             if (missile == null || root == null)
                 return;
 
-            Vector3 up = Vector3.up;
-            Vector3 nose = missile.transform.up;
-            // The side the cradle is on goes underneath: the belly itself when the launcher is near it.
-            Vector3 belly = ToVector3(PlutoLaunchGeometry.CradleSide(ToVec(nose), ToVec(missile.transform.forward),
-                ToVec(part.transform.position - missile.transform.position)));
-
-            PlutoVec heading = PlutoLaunchGeometry.Heading(ToVec(nose), ToVec(belly), ToVec(up));
-            PlutoLaunchGeometry.TargetAxes(launchElevation, heading, ToVec(up), out PlutoVec wantNose, out PlutoVec wantBelly);
-            Quaternion turn = Quaternion.LookRotation(ToVector3(wantBelly), ToVector3(wantNose))
-                * Quaternion.Inverse(Quaternion.LookRotation(belly, nose));
-
+            Quaternion turn = ElevationTurn(missile, Vector3.up);
             Vector3 pivot = missile.transform.position;
             root.transform.position = pivot + turn * (root.transform.position - pivot);
             root.transform.rotation = turn * root.transform.rotation;
@@ -196,6 +273,7 @@ namespace ProjectPluto
             if (released)
                 return;
             released = true;
+            Fields[nameof(launchElevation)].guiActive = false;
             Part missile = Missile;
             missileId = missile != null ? missile.flightID : 0;
             launched = missile;
