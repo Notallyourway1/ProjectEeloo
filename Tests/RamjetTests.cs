@@ -1,11 +1,11 @@
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     public static class RamjetTests
     {
         private const double SeaLevelDensity = 1.225, SeaLevelTemp = 288.15;
 
-        private static PlutoRamjet.Result Run(double powerMW, double density, double speed, double tempK) =>
-            PlutoRamjet.Compute(powerMW * 1e6, density, speed, tempK);
+        private static EelooRamjet.Result Run(double powerMW, double density, double speed, double tempK) =>
+            EelooRamjet.Compute(powerMW * 1e6, density, speed, tempK);
 
         public static void Ramjet_NoThrustWhenStopped()
         {
@@ -36,7 +36,7 @@ namespace ProjectPluto.Tests
         {
             var r = Run(600, SeaLevelDensity, 100, SeaLevelTemp);
             Assert.True(r.HeatAddedW <= 600e6 + 1, "heat ≤ power");
-            Assert.True(r.ExitTempK <= PlutoRamjet.CoreTempK + 1e-6, "air no hotter than the core");
+            Assert.True(r.ExitTempK <= EelooRamjet.CoreTempK + 1e-6, "air no hotter than the core");
         }
 
         public static void Ramjet_MorePowerMoreThrust()
@@ -49,7 +49,7 @@ namespace ProjectPluto.Tests
         public static void Ramjet_TopSpeedFromRamHeating()
         {
             var r = Run(600, SeaLevelDensity, 1650, SeaLevelTemp);
-            Assert.True(r.StagnationTempK >= PlutoRamjet.CoreTempK, "ram air at core temperature");
+            Assert.True(r.StagnationTempK >= EelooRamjet.CoreTempK, "ram air at core temperature");
             Assert.Equal(0, r.ThrustN, 1e-6, "no thrust");
             Assert.Equal(0, r.CoolingFraction, 1e-9, "no cooling");
         }

@@ -1,10 +1,10 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Game-independent sound rules: how loud and how muffled a warhead's blast is with distance, when its
     // sound arrives, how fast the Geiger counter clicks, and how loud the ramjet is for its thrust.
-    public static class PlutoSoundModel
+    public static class EelooSoundModel
     {
         // Beyond this the blast is not heard at all.
         public const double MaxHearRangeM = 60000;

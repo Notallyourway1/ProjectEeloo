@@ -1,8 +1,8 @@
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    public sealed class PlutoDetonationEffect : MonoBehaviour
+    public sealed class EelooDetonationEffect : MonoBehaviour
     {
         private int FirePuffs = 14;
         private int ColumnPuffs = 120;
@@ -24,7 +24,7 @@ namespace ProjectPluto
         private const float VacuumSizeScale = 8500f / 12000f;
 
         // Cloud height above the burst in stock Kerbin conditions.
-        // Sundial's 10 Gt values; Pluto scales them with sizeScale (fireball radius / 2,800 m).
+        // Sundial's 10 Gt values; Eeloo scales them with sizeScale (fireball radius / 2,800 m).
         private float KerbinCloudTop = 11000f;
         private float EarlyCloudTop = 2800f;
         private float EarlyCapRadius = 1350f;
@@ -71,7 +71,7 @@ namespace ProjectPluto
         private float cloudTopRise;
         private float veilAlpha;
         private Light waveLight;
-        private PlutoHeatHaze haze;
+        private EelooHeatHaze haze;
         private bool ambientApplied;
         // Shared by every detonation: the ambient light before the first of any overlapping flashes,
         // put back only when the last one ends.
@@ -89,19 +89,19 @@ namespace ProjectPluto
         private Color32[] fireballPixels;
         private readonly Color32[] fireballGradient = new Color32[256];
         private int fireballColorStep = -1;
-        private PlutoCloudMesh cloud;
-        private PlutoFireballGlow glow;
+        private EelooCloudMesh cloud;
+        private EelooFireballGlow glow;
         private Material glowMaterial;
         private Texture2D glowTexture;
         private Vector4[] distribution;
-        private PlutoShockFront shockFront;
+        private EelooShockFront shockFront;
         private Material cloudMaterial;
-        private PlutoBurstQuads burst;
+        private EelooBurstQuads burst;
         private Material burstMaterial;
         private Texture2D burstTexture;
         private float groundDrop;
         // The burst as an add-on that draws its own mushroom cloud hears of it.
-        private PlutoBlastInfo raised;
+        private EelooBlastInfo raised;
         private double burstGroundAltitude;
         private float airburst;
         private bool lightsAtmosphere;
@@ -114,7 +114,7 @@ namespace ProjectPluto
 
         // sizeScale 1 reproduces Sundial's 10 Gt look; cloudTop caps the mushroom height; quality (0..1]
         // reduces the number of smoke puffs so several bursts can be on screen at once.
-        internal static PlutoDetonationEffect Spawn(Vector3 center, CelestialBody body, float sizeScale,
+        internal static EelooDetonationEffect Spawn(Vector3 center, CelestialBody body, float sizeScale,
             float cloudTop, float quality)
         {
             if (body == null)
@@ -123,8 +123,8 @@ namespace ProjectPluto
             sizeScale = Mathf.Max(0.01f, sizeScale);
             float visualRadius = 12000f * sizeScale;
             float fireballRadius = 2800f * sizeScale;
-            var root = new GameObject("Project Pluto detonation");
-            var effect = root.AddComponent<PlutoDetonationEffect>();
+            var root = new GameObject("Project Eeloo detonation");
+            var effect = root.AddComponent<EelooDetonationEffect>();
             effect.sizeScale = sizeScale;
             effect.KerbinCloudTop = cloudTop;
             effect.EarlyCloudTop = 2800f * sizeScale;
@@ -168,7 +168,7 @@ namespace ProjectPluto
 
         private void Announce()
         {
-            raised = new PlutoBlastInfo
+            raised = new EelooBlastInfo
             {
                 Body = body,
                 Latitude = latitude,
@@ -180,7 +180,7 @@ namespace ProjectPluto
                 CapRadiusStart = EarlyCapRadius,
                 CapRadiusEnd = cloudTopRise * CapRadiusRatio
             };
-            PlutoBlastEvents.Raise(raised);
+            EelooBlastEvents.Raise(raised);
         }
 
         // The built-in smoke cloud gives way to an add-on's mushroom, if one took over, between these ages.
@@ -234,14 +234,14 @@ namespace ProjectPluto
                 Shader additive = FindShader(AdditiveShaderNames) ?? shader;
                 burstTexture = SharedBurstTexture();
                 burstMaterial = new Material(additive) { mainTexture = burstTexture };
-                burst = new PlutoBurstQuads(transform, burstMaterial, BurstQuadCapacity);
+                burst = new EelooBurstQuads(transform, burstMaterial, BurstQuadCapacity);
                 InitializeDistribution(VacuumParticles);
                 return;
             }
 
             cloudMaterial = new Material(shader) { mainTexture = Texture2D.whiteTexture };
-            haze = new PlutoHeatHaze(transform, cloudMaterial);
-            var waveNode = new GameObject("Pluto shock wave light");
+            haze = new EelooHeatHaze(transform, cloudMaterial);
+            var waveNode = new GameObject("Eeloo shock wave light");
             waveNode.transform.SetParent(transform, false);
             waveLight = waveNode.AddComponent<Light>();
             waveLight.type = LightType.Point;
@@ -249,9 +249,9 @@ namespace ProjectPluto
             waveLight.enabled = false;
             glowTexture = SharedGlowTexture();
             glowMaterial = new Material(shader) { mainTexture = glowTexture };
-            glow = new PlutoFireballGlow(transform, glowMaterial, FirePuffs);
+            glow = new EelooFireballGlow(transform, glowMaterial, FirePuffs);
             InitializeCloud();
-            shockFront = new PlutoShockFront(transform, cloudMaterial, body.Radius + altitude, visualRadius * ShockRangeScale);
+            shockFront = new EelooShockFront(transform, cloudMaterial, body.Radius + altitude, visualRadius * ShockRangeScale);
         }
 
         private void InitializeFireballCore()
@@ -475,7 +475,7 @@ namespace ProjectPluto
         private void InitializeCloud()
         {
             int capacity = FirePuffs + ColumnPuffs + CapPuffs + CrownPuffs + UndersidePuffs + DustPuffs;
-            cloud = new PlutoCloudMesh(transform, cloudMaterial, capacity - FirePuffs);
+            cloud = new EelooCloudMesh(transform, cloudMaterial, capacity - FirePuffs);
             InitializeDistribution(capacity);
         }
 
@@ -497,7 +497,7 @@ namespace ProjectPluto
         private static Texture2D sharedGlow, sharedBurst;
         private static Texture2D SharedGlowTexture() => sharedGlow != null ? sharedGlow : sharedGlow = CreateGlowTexture();
         private static Texture2D SharedBurstTexture() =>
-            sharedBurst != null ? sharedBurst : sharedBurst = PlutoBurstQuads.CreateAtlas();
+            sharedBurst != null ? sharedBurst : sharedBurst = EelooBurstQuads.CreateAtlas();
 
         private static Texture2D CreateGlowTexture()
         {
@@ -673,13 +673,13 @@ namespace ProjectPluto
         {
             shaken = true;
             float closeness = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(eye.magnitude / (visualRadius * VacuumSizeScale * 3f)));
-            PlutoShockShake.Play(0.55f * closeness, 0.7f, 1.2f);
+            EelooShockShake.Play(0.55f * closeness, 0.7f, 1.2f);
         }
 
         private Vector3 LocalSunDirection()
         {
             Vector3 fallback = new Vector3(0.6f, 0.65f, 0.3f).normalized;
-            CelestialBody sun = PlutoVapourShell.Star;
+            CelestialBody sun = EelooVapourShell.Star;
             if (sun == null)
                 return fallback;
 
@@ -754,7 +754,7 @@ namespace ProjectPluto
                 float lit = Mathf.Clamp01(t / 0.25f) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.5f) / 8f)));
                 Color glowOnGround = Color.Lerp(new Color(0.60f, 0.76f, 1f), new Color(0.78f, 0.62f, 1f), Mathf.Clamp01(t / 5f));
                 glowOnGround.a = 0.38f * lit;
-                burst.Flat(Vector3.down * groundDrop, shellRadius * 3.2f, PlutoBurstQuads.GlowRegion, glowOnGround);
+                burst.Flat(Vector3.down * groundDrop, shellRadius * 3.2f, EelooBurstQuads.GlowRegion, glowOnGround);
             }
 
             // Wide, soft bloom around the burst.
@@ -762,14 +762,14 @@ namespace ProjectPluto
             Color bloom = Color.Lerp(new Color(0.80f, 0.90f, 1f), new Color(0.72f, 0.60f, 1f), Mathf.Clamp01(t / VacuumRingTime));
             bloom.a = 0.55f * bloomFade * Mathf.Clamp01(t / 0.05f);
             burst.Billboard(Vector3.zero, shellRadius * (0.9f + 0.9f * Mathf.Clamp01(t / 2.5f)),
-                PlutoBurstQuads.GlowRegion, bloom, right, up);
+                EelooBurstQuads.GlowRegion, bloom, right, up);
 
             // Hot core: a white flash that warms and shrinks as it dies.
             float coreAge = Mathf.Clamp01(t / 1.5f);
             Color core = Color.Lerp(Color.white, new Color(1f, 0.90f, 0.72f), coreAge);
             core.a = (1f - coreAge) * (1f - coreAge) * Mathf.Clamp01(t / 0.03f);
             burst.Billboard(Vector3.zero, Mathf.Max(60f, shellRadius * 0.55f * (1f - 0.5f * coreAge)),
-                PlutoBurstQuads.GlowRegion, core, right, up);
+                EelooBurstQuads.GlowRegion, core, right, up);
 
             // Main shock ring: blue-white at first, fading toward violet.
             float ringProgress = Mathf.Clamp01(t / VacuumRingTime);
@@ -777,8 +777,8 @@ namespace ProjectPluto
             Color ring = Color.Lerp(new Color(0.78f, 0.88f, 1f), new Color(0.80f, 0.58f, 1f), Mathf.Clamp01(t / 14f));
             ring.a = 0.95f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 2f) / 30f))) * Mathf.Clamp01(t / 0.05f);
             if (ringRadius > 1f)
-                burst.Billboard(Vector3.zero, ringRadius / PlutoBurstQuads.RingPeak,
-                    PlutoBurstQuads.RingRegion, ring, right, up);
+                burst.Billboard(Vector3.zero, ringRadius / EelooBurstQuads.RingPeak,
+                    EelooBurstQuads.RingRegion, ring, right, up);
 
             // A fainter second ring trails the first.
             float lag = t - 0.4f;
@@ -789,8 +789,8 @@ namespace ProjectPluto
                 Color second = new Color(0.82f, 0.62f, 1f);
                 second.a = 0.45f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((lag - 1f) / 26f)));
                 if (lagRadius > 1f)
-                    burst.Billboard(Vector3.zero, lagRadius / PlutoBurstQuads.RingPeak,
-                        PlutoBurstQuads.RingRegion, second, right, up);
+                    burst.Billboard(Vector3.zero, lagRadius / EelooBurstQuads.RingPeak,
+                        EelooBurstQuads.RingRegion, second, right, up);
             }
 
             // Debris streaks: white-hot fragments flying straight out, cooling to dark red.
@@ -826,7 +826,7 @@ namespace ProjectPluto
                 Color wisp = Color.Lerp(new Color(1f, 0.62f, 0.30f), new Color(0.55f, 0.28f, 0.22f), Mathf.Clamp01(t / 9f));
                 wisp.a = 0.13f * wispFade;
                 burst.Billboard(position, shellRadius * (0.10f + 0.08f * puff.y) * (0.6f + 0.8f * spread),
-                    PlutoBurstQuads.GlowRegion, wisp, right, up);
+                    EelooBurstQuads.GlowRegion, wisp, right, up);
             }
 
             burst.End();

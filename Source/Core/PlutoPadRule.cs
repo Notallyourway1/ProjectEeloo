@@ -1,8 +1,8 @@
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // When a released launcher blows itself up: once the missile is well clear of it, or, if the
     // missile cannot be found (destroyed, or out of loading range), after a longer wait.
-    public static class PlutoPadRule
+    public static class EelooPadRule
     {
         public const double MinSeconds = 1;
         public const double GoneSeconds = 3;

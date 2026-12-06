@@ -1,10 +1,10 @@
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // The sound barrier: a vapour cone around the missile near Mach 1, and a shock wave with a bang each
     // time it speeds up through it. Looks and sound only; nothing is damaged.
-    public sealed class ModulePlutoSonicShock : PartModule
+    public sealed class ModuleEelooSonicShock : PartModule
     {
         // Where the two clouds sit along the missile (metres ahead of its middle) and how wide they are.
         [KSPField] public float frontStation = 4.8f;
@@ -16,8 +16,8 @@ namespace ProjectPluto
         [KSPField] public float vapourDepth = 0.9f;
         [KSPField] public float refractionStrength = 0.25f;
 
-        private readonly PlutoMachCrossing crossing = new PlutoMachCrossing();
-        private PlutoVapourShell front, rear;
+        private readonly EelooMachCrossing crossing = new EelooMachCrossing();
+        private EelooVapourShell front, rear;
         private bool showing;
 
         public override string GetInfo() =>
@@ -35,15 +35,15 @@ namespace ProjectPluto
             if (!crossing.Update(vessel.mach, vessel.atmDensity, TimeWarp.fixedDeltaTime))
                 return;
             Vector3 at = Station(frontStation);
-            PlutoShockWave.Spawn(vessel.mainBody, at, FlightDirection(), vessel.speedOfSound, refractionStrength);
-            PlutoAudio.SonicBoom(at, vessel.mainBody);
+            EelooShockWave.Spawn(vessel.mainBody, at, FlightDirection(), vessel.speedOfSound, refractionStrength);
+            EelooAudio.SonicBoom(at, vessel.mainBody);
         }
 
         public void LateUpdate()
         {
             // Not in the map view, where the cloud cannot be seen.
             double strength = Flying && vapourDepth > 0 && !MapView.MapIsEnabled
-                ? PlutoShockLook.VapourStrength(vessel.mach, vessel.atmDensity) : 0;
+                ? EelooShockLook.VapourStrength(vessel.mach, vessel.atmDensity) : 0;
             Camera camera = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
             if (strength <= 0.002 || camera == null)
             {
@@ -53,22 +53,22 @@ namespace ProjectPluto
 
             if (front == null)
             {
-                front = PlutoVapourShell.Create("Pluto vapour cone");
-                rear = PlutoVapourShell.Create("Pluto tail vapour");
+                front = EelooVapourShell.Create("Eeloo vapour cone");
+                rear = EelooVapourShell.Create("Eeloo tail vapour");
             }
             if (front == null || rear == null)
                 return;
 
             showing = true;
-            double halfAngle = PlutoShockLook.ConeHalfAngleDeg(vessel.mach);
-            double light = PlutoVapourShell.LightAt(vessel.mainBody, part.transform.position);
+            double halfAngle = EelooShockLook.ConeHalfAngleDeg(vessel.mach);
+            double light = EelooVapourShell.LightAt(vessel.mainBody, part.transform.position);
             Quaternion facing = Quaternion.FromToRotation(Vector3.up, FlightDirection());
             Draw(front, frontStation, frontRadius, halfAngle, vapourDepth * strength, light, facing, camera);
             // The cloud at the tail is smaller and thinner.
             Draw(rear, rearStation, rearRadius, halfAngle, 0.7 * vapourDepth * strength, light, facing, camera);
         }
 
-        private void Draw(PlutoVapourShell shell, float station, float radius, double halfAngle, double depth,
+        private void Draw(EelooVapourShell shell, float station, float radius, double halfAngle, double depth,
             double light, Quaternion facing, Camera camera)
         {
             shell.Transform.position = Station(station);

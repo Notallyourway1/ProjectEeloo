@@ -1,6 +1,6 @@
 using System;
 
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     // The bombing run dives to run height and must level off there. The missile does not turn its flight
     // path at once: the controls move it, the nose swings, and only then does the path follow. This models
@@ -22,7 +22,7 @@ namespace ProjectPluto.Tests
             double maxRate = PullG * 9.81 / Speed;
             for (double t = 0; t < 120; t += Dt)
             {
-                double commanded = PlutoRunController.FlightPathFor(0 - altitude, Speed) * Math.PI / 180;
+                double commanded = EelooRunController.FlightPathFor(0 - altitude, Speed) * Math.PI / 180;
                 double rate = (commanded - gamma) / LagSeconds;
                 gamma += Math.Max(-maxRate, Math.Min(maxRate, rate)) * Dt;
                 altitude += Speed * Math.Sin(gamma) * Dt;
@@ -56,7 +56,7 @@ namespace ProjectPluto.Tests
             double t = 0;
             for (; t < 120 && altitude > 30; t += Dt)
             {
-                double commanded = PlutoRunController.FlightPathFor(0 - altitude, Speed) * Math.PI / 180;
+                double commanded = EelooRunController.FlightPathFor(0 - altitude, Speed) * Math.PI / 180;
                 gamma += Math.Max(-maxRate, Math.Min(maxRate, (commanded - gamma) / LagSeconds)) * Dt;
                 altitude += Speed * Math.Sin(gamma) * Dt;
             }

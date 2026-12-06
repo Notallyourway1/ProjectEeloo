@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Every sound the plugin plays itself (the boosters and the ramjet use the part's EFFECTS):
     // clunks and alarms on the missile, warhead blasts that arrive at the speed of sound, and a Geiger
     // counter while the active craft's crew is being irradiated. All of it follows the game's ship
     // volume and pauses with the game.
     [KSPAddon(KSPAddon.Startup.Flight, false)]
-    public sealed class PlutoAudio : MonoBehaviour
+    public sealed class EelooAudio : MonoBehaviour
     {
         public enum Cue { BoosterJettison, WarheadRelease, LauncherRelease, InletUnstart, ScramAlarm }
 
@@ -21,12 +21,12 @@ namespace ProjectPluto
         // A sonic boom this close to the camera is heard at once, farther off when its sound arrives.
         private const float SonicNearM = 600f;
 
-        public static PlutoAudio Instance { get; private set; }
+        public static EelooAudio Instance { get; private set; }
 
         private sealed class Boom
         {
             public CelestialBody Body;
-            public PlutoVec Position;
+            public EelooVec Position;
             public double BurstUT;
             public AudioSource Source;
             public AudioSource Rumble;
@@ -89,17 +89,17 @@ namespace ProjectPluto
         // The double crack of a sonic boom, made here so no sound file is needed.
         private static AudioClip MakeSonicBoom()
         {
-            var data = new float[(int)(SampleRate * PlutoSoundModel.SonicBoomSeconds)];
+            var data = new float[(int)(SampleRate * EelooSoundModel.SonicBoomSeconds)];
             var random = new System.Random(11);
             double noise = 0;
             for (int i = 0; i < data.Length; i++)
             {
                 // Smoothed noise: a thump rather than a hiss.
                 noise += ((random.NextDouble() * 2 - 1) * 3 - noise) * 0.12;
-                data[i] = (float)PlutoSoundModel.SonicBoomSample((double)i / SampleRate,
+                data[i] = (float)EelooSoundModel.SonicBoomSample((double)i / SampleRate,
                     System.Math.Max(-1, System.Math.Min(1, noise)));
             }
-            AudioClip clip = AudioClip.Create("Pluto sonic boom", data.Length, 1, SampleRate, false);
+            AudioClip clip = AudioClip.Create("Eeloo sonic boom", data.Length, 1, SampleRate, false);
             clip.SetData(data, 0);
             return clip;
         }
@@ -131,7 +131,7 @@ namespace ProjectPluto
                     data[b * perBeep + i] = (float)(0.45 * envelope * s);
                 }
             }
-            AudioClip clip = AudioClip.Create("Pluto SCRAM alarm", data.Length, 1, SampleRate, false);
+            AudioClip clip = AudioClip.Create("Eeloo SCRAM alarm", data.Length, 1, SampleRate, false);
             clip.SetData(data, 0);
             return clip;
         }
@@ -147,7 +147,7 @@ namespace ProjectPluto
                 double decay = System.Math.Exp(-i / (SampleRate * 0.0009));
                 data[i] = (float)((random.NextDouble() * 2 - 1) * decay * 0.9);
             }
-            AudioClip clip = AudioClip.Create("Pluto Geiger click", length, 1, SampleRate, false);
+            AudioClip clip = AudioClip.Create("Eeloo Geiger click", length, 1, SampleRate, false);
             clip.SetData(data, 0);
             return clip;
         }
@@ -187,7 +187,7 @@ namespace ProjectPluto
             {
                 PruneParts();
                 // A child of the part, so it moves with it through floating-origin shifts.
-                var node = new GameObject("Pluto sound");
+                var node = new GameObject("Eeloo sound");
                 node.transform.SetParent(part.transform, false);
                 source = MakeSource(node, true);
                 partSourceByPart[part] = source;
@@ -220,7 +220,7 @@ namespace ProjectPluto
             if (Instance == null || body == null || blastLarge == null)
                 return;
             double altitude = body.GetAltitude(worldPosition);
-            if (PlutoDetonationEffect.IsVacuum(body, altitude))
+            if (EelooDetonationEffect.IsVacuum(body, altitude))
                 return;
             Instance.Queue(worldPosition, body, false);
         }
@@ -240,10 +240,10 @@ namespace ProjectPluto
                 Instance.Queue(worldPosition, body, true);
                 return;
             }
-            float loudness = (float)PlutoSoundModel.SonicLoudness(distance);
+            float loudness = (float)EelooSoundModel.SonicLoudness(distance);
             Instance.sonicNear.PlayOneShot(sonic, loudness * GameSettings.SHIP_VOLUME);
             if (!inCabin)
-                PlutoShockShake.Play(0.6f * loudness, 0.6f, 1.2f);
+                EelooShockShake.Play(0.6f * loudness, 0.6f, 1.2f);
         }
 
         private void Queue(Vector3 worldPosition, CelestialBody body, bool isSonic)
@@ -256,7 +256,7 @@ namespace ProjectPluto
             booms.Add(new Boom
             {
                 Body = body,
-                Position = PlutoFallingObject.ToLocalPoint(body, worldPosition),
+                Position = EelooFallingObject.ToLocalPoint(body, worldPosition),
                 BurstUT = Planetarium.GetUniversalTime(),
                 Sonic = isSonic,
             });
@@ -278,21 +278,21 @@ namespace ProjectPluto
                 Boom b = booms[i];
                 double age = now - b.BurstUT;
                 double speed = active != null && active.mainBody == b.Body ? active.speedOfSound : 0;
-                Vector3 world = PlutoFallingObject.ToWorldPoint(b.Body, b.Position);
+                Vector3 world = EelooFallingObject.ToWorldPoint(b.Body, b.Position);
                 double distance = (world - listener).magnitude;
 
                 if (!b.Playing)
                 {
-                    double range = b.Sonic ? PlutoSoundModel.SonicRangeM : PlutoSoundModel.MaxHearRangeM;
-                    if (PlutoSoundModel.BoomExpired(age, speed, range) || here != b.Body)
+                    double range = b.Sonic ? EelooSoundModel.SonicRangeM : EelooSoundModel.MaxHearRangeM;
+                    if (EelooSoundModel.BoomExpired(age, speed, range) || here != b.Body)
                     {
                         booms.RemoveAt(i);
                         continue;
                     }
-                    if (!PlutoSoundModel.BoomArrived(distance, age, speed))
+                    if (!EelooSoundModel.BoomArrived(distance, age, speed))
                         continue;
                     // A listener above the air hears nothing.
-                    if (PlutoDetonationEffect.IsVacuum(b.Body, b.Body.GetAltitude(listener))
+                    if (EelooDetonationEffect.IsVacuum(b.Body, b.Body.GetAltitude(listener))
                         || Loudness(b, distance) <= 0.001)
                     {
                         booms.RemoveAt(i);
@@ -312,7 +312,7 @@ namespace ProjectPluto
 
         private void StartBoom(Boom b, double distance, bool inCabin)
         {
-            var node = new GameObject("Pluto blast sound");
+            var node = new GameObject("Eeloo blast sound");
             node.transform.SetParent(transform, false);
             b.Source = MakeSource(node, false);
             b.Filter = node.AddComponent<AudioLowPassFilter>();
@@ -331,11 +331,11 @@ namespace ProjectPluto
             // The arriving wave also shakes the camera, gently and only nearby.
             double loudness = Loudness(b, distance);
             if (!inCabin && distance < 20000)
-                PlutoShockShake.Play((float)(0.6 * loudness), b.Sonic ? 0.6f : 0.9f, b.Sonic ? 1.2f : 1.4f);
+                EelooShockShake.Play((float)(0.6 * loudness), b.Sonic ? 0.6f : 0.9f, b.Sonic ? 1.2f : 1.4f);
         }
 
         private static double Loudness(Boom b, double distance) =>
-            b.Sonic ? PlutoSoundModel.SonicLoudness(distance) : PlutoSoundModel.BoomLoudness(distance);
+            b.Sonic ? EelooSoundModel.SonicLoudness(distance) : EelooSoundModel.BoomLoudness(distance);
 
         // Loudness, muffling and left-right placement, kept up to date as the listener moves.
         private static void Steer(Boom b, Vector3 world, Vector3 listener, Transform view, double distance, bool inCabin)
@@ -352,7 +352,7 @@ namespace ProjectPluto
                 b.Rumble.panStereo = pan;
             }
             if (b.Filter != null)
-                b.Filter.cutoffFrequency = (float)PlutoSoundModel.BoomCutoffHz(distance, inCabin);
+                b.Filter.cutoffFrequency = (float)EelooSoundModel.BoomCutoffHz(distance, inCabin);
         }
 
         private void DestroyBoom(Boom b)
@@ -412,7 +412,7 @@ namespace ProjectPluto
         {
             if (click == null || paused || Time.deltaTime <= 0)
                 return;
-            double rate = PlutoSoundModel.GeigerClicksPerSecond(geigerRate);
+            double rate = EelooSoundModel.GeigerClicksPerSecond(geigerRate);
             if (rate <= 0)
                 return;
             // Random ticks at the wanted average rate; several can fall in one frame.

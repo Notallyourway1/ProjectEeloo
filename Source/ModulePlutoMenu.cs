@@ -1,21 +1,21 @@
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Tidies the right-click menu: the stock modules' rows (three control surfaces, two engines, intake,
-    // gimbal, antenna and so on) go into one collapsed group, below the Pluto groups. Nothing is removed,
+    // gimbal, antenna and so on) go into one collapsed group, below the Eeloo groups. Nothing is removed,
     // except the ramjet's thrust limiter, which the reactor overrides every frame anyway.
-    public sealed class ModulePlutoMenu : PartModule
+    public sealed class ModuleEelooMenu : PartModule
     {
         [KSPField] public string ramjetEngineID = "Ramjet";
 
         private static readonly BasePAWGroup StockGroup =
-            new BasePAWGroup(PlutoReadout.StockGroup, PlutoReadout.StockGroupTitle, true);
+            new BasePAWGroup(EelooReadout.StockGroup, EelooReadout.StockGroupTitle, true);
 
         public override void OnStart(StartState state)
         {
             base.OnStart(state);
             foreach (PartModule module in part.Modules)
             {
-                if (module == null || module.GetType().Namespace == typeof(ModulePlutoMenu).Namespace)
+                if (module == null || module.GetType().Namespace == typeof(ModuleEelooMenu).Namespace)
                     continue;
                 foreach (BaseField field in module.Fields)
                 {

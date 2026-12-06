@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    // The radioactive exhaust trail left by a running Pluto ramjet. It is its own object so it lingers
+    // The radioactive exhaust trail left by a running Eeloo ramjet. It is its own object so it lingers
     // after the missile has gone; it doses crew under it and draws as a faint, fading haze line.
     // The line lives in the planet's own frame, so it only needs rebuilding when points change.
-    public sealed class PlutoExhaustTrail : MonoBehaviour
+    public sealed class EelooExhaustTrail : MonoBehaviour
     {
         // Beyond this a trail point's dose is negligible; skip it.
         private const float DoseRangeM = 3000f;
@@ -28,11 +28,11 @@ namespace ProjectPluto
             "Sprites/Default"
         };
 
-        private readonly PlutoTrailModel model = new PlutoTrailModel();
+        private readonly EelooTrailModel model = new EelooTrailModel();
         private readonly List<Part> crewedParts = new List<Part>();
-        private readonly Vector3[] linePoints = new Vector3[PlutoTrailModel.MaxPoints + 1];
-        private readonly Vector3[] worldPoints = new Vector3[PlutoTrailModel.MaxPoints];
-        private readonly double[] strengths = new double[PlutoTrailModel.MaxPoints];
+        private readonly Vector3[] linePoints = new Vector3[EelooTrailModel.MaxPoints + 1];
+        private readonly Vector3[] worldPoints = new Vector3[EelooTrailModel.MaxPoints];
+        private readonly double[] strengths = new double[EelooTrailModel.MaxPoints];
         private CelestialBody body;
         private Vessel source;
         private LineRenderer line;
@@ -52,12 +52,12 @@ namespace ProjectPluto
         public CelestialBody Body => body;
         public double LastRecord => lastRecord;
 
-        public static PlutoExhaustTrail Create(CelestialBody body, Vessel source)
+        public static EelooExhaustTrail Create(CelestialBody body, Vessel source)
         {
-            var go = new GameObject("Pluto exhaust trail");
+            var go = new GameObject("Eeloo exhaust trail");
             // Parented to the planet: its points stay put through floating-origin shifts and rotation.
             go.transform.SetParent(body.transform, false);
-            var trail = go.AddComponent<PlutoExhaustTrail>();
+            var trail = go.AddComponent<EelooExhaustTrail>();
             trail.body = body;
             trail.source = source;
             trail.line = go.AddComponent<LineRenderer>();
@@ -95,7 +95,7 @@ namespace ProjectPluto
         // Drops a trail point when due, and keeps the line's head at the nozzle.
         public void Record(Vector3 worldPosition, double powerMW, double now)
         {
-            bool added = model.AddIfDue(PlutoFallingObject.ToLocalPoint(body, worldPosition), powerMW, now);
+            bool added = model.AddIfDue(EelooFallingObject.ToLocalPoint(body, worldPosition), powerMW, now);
             liveLocal = body.transform.InverseTransformPoint(worldPosition);
             // Only a new point needs the line rebuilt; the head alone just moves.
             if (added || !hasLive)
@@ -148,7 +148,7 @@ namespace ProjectPluto
 
         private void Irradiate(double now, double dt)
         {
-            PlutoRadiationScenario scenario = PlutoRadiationScenario.Instance;
+            EelooRadiationScenario scenario = EelooRadiationScenario.Instance;
             if (scenario == null)
                 return;
 
@@ -172,7 +172,7 @@ namespace ProjectPluto
             Vector3 min = Vector3.positiveInfinity, max = Vector3.negativeInfinity;
             for (int i = 0; i < count; i++)
             {
-                worldPoints[i] = PlutoFallingObject.ToWorldPoint(body, model[i].Position);
+                worldPoints[i] = EelooFallingObject.ToWorldPoint(body, model[i].Position);
                 strengths[i] = model.StrengthMW(i, now);
                 min = Vector3.Min(min, worldPoints[i]);
                 max = Vector3.Max(max, worldPoints[i]);
@@ -192,7 +192,7 @@ namespace ProjectPluto
                 {
                     float distance = (worldPoints[i] - where).magnitude;
                     if (distance < DoseRangeM)
-                        sv += PlutoRadiation.DoseRate(strengths[i], distance) * dt;
+                        sv += EelooRadiation.DoseRate(strengths[i], distance) * dt;
                 }
                 if (sv > 0)
                     scenario.DosePart(p.vessel, p, sv);
@@ -211,7 +211,7 @@ namespace ProjectPluto
             {
                 for (int i = 0; i < count; i++)
                 {
-                    PlutoVec p = model[i].Position;
+                    EelooVec p = model[i].Position;
                     linePoints[i] = new Vector3((float)p.X, (float)p.Y, (float)p.Z);
                 }
                 if (total > count)
@@ -253,10 +253,10 @@ namespace ProjectPluto
                 int index = Mathf.RoundToInt((float)k * (total - 1) / (keys - 1));
                 float t = total > 1 ? (float)index / (total - 1) : k;
                 double age = index < count ? now - model[index].Time : 0;
-                widths[k] = new Keyframe(t, (float)PlutoTrailLook.WidthM(age));
-                PlutoTrailLook.Colour(age, out double r, out double g, out double b);
+                widths[k] = new Keyframe(t, (float)EelooTrailLook.WidthM(age));
+                EelooTrailLook.Colour(age, out double r, out double g, out double b);
                 colours[k] = new GradientColorKey(new Color((float)r, (float)g, (float)b), t);
-                alphas[k] = new GradientAlphaKey((float)PlutoTrailLook.Alpha(age), t);
+                alphas[k] = new GradientAlphaKey((float)EelooTrailLook.Alpha(age), t);
             }
             line.widthCurve = new AnimationCurve(widths);
             gradient.SetKeys(colours, alphas);
@@ -272,7 +272,7 @@ namespace ProjectPluto
             const int along = 128, across = 32;
             hazeTexture = new Texture2D(along, across, TextureFormat.RGBA32, true)
             {
-                name = "Pluto exhaust haze",
+                name = "Eeloo exhaust haze",
                 wrapModeU = TextureWrapMode.Repeat,
                 wrapModeV = TextureWrapMode.Clamp,
                 filterMode = FilterMode.Bilinear

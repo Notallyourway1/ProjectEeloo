@@ -1,8 +1,8 @@
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    public sealed class PlutoCameraZoom : MonoBehaviour
+    public sealed class EelooCameraZoom : MonoBehaviour
     {
         private const float RetargetWindow = 1.25f;
 
@@ -34,13 +34,13 @@ namespace ProjectPluto
                 return;
 
             float distance = camera.Distance;
-            var guard = camera.GetComponent<PlutoCameraZoom>();
+            var guard = camera.GetComponent<EelooCameraZoom>();
             if (guard == null)
             {
                 if (distance >= camera.minDistOnDestroy && distance <= camera.maxDistOnDestroy)
                     return;
 
-                guard = camera.gameObject.AddComponent<PlutoCameraZoom>();
+                guard = camera.gameObject.AddComponent<EelooCameraZoom>();
             }
             guard.Extend(camera, distance);
         }

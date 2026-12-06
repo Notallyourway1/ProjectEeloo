@@ -1,9 +1,9 @@
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     public static class PadSelfDestructTests
     {
         private static bool Blows(double seconds, bool there, double distance) =>
-            PlutoPadRule.SelfDestructs(seconds, there, distance, 60);
+            EelooPadRule.SelfDestructs(seconds, there, distance, 60);
 
         public static void Pad_BlowsOnceTheMissileIsClear()
         {
@@ -25,6 +25,6 @@ namespace ProjectPluto.Tests
         }
 
         public static void Pad_DistanceZeroTurnsSelfDestructOff() =>
-            Assert.True(!PlutoPadRule.SelfDestructs(600, false, 0, 0), "off");
+            Assert.True(!EelooPadRule.SelfDestructs(600, false, 0, 0), "off");
     }
 }

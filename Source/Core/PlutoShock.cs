@@ -1,9 +1,9 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Notices the missile speeding up through Mach 1, once each time.
-    public sealed class PlutoMachCrossing
+    public sealed class EelooMachCrossing
     {
         // It must fall below this before it can count again.
         public const double RearmMach = 0.95;
@@ -32,12 +32,12 @@ namespace ProjectPluto
                 return false;
             // Crossing in very thin air uses up the arming too: no late bang on diving into thick air.
             armed = false;
-            return airDensity >= PlutoShockLook.MinDensity;
+            return airDensity >= EelooShockLook.MinDensity;
         }
     }
 
     // Shapes, sizes and strengths of the shock effects (gameplay estimates).
-    public static class PlutoShockLook
+    public static class EelooShockLook
     {
         // Below this air density (kg/m³) there is no shock to see or hear.
         public const double MinDensity = 0.05;

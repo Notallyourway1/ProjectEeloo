@@ -1,7 +1,7 @@
 // Draws the mushroom cloud of a ground burst on Kerbin with Blackrack's volumetric cloud renderer, as
-// Project Kundial does for its much larger blast. Sizes are scaled down to Pluto's (see PlutoCloudScale).
+// Project Kundial does for its much larger blast. Sizes are scaled down to Eeloo's (see EelooCloudScale).
 //
-// The cloud is two layers, defined in PlutoMushroom.cfg, that stay empty (and switched off) until a
+// The cloud is two layers, defined in EelooMushroom.cfg, that stay empty (and switched off) until a
 // blast: the stem, and the cap. When a blast goes off on the ground, each is painted into its maps with
 // the cloud mod's own painter and grown over about 45 seconds.
 //
@@ -12,14 +12,14 @@
 // two types, the shorter and the taller.
 using System;
 using System.Collections.Generic;
-using ProjectPluto;
+using ProjectEeloo;
 using UnityEngine;
 
-namespace ProjectPlutoClouds
+namespace ProjectEelooClouds
 {
     // The space center scene draws Kerbin's clouds too, so the empty layers are hidden there as well.
     [KSPAddon(KSPAddon.Startup.FlightAndKSC, false)]
-    public sealed class PlutoVolumetricMushroom : MonoBehaviour
+    public sealed class EelooVolumetricMushroom : MonoBehaviour
     {
         // The cap layer's name is the one the rest of the add-on knows; the stem has its own.
         internal const string LayerName = "Pluto-mushroom";
@@ -73,7 +73,7 @@ namespace ProjectPlutoClouds
 
         private sealed class Mushroom
         {
-            internal PlutoBlastInfo Blast;
+            internal EelooBlastInfo Blast;
             internal float Age;
             internal float NextPaint;
             internal float SincePaint;
@@ -104,7 +104,7 @@ namespace ProjectPlutoClouds
             }
 
             // Without V5 (or the older raymarched clouds) the layers are not loaded at all.
-            if (!PlutoTrueVolumetrics.CanGrowMushroom)
+            if (!EelooTrueVolumetrics.CanGrowMushroom)
             {
                 Destroy(gameObject);
                 return;
@@ -117,7 +117,7 @@ namespace ProjectPlutoClouds
             if (bridge == null || !wanted || !HighLogic.LoadedSceneIsFlight)
                 return;
 
-            PlutoBlastEvents.Detonated += OnDetonated;
+            EelooBlastEvents.Detonated += OnDetonated;
             GameEvents.onGameSceneLoadRequested.Add(OnSceneChange);
         }
 
@@ -163,10 +163,10 @@ namespace ProjectPlutoClouds
             return true;
         }
 
-        private void OnDetonated(PlutoBlastInfo blast)
+        private void OnDetonated(EelooBlastInfo blast)
         {
             if (blast.Body.name != BodyName
-                || !PlutoCloudScale.Fits(blast.CloudTop, blast.GroundAltitude, blast.Airburst))
+                || !EelooCloudScale.Fits(blast.CloudTop, blast.GroundAltitude, blast.Airburst))
                 return;
 
             if (!FindLayers())
@@ -245,15 +245,15 @@ namespace ProjectPlutoClouds
 
         private void Paint(Mushroom mushroom)
         {
-            PlutoBlastInfo blast = mushroom.Blast;
+            EelooBlastInfo blast = mushroom.Blast;
             float age = mushroom.Age;
             float since = Mathf.Min(mushroom.SincePaint, 2f);
             mushroom.NextPaint = IntervalAt(age);
             mushroom.SincePaint = 0f;
 
             float grow = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - GrowStart) / GrowTime));
-            float capRadius = (float)PlutoCloudScale.CapBrushRadius(blast.CapRadiusStart, blast.CapRadiusEnd, grow);
-            float stemRadius = (float)PlutoCloudScale.StemRadius(grow);
+            float capRadius = (float)EelooCloudScale.CapBrushRadius(blast.CapRadiusStart, blast.CapRadiusEnd, grow);
+            float stemRadius = (float)EelooCloudScale.StemRadius(grow);
             Vector3d capPoint = blast.Body.GetWorldSurfacePosition(blast.Latitude, blast.Longitude,
                 cap.Sphere - blast.Body.Radius);
             Vector3d stemPoint = blast.Body.GetWorldSurfacePosition(blast.Latitude, blast.Longitude,
@@ -407,7 +407,7 @@ namespace ProjectPlutoClouds
 
         private void OnDestroy()
         {
-            PlutoBlastEvents.Detonated -= OnDetonated;
+            EelooBlastEvents.Detonated -= OnDetonated;
             GameEvents.onGameSceneLoadRequested.Remove(OnSceneChange);
             Restore();
         }

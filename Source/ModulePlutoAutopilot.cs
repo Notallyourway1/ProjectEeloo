@@ -1,12 +1,12 @@
 using System;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Two autopilots. Take-off (a setting, on by default): flies off the launcher, climbs to the cruise
     // height and cruises there. Bombing run: dives to the run height, follows the terrain toward the
     // target, releases the warheads, then hands control back. Any manual input ends either one.
-    public sealed class ModulePlutoAutopilot : PartModule
+    public sealed class ModuleEelooAutopilot : PartModule
     {
         private const float ManualThreshold = 0.05f;
         private const float LevelOffSeconds = 2f;
@@ -16,26 +16,26 @@ namespace ProjectPluto
         private const double PredictRangeM = 20000;
 
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Take-off autopilot",
-            groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle),
+            groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle),
             UI_Toggle(disabledText = "Off", enabledText = "On", scene = UI_Scene.All)]
         public bool takeoffAutopilot = true;
 
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Cruise height",
-            guiUnits = " m", groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle),
+            guiUnits = " m", groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle),
             UI_FloatRange(minValue = 300f, maxValue = 5000f, stepIncrement = 100f, scene = UI_Scene.All)]
         public float cruiseHeight = 1000f;
 
         [KSPField(isPersistant = true, guiActive = true, guiName = "Run height", guiUnits = " m",
-            groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle),
+            groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle),
             UI_FloatRange(minValue = 100f, maxValue = 500f, stepIncrement = 10f, scene = UI_Scene.Flight)]
-        public float runHeight = (float)PlutoConstants.RunHeightM;
+        public float runHeight = (float)EelooConstants.RunHeightM;
 
         [KSPField(isPersistant = true, guiActive = true, guiName = "Cruise and run speed (Mach)", guiFormat = "F1",
-            groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle),
+            groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle),
             UI_FloatRange(minValue = 2f, maxValue = 4f, stepIncrement = 0.1f, scene = UI_Scene.Flight)]
-        public float runMach = (float)PlutoConstants.RunMach;
+        public float runMach = (float)EelooConstants.RunMach;
 
-        [KSPField(guiActive = true, guiName = "Autopilot", groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle)]
+        [KSPField(guiActive = true, guiName = "Autopilot", groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle)]
         public string status = "Manual control";
 
         // Flip these in the part config if a control axis turns out reversed in game.
@@ -49,16 +49,16 @@ namespace ProjectPluto
         [KSPField(isPersistant = true)] public bool takeoffDone;
         [KSPField(isPersistant = true)] public bool takeoffActive;
 
-        private PlutoRunController run;
-        private readonly PlutoTossTrigger toss = new PlutoTossTrigger();
-        private readonly PlutoTargetWatch targetWatch = new PlutoTargetWatch();
+        private EelooRunController run;
+        private readonly EelooTossTrigger toss = new EelooTossTrigger();
+        private readonly EelooTargetWatch targetWatch = new EelooTargetWatch();
         private System.Tuple<double, double> waypointKey;
-        private PlutoPid pitchPid, rollPid, throttlePid;
-        private ModulePlutoWarheads warheads;
-        private ModulePlutoReactor reactor;
-        private ModulePlutoBoosters boosters;
-        private PlutoTakeoffController takeoff;
-        private PlutoTakeoffPhase shownTakeoffPhase;
+        private EelooPid pitchPid, rollPid, throttlePid;
+        private ModuleEelooWarheads warheads;
+        private ModuleEelooReactor reactor;
+        private ModuleEelooBoosters boosters;
+        private EelooTakeoffController takeoff;
+        private EelooTakeoffPhase shownTakeoffPhase;
         private bool attached;
         private Vessel subscribed;
         private float levelOffLeft;
@@ -73,15 +73,15 @@ namespace ProjectPluto
             "Take-off autopilot (on by default): flies off the launcher, climbs to the cruise height and cruises " +
             "there until you move the controls.\n" +
             "Bombing-run autopilot. Manual control until you choose Commence bombing run; then it dives to " +
-            $"{PlutoConstants.RunHeightM:0} m, follows the terrain at Mach {PlutoConstants.RunMach:0} toward the " +
+            $"{EelooConstants.RunHeightM:0} m, follows the terrain at Mach {EelooConstants.RunMach:0} toward the " +
             "selected target and releases the warheads. Any control input aborts the run.";
 
         public override void OnStart(StartState state)
         {
             base.OnStart(state);
-            warheads = part.FindModuleImplementing<ModulePlutoWarheads>();
-            reactor = part.FindModuleImplementing<ModulePlutoReactor>();
-            boosters = part.FindModuleImplementing<ModulePlutoBoosters>();
+            warheads = part.FindModuleImplementing<ModuleEelooWarheads>();
+            reactor = part.FindModuleImplementing<ModuleEelooReactor>();
+            boosters = part.FindModuleImplementing<ModuleEelooBoosters>();
             if (HighLogic.LoadedSceneIsFlight && takeoffActive)
             {
                 if (sasWasOn && vessel != null)
@@ -105,7 +105,7 @@ namespace ProjectPluto
 
         public void OnDestroy() => Detach();
 
-        [KSPEvent(guiActive = true, guiName = "Commence bombing run", groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle)]
+        [KSPEvent(guiActive = true, guiName = "Commence bombing run", groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle)]
         public void CommenceRun()
         {
             if (!HighLogic.LoadedSceneIsFlight || vessel == null || (attached && takeoff == null))
@@ -116,7 +116,7 @@ namespace ProjectPluto
                 return;
             }
 
-            run = new PlutoRunController(runHeight);
+            run = new EelooRunController(runHeight);
             if (!run.TryEngage(vessel.altitude, vessel.mainBody.atmosphereDepth, warheads != null ? warheads.warheadsLeft : 0))
             {
                 Post(run.Message);
@@ -150,7 +150,7 @@ namespace ProjectPluto
             RefreshControls();
         }
 
-        [KSPEvent(guiActive = true, guiName = "Abort bombing run", groupName = PlutoReadout.AutopilotGroup, groupDisplayName = PlutoReadout.AutopilotGroupTitle)]
+        [KSPEvent(guiActive = true, guiName = "Abort bombing run", groupName = EelooReadout.AutopilotGroup, groupDisplayName = EelooReadout.AutopilotGroupTitle)]
         public void AbortRun()
         {
             if (!attached || takeoff != null || run == null)
@@ -174,12 +174,12 @@ namespace ProjectPluto
         // Shared start for both autopilots: fresh controllers, SAS off (restored on detach), fly-by-wire on.
         private void Attach()
         {
-            pitchPid = new PlutoPid(0.06, 0.02, 0.02, -1, 1);
-            rollPid = new PlutoPid(0.03, 0.005, 0.01, -1, 1);
-            throttlePid = new PlutoPid(2.0, 0.4, 0, 0, 1);
+            pitchPid = new EelooPid(0.06, 0.02, 0.02, -1, 1);
+            rollPid = new EelooPid(0.03, 0.005, 0.01, -1, 1);
+            throttlePid = new EelooPid(2.0, 0.4, 0, 0, 1);
             frame = 0;
             ownThrottle = -1f;
-            samples = new double[(int)(PlutoConstants.LookaheadRangeM / PlutoConstants.LookaheadStepM) + 1];
+            samples = new double[(int)(EelooConstants.LookaheadRangeM / EelooConstants.LookaheadStepM) + 1];
             sasWasOn = vessel.ActionGroups[KSPActionGroup.SAS];
             vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
             vessel.OnFlyByWire += Fly;
@@ -200,7 +200,7 @@ namespace ProjectPluto
                 return;
             takeoffDone = true;
             takeoffActive = true;
-            takeoff = new PlutoTakeoffController(cruiseHeight);
+            takeoff = new EelooTakeoffController(cruiseHeight);
             takeoff.Start();
             shownTakeoffPhase = takeoff.Phase;
             Attach();
@@ -215,7 +215,7 @@ namespace ProjectPluto
                 return false;
             foreach (Part child in part.children)
             {
-                if (child.FindModuleImplementing<ModulePlutoLaunchPad>() != null)
+                if (child.FindModuleImplementing<ModuleEelooLaunchPad>() != null)
                     return false;
             }
             return true;
@@ -245,9 +245,9 @@ namespace ProjectPluto
             if (frame++ % LookaheadEveryFrames == 0)
             {
                 for (int i = 0; i < samples.Length; i++)
-                    samples[i] = TerrainAsl(body, position + track * (i * PlutoConstants.LookaheadStepM));
-                desiredAsl = PlutoTerrainLookahead.DesiredAltitudeAsl(samples, takeoff.CruiseHeight,
-                    PlutoConstants.LookaheadStepM, PlutoConstants.LookaheadClimbDeg);
+                    samples[i] = TerrainAsl(body, position + track * (i * EelooConstants.LookaheadStepM));
+                desiredAsl = EelooTerrainLookahead.DesiredAltitudeAsl(samples, takeoff.CruiseHeight,
+                    EelooConstants.LookaheadStepM, EelooConstants.LookaheadClimbDeg);
             }
 
             bool boostersGone = boosters == null || boosters.boostersJettisoned;
@@ -261,18 +261,18 @@ namespace ProjectPluto
             }
             if (takeoff.Steering)
                 FlyTo(s, takeoff.TargetFlightPathDeg, null, up, velocity, track, dt);
-            SetThrottle(s, takeoff.Phase == PlutoTakeoffPhase.Cruise
+            SetThrottle(s, takeoff.Phase == EelooTakeoffPhase.Cruise
                 ? (float)throttlePid.Update(runMach - vessel.mach, dt)
                 : 1f);
 
             if (takeoff.Phase != shownTakeoffPhase)
             {
                 shownTakeoffPhase = takeoff.Phase;
-                if (takeoff.Phase == PlutoTakeoffPhase.Cruise)
+                if (takeoff.Phase == EelooTakeoffPhase.Cruise)
                     Post(takeoff.Message);
             }
-            status = takeoff.Phase == PlutoTakeoffPhase.ClearRail ? "Take-off: leaving the launcher"
-                : takeoff.Phase == PlutoTakeoffPhase.Climb ? "Take-off: climbing"
+            status = takeoff.Phase == EelooTakeoffPhase.ClearRail ? "Take-off: leaving the launcher"
+                : takeoff.Phase == EelooTakeoffPhase.Climb ? "Take-off: climbing"
                 : "Cruising";
         }
 
@@ -332,9 +332,9 @@ namespace ProjectPluto
             if (frame++ % LookaheadEveryFrames == 0)
             {
                 for (int i = 0; i < samples.Length; i++)
-                    samples[i] = TerrainAsl(body, position + track * (i * PlutoConstants.LookaheadStepM));
-                desiredAsl = PlutoTerrainLookahead.DesiredAltitudeAsl(samples, runHeight,
-                    PlutoConstants.LookaheadStepM, PlutoConstants.LookaheadClimbDeg);
+                    samples[i] = TerrainAsl(body, position + track * (i * EelooConstants.LookaheadStepM));
+                desiredAsl = EelooTerrainLookahead.DesiredAltitudeAsl(samples, runHeight,
+                    EelooConstants.LookaheadStepM, EelooConstants.LookaheadClimbDeg);
                 groundAsl = samples[0];
             }
             double agl = vessel.altitude - groundAsl;
@@ -349,29 +349,29 @@ namespace ProjectPluto
             }
 
             RunTarget target = FindTarget(body);
-            PlutoTargetChange change = targetWatch.Update(target.Key);
-            if (change == PlutoTargetChange.Changed)
+            EelooTargetChange change = targetWatch.Update(target.Key);
+            if (change == EelooTargetChange.Changed)
                 toss.Reset();
-            else if (change == PlutoTargetChange.Lost && warheads != null && warheads.releaseOnTarget)
+            else if (change == EelooTargetChange.Lost && warheads != null && warheads.releaseOnTarget)
             {
                 // Carrying on would start dropping warheads on the timer, wherever the missile happens to be.
                 run.Abort("Bombing run aborted: target lost.");
                 Finish();
                 return;
             }
-            double? heading = PlutoRunController.HeadingToTarget(target.Has, target.Has
+            double? heading = EelooRunController.HeadingToTarget(target.Has, target.Has
                 ? SignedAngle(track, Vector3d.Exclude(up, target.Position - position).normalized, up) : 0);
             FlyTo(s, run.TargetFlightPathDeg, heading, up, velocity, track, dt);
             SetThrottle(s, (float)throttlePid.Update(runMach - vessel.mach, dt));
 
-            if (run.Phase == PlutoRunPhase.Follow && warheads != null)
+            if (run.Phase == EelooRunPhase.Follow && warheads != null)
                 Release(body, target, track, position);
             if (!run.Active)
             {
                 Finish();
                 return;
             }
-            status = run.Phase == PlutoRunPhase.Dive ? "Diving" : "Following terrain";
+            status = run.Phase == EelooRunPhase.Dive ? "Diving" : "Following terrain";
         }
 
         // Pitch toward the wanted flight-path angle; bank toward the target heading error (null = wings level).
@@ -381,23 +381,23 @@ namespace ProjectPluto
             double speed = Math.Max(velocity.magnitude, 1);
             double currentFpa = Math.Asin(Math.Max(-1, Math.Min(1, Vector3d.Dot(velocity, up) / speed))) * 180 / Math.PI;
             double pitch = pitchPid.Update(flightPathDeg - currentFpa, dt);
-            if (vessel.geeForce > PlutoConstants.MaxG)
-                pitch *= PlutoConstants.MaxG / vessel.geeForce;
+            if (vessel.geeForce > EelooConstants.MaxG)
+                pitch *= EelooConstants.MaxG / vessel.geeForce;
 
-            double wantedBank = headingErrorDeg.HasValue ? PlutoRunController.WantedBankDeg(headingErrorDeg.Value) : 0;
+            double wantedBank = headingErrorDeg.HasValue ? EelooRunController.WantedBankDeg(headingErrorDeg.Value) : 0;
             // The vessel's "top" is opposite its reference transform's forward (KSP convention).
             Vector3d forward = vessel.ReferenceTransform.up;
             Vector3d top = -vessel.ReferenceTransform.forward;
             Vector3d levelTop = Vector3d.Exclude(forward, up);
             // Pointing nearly straight up there is no "level": take it as level, so pitching goes belly-wards.
-            double bank = PlutoRunController.BankReadable(levelTop.sqrMagnitude)
+            double bank = EelooRunController.BankReadable(levelTop.sqrMagnitude)
                 ? SignedAngle(levelTop.normalized, Vector3d.Exclude(forward, top).normalized, forward)
                 : 0;
             // No pull while steeply banked or inverted: roll upright first.
-            pitch *= PlutoRunController.PitchScaleForBank(bank);
+            pitch *= EelooRunController.PitchScaleForBank(bank);
 
             s.pitch = pitchSign * (float)pitch;
-            s.roll = rollSign * (float)rollPid.Update(PlutoRunController.RollError(wantedBank, bank), dt);
+            s.roll = rollSign * (float)rollPid.Update(EelooRunController.RollError(wantedBank, bank), dt);
             s.yaw = 0;
         }
 
@@ -416,10 +416,10 @@ namespace ProjectPluto
                 double ahead = Vector3d.Dot(target.Position - position, track);
                 if (frame % PredictEveryFrames != 0 || ahead > PredictRangeM)
                     return;
-                PlutoVec impact = warheads.PredictImpactBodyRelative();
-                PlutoVec targetLocal = PlutoFallingObject.ToLocalPoint(body, target.Position);
-                PlutoVec trackLocal = PlutoFallingObject.ToLocalVector(body, track);
-                PlutoVec upLocal = targetLocal * (1 / Math.Max(targetLocal.Length, 1));
+                EelooVec impact = warheads.PredictImpactBodyRelative();
+                EelooVec targetLocal = EelooFallingObject.ToLocalPoint(body, target.Position);
+                EelooVec trackLocal = EelooFallingObject.ToLocalVector(body, track);
+                EelooVec upLocal = targetLocal * (1 / Math.Max(targetLocal.Length, 1));
                 if (!toss.ShouldRelease(impact, targetLocal, trackLocal, upLocal))
                     return;
                 if (warheads.ReleaseWarhead(onlyIfSafe: true))
@@ -470,7 +470,7 @@ namespace ProjectPluto
             {
                 Vector3d at = t.GetTransform().position;
                 Vessel other = t.GetVessel();
-                bool reachable = other == null || PlutoTossTrigger.CanBeHit(other.LandedOrSplashed,
+                bool reachable = other == null || EelooTossTrigger.CanBeHit(other.LandedOrSplashed,
                     body.GetAltitude(at) - TerrainAsl(body, at));
                 return new RunTarget { Has = true, Position = at, Key = t, Reachable = reachable };
             }
@@ -499,9 +499,9 @@ namespace ProjectPluto
 
         // Angle from a to b in degrees, signed about axis: the same measure the tests use.
         private static double SignedAngle(Vector3d a, Vector3d b, Vector3d axis) =>
-            PlutoVec.SignedAngle(ToVec(a), ToVec(b), ToVec(axis));
+            EelooVec.SignedAngle(ToVec(a), ToVec(b), ToVec(axis));
 
-        private static PlutoVec ToVec(Vector3d v) => new PlutoVec(v.x, v.y, v.z);
+        private static EelooVec ToVec(Vector3d v) => new EelooVec(v.x, v.y, v.z);
 
         private void Finish()
         {
@@ -509,7 +509,7 @@ namespace ProjectPluto
             if (warheads != null && runOwnsAutoRelease)
                 warheads.autoRelease = false;
             runOwnsAutoRelease = false;
-            bool done = run.Phase == PlutoRunPhase.Done;
+            bool done = run.Phase == EelooRunPhase.Done;
             if (done)
                 levelOffLeft = LevelOffSeconds;
             else

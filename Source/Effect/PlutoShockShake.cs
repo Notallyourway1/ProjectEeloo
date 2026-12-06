@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    internal sealed class PlutoShockShake : MonoBehaviour
+    internal sealed class EelooShockShake : MonoBehaviour
     {
         private const float DefaultDuration = 1.05f;
         private const float DefaultPeakAngle = 1.6f;
-        private static PlutoShockShake active;
+        private static EelooShockShake active;
         private readonly Dictionary<Camera, Quaternion> rotations = new Dictionary<Camera, Quaternion>();
         private float start;
         private float strength;
@@ -20,8 +20,8 @@ namespace ProjectPluto
             if (strength <= 0f || active != null)
                 return;
 
-            var node = new GameObject("Pluto camera tremor");
-            active = node.AddComponent<PlutoShockShake>();
+            var node = new GameObject("Eeloo camera tremor");
+            active = node.AddComponent<EelooShockShake>();
             active.start = Time.unscaledTime;
             active.strength = Mathf.Clamp01(strength);
             active.duration = Mathf.Max(0.1f, duration);

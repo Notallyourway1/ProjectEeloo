@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
-namespace ProjectPlutoClouds
+namespace ProjectEelooClouds
 {
     // Everything that touches the cloud mod's types lives here.
     internal sealed class CloudPainterBridge

@@ -1,4 +1,4 @@
-# Project Pluto flight manual
+# Project Eeloo flight manual
 
 How to fly the SLAM, what it can't do, and what can go wrong.
 
@@ -42,8 +42,8 @@ game** yet (see [the last section](#not-yet-confirmed-in-game)).
 
 ## Quick start
 
-1. In the VAB, start a craft with **Project Pluto SLAM**.
-2. Attach **Project Pluto Launcher** under its belly (the side with the air scoop).
+1. In the VAB, start a craft with **Project Eeloo SLAM**.
+2. Attach **Project Eeloo Launcher** under its belly (the side with the air scoop).
 3. Check the staging list: launcher and boosters in the same stage.
 4. Launch, then stage once.
 5. Let the take-off autopilot climb and cruise, or move the controls to take over.
@@ -56,8 +56,8 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 
 | Part | Mass | Cost | What it is |
 |---|---|---|---|
-| Project Pluto SLAM | 30.5 t plus 12.75 t of booster fuel | 45,000 | The whole missile: boosters, reactor, ramjet, 16 warheads, probe core, antenna, reaction wheels, autopilot |
-| Project Pluto Launcher | 2 t | 1,500 | Cradle and tower that holds it until launch |
+| Project Eeloo SLAM | 30.5 t plus 12.75 t of booster fuel | 45,000 | The whole missile: boosters, reactor, ramjet, 16 warheads, probe core, antenna, reaction wheels, autopilot |
+| Project Eeloo Launcher | 2 t | 1,500 | Cradle and tower that holds it until launch |
 
 - The missile is 26.8 m long and needs no other parts.
 - At about 45 t with the launcher, it is over the 18 t limit of a level 1 stock launch pad.
@@ -86,8 +86,8 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 CKAN can install these and what they need. Without them the missile works the same; it keeps its
 simpler stock exhaust and has no ripple.
 
-**With BDArmory:** Pluto is not a BDArmory missile, so BDArmory's weapon manager cannot fire or guide it.
-Pluto's own controls work as before. What changes:
+**With BDArmory:** Eeloo is not a BDArmory missile, so BDArmory's weapon manager cannot fire or guide it.
+Eeloo's own controls work as before. What changes:
 - When the boosters light, the missile gets BDArmory's weapon manager (with no weapons), so BDArmory
   counts it as an aircraft on a team. It is added then, not in the editor: the weapon manager activates
   its whole part when it starts, and the missile is one part, so it lit the boosters when the flight scene
@@ -202,7 +202,7 @@ altitude inside the atmosphere below 20 km.
   Center buildings are not damaged. The visible shockwave rolls out farther than the damage does.
 - **This is permanent.** A base, flag or parked craft within the damage radius of any warhead is gone,
   whether or not you could see it. A crash blast does the same.
-- **Settings:** pause menu → **Settings** → the **Difficulty** button → **Project Pluto**. Saved with
+- **Settings:** pause menu → **Settings** → the **Difficulty** button → **Project Eeloo**. Saved with
   each game.
   - **Blasts destroy craft** (on by default). Off, blasts are only looks and sound and no release is
     held; radiation still applies.
@@ -221,7 +221,7 @@ bigger than this:
 | 500 m | 2.4 km | 3.4 km | 4.6 km | 7.3 km |
 
 At the default 1.5 km, fly Mach 2.5 or faster at 150 m. Mach 2 needs 300 m or more.
-- A blast that catches another Pluto does not set off its warheads.
+- A blast that catches another Eeloo does not set off its warheads.
 - Warheads still falling vanish if you quickload or leave the flight scene.
 
 ## Controls and action groups
@@ -374,7 +374,7 @@ These are built and covered by tests where possible, but have not been confirmed
 - The vapour cone, ring, ripple and sonic boom.
 - Flying on planets without oxygen.
 - The volumetric mushroom cloud (needs True Volumetric Clouds V5; Kerbin, ground bursts, ground below
-  600 m). It is Project Kundial's cloud shrunk to Pluto's blast, and the cloud mod's maps are about 460 m
+  600 m). It is Project Kundial's cloud shrunk to Eeloo's blast, and the cloud mod's maps are about 460 m
   across, so the stem may look chunky. Delete `ProjectPlutoClouds.dll` to go back to the smoke cloud.
   The cap is kept at least twice as wide as the stem from the first seconds, because a wide stem under a
   small cap showed as a pillar at a sea burst.

@@ -3,13 +3,13 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // What stays behind where the missile broke the sound barrier: a vapour ring that snaps outward,
     // and a shell of bent light spreading at the speed of sound. The shell uses the distortion shader of
     // Waterfall, an optional mod; without it only the ring is drawn. The spot is kept in the planet's
     // own frame, so KSP's floating origin does not move it.
-    public sealed class PlutoShockWave : MonoBehaviour
+    public sealed class EelooShockWave : MonoBehaviour
     {
         private const double RingDepth = 0.5;
         private const string DistortionShader = "Waterfall/Distortion (Dynamic)";
@@ -19,25 +19,25 @@ namespace ProjectPluto
         private static bool lookedForDistortion;
 
         private CelestialBody body;
-        private PlutoVec position;
+        private EelooVec position;
         private Vector3 localDirection;
         private double speedOfSound;
         private float refraction;
         private double age;
-        private PlutoVapourShell ring;
+        private EelooVapourShell ring;
         private Transform wave;
         private Material waveMaterial;
 
         internal static void Spawn(CelestialBody body, Vector3 worldPosition, Vector3 direction, double speedOfSound,
             float refractionStrength)
         {
-            var effect = new GameObject("Pluto shock wave").AddComponent<PlutoShockWave>();
+            var effect = new GameObject("Eeloo shock wave").AddComponent<EelooShockWave>();
             effect.body = body;
-            effect.position = PlutoFallingObject.ToLocalPoint(body, worldPosition);
+            effect.position = EelooFallingObject.ToLocalPoint(body, worldPosition);
             effect.localDirection = body.transform.InverseTransformDirection(direction);
-            effect.speedOfSound = PlutoSoundModel.SpeedOfSound(speedOfSound);
+            effect.speedOfSound = EelooSoundModel.SpeedOfSound(speedOfSound);
             effect.refraction = refractionStrength;
-            effect.ring = PlutoVapourShell.Create("Pluto vapour ring");
+            effect.ring = EelooVapourShell.Create("Eeloo vapour ring");
             effect.CreateWave();
         }
 
@@ -47,7 +47,7 @@ namespace ProjectPluto
             if (shader == null)
                 return;
             GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            sphere.name = "Pluto pressure wave";
+            sphere.name = "Eeloo pressure wave";
             Collider collider = sphere.GetComponent<Collider>();
             collider.enabled = false;
             Destroy(collider);
@@ -105,24 +105,24 @@ namespace ProjectPluto
         {
             age += Time.deltaTime;
             if (body == null || !HighLogic.LoadedSceneIsFlight
-                || age >= Math.Max(PlutoShockLook.RingSeconds, PlutoShockLook.WaveSeconds))
+                || age >= Math.Max(EelooShockLook.RingSeconds, EelooShockLook.WaveSeconds))
             {
                 Destroy(gameObject);
                 return;
             }
 
-            Vector3 world = PlutoFallingObject.ToWorldPoint(body, position);
+            Vector3 world = EelooFallingObject.ToWorldPoint(body, position);
             Camera camera = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
             if (ring != null && camera != null)
             {
-                if (age < PlutoShockLook.RingSeconds)
+                if (age < EelooShockLook.RingSeconds)
                 {
                     ring.Transform.position = world;
                     ring.Transform.rotation = Quaternion.FromToRotation(Vector3.up,
                         body.transform.TransformDirection(localDirection));
-                    double radius = PlutoShockLook.RingRadiusM(age);
-                    ring.Draw(radius * 0.55, radius, 90, RingDepth * PlutoShockLook.Fade(age, PlutoShockLook.RingSeconds),
-                        PlutoVapourShell.LightAt(body, world), age, camera.transform.position);
+                    double radius = EelooShockLook.RingRadiusM(age);
+                    ring.Draw(radius * 0.55, radius, 90, RingDepth * EelooShockLook.Fade(age, EelooShockLook.RingSeconds),
+                        EelooVapourShell.LightAt(body, world), age, camera.transform.position);
                 }
                 else
                     ring.Hide();
@@ -133,7 +133,7 @@ namespace ProjectPluto
             wave.position = world;
             wave.localScale = Vector3.one * (float)(2 * speedOfSound * age);
             waveMaterial.SetFloat("_Strength",
-                refraction * (float)PlutoShockLook.Fade(age, PlutoShockLook.WaveSeconds));
+                refraction * (float)EelooShockLook.Fade(age, EelooShockLook.WaveSeconds));
         }
 
         private void OnDestroy()

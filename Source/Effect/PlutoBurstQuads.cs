@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // A small batch of textured quads for the vacuum burst: camera-facing discs (flash, rings, wisps),
     // flat discs (the glow on the planet) and stretched ribbons (debris streaks). Every quad lives in
     // one mesh and one draw call. The triangles are built once; each frame only vertices and colours change.
-    internal sealed class PlutoBurstQuads
+    internal sealed class EelooBurstQuads
     {
         // Regions of the procedural atlas made by CreateAtlas.
         internal static readonly Rect GlowRegion = new Rect(0f, 0.5f, 0.5f, 0.5f);
@@ -24,7 +24,7 @@ namespace ProjectPluto
         private readonly MeshRenderer renderer;
         private int count;
 
-        internal PlutoBurstQuads(Transform parent, Material material, int capacity)
+        internal EelooBurstQuads(Transform parent, Material material, int capacity)
         {
             this.capacity = capacity;
             vertices = new Vector3[capacity * 4];
@@ -44,9 +44,9 @@ namespace ProjectPluto
                 triangles[t + 5] = v + 2;
             }
 
-            var node = new GameObject("Pluto vacuum burst");
+            var node = new GameObject("Eeloo vacuum burst");
             node.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "Pluto vacuum burst quads" };
+            mesh = new Mesh { name = "Eeloo vacuum burst quads" };
             mesh.MarkDynamic();
             mesh.vertices = vertices;
             mesh.uv = uvs;

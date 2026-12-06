@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    internal sealed class PlutoShockFront
+    internal sealed class EelooShockFront
     {
         private const int Segments = 192;
         private const float Duration = 95f;
@@ -56,13 +56,13 @@ namespace ProjectPluto
         private float lastProgress;
         private float lastFront;
 
-        internal PlutoShockFront(Transform parent, Material material, double surfaceRadius, float range)
+        internal EelooShockFront(Transform parent, Material material, double surfaceRadius, float range)
         {
             this.surfaceRadius = Math.Max(1d, surfaceRadius);
             this.range = range;
-            var node = new GameObject("Pluto curved shock front");
+            var node = new GameObject("Eeloo curved shock front");
             node.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "Pluto condensation crest and dust wake", vertices = vertices };
+            mesh = new Mesh { name = "Eeloo condensation crest and dust wake", vertices = vertices };
             mesh.MarkDynamic();
             node.AddComponent<MeshFilter>().sharedMesh = mesh;
             renderer = node.AddComponent<MeshRenderer>();
@@ -207,7 +207,7 @@ namespace ProjectPluto
                 float height = (float)(Math.Sqrt(horizontal * horizontal + radiusAtEye * radiusAtEye) - surfaceRadius);
                 float heightFactor = Mathf.SmoothStep(1f, 0f, Mathf.Clamp01(Mathf.Abs(height) / (range * 0.40f)));
                 float distanceFactor = Mathf.Lerp(0.92f, 0.38f, cameraArc / range);
-                PlutoShockShake.Play(heightFactor * distanceFactor);
+                EelooShockShake.Play(heightFactor * distanceFactor);
             }
 
             observedCamera = true;

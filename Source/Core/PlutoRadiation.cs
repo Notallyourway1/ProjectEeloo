@@ -1,15 +1,15 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Unshielded-reactor dose: falls off with the square of distance, scales with reactor power.
-    public static class PlutoRadiation
+    public static class EelooRadiation
     {
         public enum Threshold { None, Warn1, Warn2, Lethal }
 
         // Sv/s at distanceM metres from a reactor producing powerMW.
         public static double DoseRate(double powerMW, double distanceM) =>
-            PlutoConstants.DoseK * (powerMW / PlutoConstants.ReactorMaxMW) / Math.Max(distanceM * distanceM, 1);
+            EelooConstants.DoseK * (powerMW / EelooConstants.ReactorMaxMW) / Math.Max(distanceM * distanceM, 1);
 
         // How much of a step of dt seconds ending at now came before a source expired.
         public static double ExposureSeconds(double now, double dt, double expiresUT) =>
@@ -23,11 +23,11 @@ namespace ProjectPluto
         // The highest threshold passed when a total dose goes from `before` to `after`.
         public static Threshold Crossed(double before, double after)
         {
-            if (before < PlutoConstants.DoseLethal && after >= PlutoConstants.DoseLethal)
+            if (before < EelooConstants.DoseLethal && after >= EelooConstants.DoseLethal)
                 return Threshold.Lethal;
-            if (before < PlutoConstants.DoseWarn2 && after >= PlutoConstants.DoseWarn2)
+            if (before < EelooConstants.DoseWarn2 && after >= EelooConstants.DoseWarn2)
                 return Threshold.Warn2;
-            if (before < PlutoConstants.DoseWarn1 && after >= PlutoConstants.DoseWarn1)
+            if (before < EelooConstants.DoseWarn1 && after >= EelooConstants.DoseWarn1)
                 return Threshold.Warn1;
             return Threshold.None;
         }

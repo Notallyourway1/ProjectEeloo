@@ -1,11 +1,11 @@
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     public static class ThrustTests
     {
         private const double LaunchWeightN = 27500 * 9.81;
 
         private static double SeaLevelThrustN(double mach) =>
-            PlutoRamjet.Compute(600e6, 1.225, mach * 340.3, 288.15).ThrustN * PlutoConstants.ThrustMultiplier;
+            EelooRamjet.Compute(600e6, 1.225, mach * 340.3, 288.15).ThrustN * EelooConstants.ThrustMultiplier;
 
         // Above about Mach 0.8 the ramjet must out-push KSP's drag with a margin, or the missile sinks.
         public static void Thrust_HoldsFlightJustBelowMach1()
@@ -16,7 +16,7 @@ namespace ProjectPluto.Tests
 
         public static void Thrust_ExceedsWeightAtRunSpeed()
         {
-            Assert.True(SeaLevelThrustN(PlutoConstants.RunMach) > 1.5 * LaunchWeightN, "Mach 3: 1.5 × weight");
+            Assert.True(SeaLevelThrustN(EelooConstants.RunMach) > 1.5 * LaunchWeightN, "Mach 3: 1.5 × weight");
         }
 
         public static void Thrust_StillStopsNearMach5()

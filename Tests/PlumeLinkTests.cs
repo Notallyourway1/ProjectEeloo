@@ -1,6 +1,6 @@
 using System;
 
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     public static class PlumeLinkTests
     {
@@ -19,16 +19,16 @@ namespace ProjectPluto.Tests
             }
         }
 
-        private static PlutoPlumeLink LinkTo(FakePlume plume) => new PlutoPlumeLink("throttle", plume.Get, plume.Set);
+        private static EelooPlumeLink LinkTo(FakePlume plume) => new EelooPlumeLink("throttle", plume.Get, plume.Set);
 
         public static void Waits_UntilPlumeIsSetUp()
         {
             var plume = new FakePlume();
             var link = LinkTo(plume);
-            Assert.True(link.Push(0.5f) == PlutoPlumeLink.Outcome.NotReady, "not set up yet");
+            Assert.True(link.Push(0.5f) == EelooPlumeLink.Outcome.NotReady, "not set up yet");
             Assert.Equal(0, plume.Sets, 0, "nothing sent before set-up");
             plume.Values = new float[1];
-            Assert.True(link.Push(0.5f) == PlutoPlumeLink.Outcome.Sent, "sent once set up");
+            Assert.True(link.Push(0.5f) == EelooPlumeLink.Outcome.Sent, "sent once set up");
             Assert.Equal(0.5, plume.Values[0], 1e-6, "plume holds the level");
         }
 
@@ -37,8 +37,8 @@ namespace ProjectPluto.Tests
             var plume = new FakePlume { Values = new float[1] };
             var link = LinkTo(plume);
             link.Push(0.7f);
-            Assert.True(link.Push(0.7f) == PlutoPlumeLink.Outcome.Unchanged, "same level not resent");
-            Assert.True(link.Push(0f) == PlutoPlumeLink.Outcome.Sent, "drop to zero sent");
+            Assert.True(link.Push(0.7f) == EelooPlumeLink.Outcome.Unchanged, "same level not resent");
+            Assert.True(link.Push(0f) == EelooPlumeLink.Outcome.Sent, "drop to zero sent");
             Assert.Equal(2, plume.Sets, 0, "two sends");
         }
 
@@ -49,7 +49,7 @@ namespace ProjectPluto.Tests
             var link = LinkTo(plume);
             link.Push(0.9f);
             plume.Values = new float[1];
-            Assert.True(link.Push(0.9f) == PlutoPlumeLink.Outcome.Sent, "resent after rebuild");
+            Assert.True(link.Push(0.9f) == EelooPlumeLink.Outcome.Sent, "resent after rebuild");
             Assert.Equal(0.9, plume.Values[0], 1e-6, "level restored");
         }
 
@@ -57,29 +57,29 @@ namespace ProjectPluto.Tests
         {
             var plume = new FakePlume { Missing = true };
             var link = LinkTo(plume);
-            for (int i = 1; i < PlutoPlumeLink.GiveUpCalls; i++)
-                Assert.True(link.Push(1f) == PlutoPlumeLink.Outcome.NotReady, "still waiting");
-            Assert.True(link.Push(1f) == PlutoPlumeLink.Outcome.GaveUp, "gives up once");
-            Assert.True(link.Push(1f) == PlutoPlumeLink.Outcome.Off, "then stays off");
+            for (int i = 1; i < EelooPlumeLink.GiveUpCalls; i++)
+                Assert.True(link.Push(1f) == EelooPlumeLink.Outcome.NotReady, "still waiting");
+            Assert.True(link.Push(1f) == EelooPlumeLink.Outcome.GaveUp, "gives up once");
+            Assert.True(link.Push(1f) == EelooPlumeLink.Outcome.Off, "then stays off");
             Assert.True(link.IsOff, "off");
         }
 
         // An error inside the other mod must not reach the reactor's physics update.
         public static void TurnsOff_WhenPlumeThrows()
         {
-            var link = new PlutoPlumeLink("throttle", _ => throw new InvalidOperationException("boom"), (n, v) => { });
-            Assert.True(link.Push(1f) == PlutoPlumeLink.Outcome.Failed, "failure reported");
+            var link = new EelooPlumeLink("throttle", _ => throw new InvalidOperationException("boom"), (n, v) => { });
+            Assert.True(link.Push(1f) == EelooPlumeLink.Outcome.Failed, "failure reported");
             Assert.True(link.Error is InvalidOperationException, "error kept for the log");
-            Assert.True(link.Push(1f) == PlutoPlumeLink.Outcome.Off, "then off");
+            Assert.True(link.Push(1f) == EelooPlumeLink.Outcome.Off, "then off");
         }
 
         public static void NaN_IsSentAsZero()
         {
             var plume = new FakePlume { Values = new[] { 0.4f } };
             var link = LinkTo(plume);
-            Assert.True(link.Push(float.NaN) == PlutoPlumeLink.Outcome.Sent, "sent");
+            Assert.True(link.Push(float.NaN) == EelooPlumeLink.Outcome.Sent, "sent");
             Assert.Equal(0, plume.Values[0], 0, "as zero");
-            Assert.True(link.Push(float.NaN) == PlutoPlumeLink.Outcome.Unchanged, "not resent every frame");
+            Assert.True(link.Push(float.NaN) == EelooPlumeLink.Outcome.Unchanged, "not resent every frame");
         }
     }
 }

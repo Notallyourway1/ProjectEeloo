@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Keeps each kerbal's accumulated radiation dose and the radiation left at reactor crash sites,
     // and saves both with the game.
     [KSPScenario(ScenarioCreationOptions.AddToAllGames, GameScenes.FLIGHT, GameScenes.SPACECENTER,
         GameScenes.TRACKSTATION)]
-    public sealed class PlutoRadiationScenario : ScenarioModule
+    public sealed class EelooRadiationScenario : ScenarioModule
     {
         private sealed class Breach
         {
@@ -16,7 +16,7 @@ namespace ProjectPluto
             public double Latitude, Longitude, Altitude, ExpiresUT;
         }
 
-        public static PlutoRadiationScenario Instance { get; private set; }
+        public static EelooRadiationScenario Instance { get; private set; }
 
         private const double BreachIntervalSeconds = 0.1;
         private double breachTimer;
@@ -70,7 +70,7 @@ namespace ProjectPluto
                     if (p.protoModuleCrew == null || p.protoModuleCrew.Count == 0)
                         continue;
                     double distance = (p.transform.position - worldPosition).magnitude;
-                    DosePart(v, p, PlutoRadiation.DoseRate(powerMW, distance) * dt);
+                    DosePart(v, p, EelooRadiation.DoseRate(powerMW, distance) * dt);
                 }
             }
             ApplyDeaths();
@@ -91,7 +91,7 @@ namespace ProjectPluto
         // Ends a dosing step: deaths, and the Geiger counter's reading.
         public void ApplyDeaths()
         {
-            PlutoAudio.ReportActiveDose(activeStepSv);
+            EelooAudio.ReportActiveDose(activeStepSv);
             activeStepSv = 0;
             for (int i = 0; i < dying.Count; i++)
             {
@@ -110,15 +110,15 @@ namespace ProjectPluto
             double before = DoseOf(kerbal.name);
             double after = before + sv;
             doses[kerbal.name] = after;
-            switch (PlutoRadiation.Crossed(before, after))
+            switch (EelooRadiation.Crossed(before, after))
             {
-                case PlutoRadiation.Threshold.Warn1:
+                case EelooRadiation.Threshold.Warn1:
                     Message($"{kerbal.name} has absorbed {after:0.00} Sv of radiation.");
                     break;
-                case PlutoRadiation.Threshold.Warn2:
+                case EelooRadiation.Threshold.Warn2:
                     Message($"{kerbal.name} has radiation sickness ({after:0.0} Sv).");
                     break;
-                case PlutoRadiation.Threshold.Lethal:
+                case EelooRadiation.Threshold.Lethal:
                     Message($"{kerbal.name} received a lethal radiation dose ({after:0.0} Sv).");
                     return true;
             }
@@ -159,7 +159,7 @@ namespace ProjectPluto
         internal static void RespawnIfSet(ProtoCrewMember kerbal, double partRespawnTime)
         {
             Game game = HighLogic.CurrentGame;
-            double? period = PlutoRadiation.RespawnPeriod(partRespawnTime);
+            double? period = EelooRadiation.RespawnPeriod(partRespawnTime);
             if (game != null && game.Parameters.Difficulty.MissingCrewsRespawn && period.HasValue)
                 kerbal.StartRespawnPeriod(period.Value);
         }
@@ -182,14 +182,14 @@ namespace ProjectPluto
             {
                 Breach b = breaches[i];
                 // At high time warp a step can run well past the end: count only the part before it.
-                double exposed = PlutoRadiation.ExposureSeconds(now, dt, b.ExpiresUT);
+                double exposed = EelooRadiation.ExposureSeconds(now, dt, b.ExpiresUT);
                 if (b.ExpiresUT <= now)
                     breaches.RemoveAt(i);
                 if (exposed <= 0 || b.BodyIndex < 0 || b.BodyIndex >= FlightGlobals.Bodies.Count)
                     continue;
                 CelestialBody body = FlightGlobals.Bodies[b.BodyIndex];
                 Vector3 position = body.GetWorldSurfacePosition(b.Latitude, b.Longitude, b.Altitude);
-                IrradiateFrom(body, position, PlutoConstants.ReactorMaxMW * PlutoConstants.BreachStrength, exposed,
+                IrradiateFrom(body, position, EelooConstants.ReactorMaxMW * EelooConstants.BreachStrength, exposed,
                     null);
             }
         }

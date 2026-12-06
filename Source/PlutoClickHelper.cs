@@ -1,13 +1,13 @@
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Stock KSP opens a part's menu only when the right button comes back up within 0.2 s of going
     // down. At low frame rates, or with a fast missile on screen, most clicks take a little longer,
-    // so the missile's menu seemed not to open. For Pluto parts this accepts a still right-click of
+    // so the missile's menu seemed not to open. For Eeloo parts this accepts a still right-click of
     // up to MaxTapSeconds: a frame after the click, if stock did not open the menu, it opens it.
     [KSPAddon(KSPAddon.Startup.Flight, false)]
-    public sealed class PlutoClickHelper : MonoBehaviour
+    public sealed class EelooClickHelper : MonoBehaviour
     {
         private const float StockTapSeconds = 0.2f;
         private const float MaxTapSeconds = 0.6f;
@@ -41,11 +41,11 @@ namespace ProjectPluto
             if ((Input.mousePosition - downPosition).sqrMagnitude > MaxMovePx * MaxMovePx)
                 return;
             Part hovered = Mouse.HoveredPart;
-            if (hovered != null && IsPlutoPart(hovered))
+            if (hovered != null && IsEelooPart(hovered))
                 pending = hovered;
         }
 
-        private static bool IsPlutoPart(Part p) =>
+        private static bool IsEelooPart(Part p) =>
             p.partInfo != null && (p.partInfo.name == "projectPlutoSLAM" || p.partInfo.name == "projectPlutoLaunchPad");
     }
 }

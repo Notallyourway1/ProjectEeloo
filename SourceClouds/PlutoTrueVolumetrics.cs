@@ -8,9 +8,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProjectPlutoClouds
+namespace ProjectEelooClouds
 {
-    public static class PlutoTrueVolumetrics
+    public static class EelooTrueVolumetrics
     {
         // The names the two mushroom layer configs ask ModuleManager for.
         private const string Tag = "PlutoTrueVolumetrics";

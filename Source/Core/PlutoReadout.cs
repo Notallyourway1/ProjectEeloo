@@ -1,10 +1,10 @@
 using System.Globalization;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // One-line readouts for the right-click menu: a few rows refreshed a few times a second instead of
     // many rows formatted every frame.
-    public static class PlutoReadout
+    public static class EelooReadout
     {
         public const string Group = "plutoReactor";
         public const string GroupTitle = "Reactor and engine";
@@ -17,7 +17,7 @@ namespace ProjectPluto
         public const double RefreshSeconds = 0.25;
 
         public static string Reactor(string state, bool powered, double powerMW, double coreTempC) =>
-            powered || coreTempC > PlutoConstants.AmbientC + 5
+            powered || coreTempC > EelooConstants.AmbientC + 5
                 ? string.Format(CultureInfo.InvariantCulture, "{0}, {1:0} MW, {2:0} °C", state, powerMW, coreTempC)
                 : state;
 

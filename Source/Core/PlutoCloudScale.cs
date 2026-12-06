@@ -1,10 +1,10 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Sizes for the optional volumetric mushroom cloud, scaled down from Project Kundial's, whose cloud is
-    // 11 km tall against Pluto's 3 km.
-    public static class PlutoCloudScale
+    // 11 km tall against Eeloo's 3 km.
+    public static class EelooCloudScale
     {
         // Height of the cloud the volumetric layers were first made for.
         public const double SundialTopM = 11000;
@@ -40,7 +40,7 @@ namespace ProjectPluto
 
         // Whether this burst fits the volumetric layers.
         public static bool Fits(double cloudTopM, double groundAltitudeM, double airburst) =>
-            cloudTopM >= MinFullHeightShare * PlutoConstants.CloudTopM && groundAltitudeM <= HighestGroundM
+            cloudTopM >= MinFullHeightShare * EelooConstants.CloudTopM && groundAltitudeM <= HighestGroundM
             && airburst < MaxAirburst;
 
         private static double Clamp01(double x) => Math.Max(0, Math.Min(1, x));

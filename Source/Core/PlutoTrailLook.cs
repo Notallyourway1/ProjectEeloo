@@ -1,10 +1,10 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // How the radioactive exhaust trail looks at a given age: a thin, pale streak behind the nozzle that
     // spreads into a wide blue-grey haze and fades away over its life.
-    public static class PlutoTrailLook
+    public static class EelooTrailLook
     {
         public const double NozzleWidthM = 5;
         public const double SpreadWidthM = 70;
@@ -17,7 +17,7 @@ namespace ProjectPluto
         // Width grows like a diffusing plume: fast at first, then slower.
         public static double WidthM(double ageSeconds)
         {
-            double f = Math.Max(0, Math.Min(1, ageSeconds / PlutoConstants.TrailLifeSeconds));
+            double f = Math.Max(0, Math.Min(1, ageSeconds / EelooConstants.TrailLifeSeconds));
             return NozzleWidthM + (SpreadWidthM - NozzleWidthM) * Math.Sqrt(f);
         }
 
@@ -25,7 +25,7 @@ namespace ProjectPluto
         {
             double age = Math.Max(0, ageSeconds);
             double fadeIn = Math.Min(1, age / FadeInSeconds);
-            double life = Math.Max(0, 1 - age / PlutoConstants.TrailLifeSeconds);
+            double life = Math.Max(0, 1 - age / EelooConstants.TrailLifeSeconds);
             return PeakAlpha * fadeIn * Math.Exp(-age / VisualDecaySeconds) * life;
         }
 

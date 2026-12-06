@@ -92,7 +92,7 @@ These are gameplay choices, not history:
   missile will still be inside the blast. Each burst is a 1 Mt effect scaled for Kerbin: about 280 m fireball radius, 3 km cloud,
   1.5 km damage radius (a settings slider, 500 m to 5 km). It destroys every craft in range, including ones too far away to be loaded
   (permanently; a message names them). A nearby blast does not set off another missile's warheads.
-  Destruction can be switched off per save (Settings → Difficulty Options → Project Pluto → Blasts
+  Destruction can be switched off per save (Settings → Difficulty Options → Project Eeloo → Blasts
   destroy craft), leaving the looks and sound.
 - **Crashing:** however the missile is destroyed in flight (hitting the ground, water, a building or
   another craft, overheating or breaking up), it goes off as one blast of the same size, even with no
@@ -118,15 +118,15 @@ Needs Kerbal Space Program 1.12.x; no other mods or DLC.
 | [Stock Waterfall Effects](https://github.com/KnightofStJohn/StockWaterfallEffects/releases) | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch | 0.8.0 |
 | [Module Manager](https://github.com/sarbian/ModuleManager/releases) | Nothing by itself; the two above need it | – | 4.2.3 |
 | [B9PartSwitch](https://github.com/KSPModStewards/B9PartSwitch/releases) | Nothing by itself; Stock Waterfall Effects needs it | Module Manager | 2.21.0 |
-| Blackrack's True Volumetric Clouds (V5, a paid mod) | A volumetric mushroom cloud for a warhead burst on the ground on Kerbin, as in [Project Kundial](https://github.com/Notallyourway1/project-kundial), shrunk to Pluto's blast (prototype, not yet checked in game) | Module Manager | the V5 in use here |
+| Blackrack's True Volumetric Clouds (V5, a paid mod) | A volumetric mushroom cloud for a warhead burst on the ground on Kerbin, as in [Project Kundial](https://github.com/Notallyourway1/project-kundial), shrunk to Eeloo's blast (prototype, not yet checked in game) | Module Manager | the V5 in use here |
 | [BDArmory](https://github.com/BrettRyland/BDArmory/releases) (1.13.1) | Nothing new to fly. BDArmory's radar and weapons can target the missile (it gets a BDArmory weapon manager when its boosters light; set its team apart from the defenders'). It gets a fixed 6,000 hit points, and one they shoot down goes off as a single warhead blast (`PlutoBDArmory.cfg`; not yet checked in game) | Module Manager |
 
 CKAN can install these and what they need. Newer releases than the versions listed have not been tried.
-Waterfall 0.11 changed how a plume is driven: builds of Project Pluto from before 5 December 2026 show
+Waterfall 0.11 changed how a plume is driven: builds of Project Eeloo from before 5 December 2026 show
 **no ramjet exhaust** with it and Stock Waterfall Effects, so rebuild or update together. The plume and
 ripple have not yet been checked in game with 0.11.0.
 Without any of them the missile works the same, with its stock exhaust and no ripple. Without True
-Volumetric Clouds, Pluto draws its own smoke mushroom; with it, `ProjectPlutoClouds.dll` swaps in the
+Volumetric Clouds, Eeloo draws its own smoke mushroom; with it, `ProjectPlutoClouds.dll` swaps in the
 volumetric one and the smoke cloud fades out as it takes over. Delete that DLL to switch it off; settings
 are in `PlutoClouds.cfg`.
 
@@ -135,14 +135,14 @@ are in `PlutoClouds.cfg`.
    `GameData/ProjectPluto/Plugins/ProjectPluto.dll`.
 3. Start KSP. Two parts appear (search "pluto"); Career and Science modes unlock both with
    **Nuclear Propulsion**:
-   - **Project Pluto SLAM** under **Command**: the missile. It is its own probe core with a built-in
+   - **Project Eeloo SLAM** under **Command**: the missile. It is its own probe core with a built-in
      antenna, strong reaction wheels (120 kN·m pitch and yaw, 30 roll) and SAS, so it needs no other part.
-   - **Project Pluto Launcher**, also under **Command**: the ground launcher.
+   - **Project Eeloo Launcher**, also under **Command**: the ground launcher.
 
 ## Fly a mission
 
-1. **Build and launch.** In the VAB, start a new craft with the **Project Pluto SLAM**. Attach the
-   **Project Pluto Launcher** under its belly (the side with the air scoop). The craft tilts to the
+1. **Build and launch.** In the VAB, start a new craft with the **Project Eeloo SLAM**. Attach the
+   **Project Eeloo Launcher** under its belly (the side with the air scoop). The craft tilts to the
    launcher's **Launch elevation** (default 45°, 15–90°; changing it re-tilts the craft), and its
    tower reaches below the missile's tail. The missile flies toward the side the belly faced before
    tilting, so turn the missile before attaching the launcher to choose the direction.
@@ -183,7 +183,7 @@ are in `PlutoClouds.cfg`.
 Without a run or a target you can release warheads by hand at any time (**Release warhead**, also an action group), or switch on **Auto-release** to drop one every **Release interval**.
 
 If the autopilot pitches or rolls the wrong way, set `pitchSign = -1` or `rollSign = -1` in the
-`ModulePlutoAutopilot` block of `GameData/ProjectPluto/Parts/Pluto.cfg`.
+`ModuleEelooAutopilot` block of `GameData/ProjectPluto/Parts/Pluto.cfg`.
 
 ## Building
 

@@ -1,37 +1,37 @@
 using System;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // The Tory reactor: warms up during the boost, powers the ramjet, irradiates kerbals nearby,
     // SCRAMs when it loses its cooling air, and breaches if the missile is destroyed while hot.
-    public sealed class ModulePlutoReactor : PartModule
+    public sealed class ModuleEelooReactor : PartModule
     {
         private const string SaveKey = "reactorSave";
         private const double RadiationIntervalSeconds = 0.1;
         // Display names, cached so the state readout allocates nothing per frame.
-        private static readonly string[] StateNames = System.Enum.GetNames(typeof(PlutoReactorState));
+        private static readonly string[] StateNames = System.Enum.GetNames(typeof(EelooReactorState));
         private double radiationTimer;
-        private PlutoReactorState shownState = (PlutoReactorState)(-1);
+        private EelooReactorState shownState = (EelooReactorState)(-1);
 
         [KSPField] public string ramjetEngineID = "Ramjet";
         [KSPField] public float electricRate = 5f;
-        [KSPField] public float thrustMultiplier = (float)PlutoConstants.ThrustMultiplier;
+        [KSPField] public float thrustMultiplier = (float)EelooConstants.ThrustMultiplier;
         // The ramjet's sound and exhaust, driven here from the thrust it really makes. (The engine's own
         // running effect follows the throttle lever, so it roared on with the reactor off.)
         [KSPField] public string ramjetEffectName = "ramjetRunning";
-        // The optional Waterfall plume (PlutoWaterfall.cfg) gets the same level through this controller of
+        // The optional Waterfall plume (EelooWaterfall.cfg) gets the same level through this controller of
         // that module. Without Waterfall there is no such module and nothing is sent.
         [KSPField] public string plumeModuleID = "plutoRamjetFX";
         [KSPField] public string plumeController = "throttle";
 
-        // Two readout rows (see PlutoReadout): reactor state, power and core temperature; ramjet thrust,
+        // Two readout rows (see EelooReadout): reactor state, power and core temperature; ramjet thrust,
         // exhaust temperature, cooling air and inlet state.
-        [KSPField(guiActive = true, guiName = "Reactor", groupName = PlutoReadout.Group,
-            groupDisplayName = PlutoReadout.GroupTitle)]
+        [KSPField(guiActive = true, guiName = "Reactor", groupName = EelooReadout.Group,
+            groupDisplayName = EelooReadout.GroupTitle)]
         public string stateText = "Cold";
-        [KSPField(guiActive = true, guiName = "Ramjet", groupName = PlutoReadout.Group,
-            groupDisplayName = PlutoReadout.GroupTitle)]
+        [KSPField(guiActive = true, guiName = "Ramjet", groupName = EelooReadout.Group,
+            groupDisplayName = EelooReadout.GroupTitle)]
         public string ramjetText = "Off";
 
         private float powerMW;
@@ -41,7 +41,7 @@ namespace ProjectPluto
         private float thrustKN;
         private double readoutTimer;
         private float ramjetLevel;
-        private PlutoPlumeLink plume;
+        private EelooPlumeLink plume;
 
         private const string NozzleGlowTransform = "NozzleGlow";
         // Seconds for the nozzle to heat up or cool down visibly.
@@ -55,20 +55,20 @@ namespace ProjectPluto
         private Material nozzleGlow;
         private Color lastGlow = Color.clear;
         private float ramjetIsp;
-        private PlutoExhaustTrail trail;
-        private readonly PlutoInlet inlet = new PlutoInlet();
+        private EelooExhaustTrail trail;
+        private readonly EelooInlet inlet = new EelooInlet();
         // Saved so that reloading does not quietly restart an unstarted inlet.
         [KSPField(isPersistant = true)] public bool inletUnstarted;
-        private float glowTempC = (float)PlutoConstants.AmbientC;
-        private ModulePlutoBoosters boosters;
+        private float glowTempC = (float)EelooConstants.AmbientC;
+        private ModuleEelooBoosters boosters;
         private bool breachHandled;
 
-        public PlutoReactorModel Model { get; private set; } = new PlutoReactorModel();
-        public bool IsRunning => Model.State == PlutoReactorState.Running;
+        public EelooReactorModel Model { get; private set; } = new EelooReactorModel();
+        public bool IsRunning => Model.State == EelooReactorState.Running;
 
         public override string GetInfo() =>
-            $"Unshielded nuclear reactor, {PlutoConstants.ReactorMaxMW:0} MW (Tory design power).\n" +
-            $"Warms up in {PlutoConstants.WarmupSeconds:0} s from booster ignition.\n" +
+            $"Unshielded nuclear reactor, {EelooConstants.ReactorMaxMW:0} MW (Tory design power).\n" +
+            $"Warms up in {EelooConstants.WarmupSeconds:0} s from booster ignition.\n" +
             "Heats rammed air for thrust (ideal ramjet: no fuel, no thrust at rest,\n" +
             "stops near Mach 4.8 at sea level, where ram heating reaches core temperature).\n" +
             "Needs that air for cooling; SCRAMs if it overheats.\n" +
@@ -78,7 +78,7 @@ namespace ProjectPluto
         {
             base.OnLoad(node);
             if (node.HasValue(SaveKey))
-                Model = PlutoReactorModel.Load(node.GetValue(SaveKey));
+                Model = EelooReactorModel.Load(node.GetValue(SaveKey));
         }
 
         public override void OnSave(ConfigNode node)
@@ -90,7 +90,7 @@ namespace ProjectPluto
         public override void OnStart(StartState state)
         {
             base.OnStart(state);
-            boosters = part.FindModuleImplementing<ModulePlutoBoosters>();
+            boosters = part.FindModuleImplementing<ModuleEelooBoosters>();
             inlet.Restore(!inletUnstarted);
             foreach (ModuleEnginesFX engine in part.FindModulesImplementing<ModuleEnginesFX>())
             {
@@ -114,7 +114,7 @@ namespace ProjectPluto
                 // Part.Die fires this; OnJustAboutToBeDestroyed would also fire on quickload, revert and
                 // scene changes, breaching a hot reactor that never crashed.
                 GameEvents.onPartWillDie.Add(OnPartWillDie);
-                plume = PlutoWaterfall.Find(part, plumeModuleID, plumeController);
+                plume = EelooWaterfall.Find(part, plumeModuleID, plumeController);
                 ApplyThrust(0);
                 RefreshControls();
             }
@@ -148,64 +148,64 @@ namespace ProjectPluto
                 Model.CoolOnRails(TimeWarp.fixedDeltaTime);
                 coreTempC = (float)Model.CoreTempC;
                 if (!Model.IsPowered)
-                    stateText = PlutoReadout.Reactor(StateNames[(int)Model.State], false, 0, coreTempC);
+                    stateText = EelooReadout.Reactor(StateNames[(int)Model.State], false, 0, coreTempC);
                 return;
             }
 
-            if (Model.State == PlutoReactorState.Cold && boosters != null && boosters.BoostEngineIgnited)
+            if (Model.State == EelooReactorState.Cold && boosters != null && boosters.BoostEngineIgnited)
                 Model.Start();
 
             double dt = TimeWarp.fixedDeltaTime;
             // Inlet overspeed: an unstarted scoop captures only a fraction of its air.
             switch (inlet.Update(dt, vessel.mach))
             {
-                case PlutoInlet.Change.Unstarted:
-                    PlutoAudio.Play(part, PlutoAudio.Cue.InletUnstart);
+                case EelooInlet.Change.Unstarted:
+                    EelooAudio.Play(part, EelooAudio.Cue.InletUnstart);
                     ScreenMessages.PostScreenMessage(
-                        $"Inlet unstart above Mach {PlutoConstants.UnstartMach:0.0}: thrust and cooling lost. " +
-                        $"Slow below Mach {PlutoConstants.RestartMach:0.0} to restart.", 6f, ScreenMessageStyle.UPPER_CENTER);
+                        $"Inlet unstart above Mach {EelooConstants.UnstartMach:0.0}: thrust and cooling lost. " +
+                        $"Slow below Mach {EelooConstants.RestartMach:0.0} to restart.", 6f, ScreenMessageStyle.UPPER_CENTER);
                     break;
-                case PlutoInlet.Change.Restarted:
+                case EelooInlet.Change.Restarted:
                     ScreenMessages.PostScreenMessage("Inlet restarted.", 3f, ScreenMessageStyle.UPPER_CENTER);
                     break;
             }
             inletUnstarted = !inlet.Started;
-            double area = PlutoConstants.IntakeAreaM2 * inlet.CaptureFactor;
+            double area = EelooConstants.IntakeAreaM2 * inlet.CaptureFactor;
 
             // How much heat the rammed air can carry away decides cooling; the same physics gives thrust.
             CelestialBody body = vessel.mainBody;
-            double gamma = body.atmosphereAdiabaticIndex > 1 ? body.atmosphereAdiabaticIndex : PlutoRamjet.Gamma;
+            double gamma = body.atmosphereAdiabaticIndex > 1 ? body.atmosphereAdiabaticIndex : EelooRamjet.Gamma;
             double gasConstant = body.atmosphereMolarMass > 0
                 ? IdealGasConstant / body.atmosphereMolarMass
-                : PlutoRamjet.GasConstant;
-            PlutoRamjet.Result air = PlutoRamjet.Intake(vessel.atmDensity, vessel.srfSpeed,
+                : EelooRamjet.GasConstant;
+            EelooRamjet.Result air = EelooRamjet.Intake(vessel.atmDensity, vessel.srfSpeed,
                 vessel.atmosphericTemperature, area, gamma, gasConstant);
             double flow = air.CoolingFraction;
-            double demand = PlutoReactorModel.Demand(Model.State, boosters != null && !boosters.boostersJettisoned,
+            double demand = EelooReactorModel.Demand(Model.State, boosters != null && !boosters.boostersJettisoned,
                 vessel.ctrlState.mainThrottle, flow);
-            PlutoReactorState before = Model.State;
+            EelooReactorState before = Model.State;
             Model.Update(dt, demand, flow);
 
-            if (before == PlutoReactorState.Running && Model.State == PlutoReactorState.Scrammed)
+            if (before == EelooReactorState.Running && Model.State == EelooReactorState.Scrammed)
             {
                 ScreenMessages.PostScreenMessage("Reactor SCRAM: core overheated (not enough cooling air).",
                     5f, ScreenMessageStyle.UPPER_CENTER);
-                PlutoAudio.Play(part, PlutoAudio.Cue.ScramAlarm);
+                EelooAudio.Play(part, EelooAudio.Cue.ScramAlarm);
             }
             if (before != Model.State)
                 RefreshControls();
 
-            PlutoRamjet.Heat(ref air, Model.PowerMW * 1e6);
+            EelooRamjet.Heat(ref air, Model.PowerMW * 1e6);
             double thrustN = air.ThrustN * Math.Max(0, thrustMultiplier);
             ApplyThrust(thrustN);
             bool pushing = ramjet != null && ramjet.EngineIgnited && !ramjet.flameout;
             // The readout shows what the engine delivers, not what the air could give a shut-down one.
             thrustKN = pushing ? (float)(thrustN / 1000) : 0f;
-            SetRamjetLevel(pushing ? (float)PlutoSoundModel.RamjetLevel(air.ThrustN, 1) : 0f);
+            SetRamjetLevel(pushing ? (float)EelooSoundModel.RamjetLevel(air.ThrustN, 1) : 0f);
             // No exhaust, no trail: a shut-down engine leaves none even while air still heats in the reactor.
             RecordTrail(pushing ? air.ThrustN : 0);
-            double heatKW = PlutoReactorModel.StructureHeatKW(Model.PowerMW, Model.CoreTempC);
-            if (heatKW > 0 && Model.State != PlutoReactorState.Breached)
+            double heatKW = EelooReactorModel.StructureHeatKW(Model.PowerMW, Model.CoreTempC);
+            if (heatKW > 0 && Model.State != EelooReactorState.Breached)
                 part.AddThermalFlux(heatKW);
             exhaustTempC = (float)(air.ExitTempK - 273.15);
             if (Model.IsPowered)
@@ -215,7 +215,7 @@ namespace ProjectPluto
                 radiationTimer += dt;
                 if (radiationTimer >= RadiationIntervalSeconds)
                 {
-                    PlutoRadiationScenario.Instance?.IrradiateFrom(vessel.mainBody, part.transform.position,
+                    EelooRadiationScenario.Instance?.IrradiateFrom(vessel.mainBody, part.transform.position,
                         Model.PowerMW, radiationTimer, vessel);
                     radiationTimer = 0;
                 }
@@ -227,10 +227,10 @@ namespace ProjectPluto
             readoutTimer -= dt;
             if (readoutTimer <= 0 || Model.State != shownState)
             {
-                readoutTimer = PlutoReadout.RefreshSeconds;
+                readoutTimer = EelooReadout.RefreshSeconds;
                 shownState = Model.State;
-                stateText = PlutoReadout.Reactor(StateNames[(int)shownState], Model.IsPowered, powerMW, coreTempC);
-                ramjetText = PlutoReadout.Ramjet(Model.IsPowered, thrustKN, exhaustTempC, airflow, inlet.Started);
+                stateText = EelooReadout.Reactor(StateNames[(int)shownState], Model.IsPowered, powerMW, coreTempC);
+                ramjetText = EelooReadout.Ramjet(Model.IsPowered, thrustKN, exhaustTempC, airflow, inlet.Started);
             }
         }
 
@@ -240,9 +240,9 @@ namespace ProjectPluto
             if (nozzleGlow == null || !HighLogic.LoadedSceneIsFlight)
                 return;
             bool running = ramjet != null && ramjet.EngineIgnited && ramjet.finalThrust > 0.1f;
-            float target = running ? exhaustTempC : (float)PlutoConstants.AmbientC;
+            float target = running ? exhaustTempC : (float)EelooConstants.AmbientC;
             glowTempC += (target - glowTempC) * (1f - Mathf.Exp(-Time.deltaTime / GlowTimeConstant));
-            PlutoGlow.ColorForTemp(glowTempC, out double r, out double g, out double b);
+            EelooGlow.ColorForTemp(glowTempC, out double r, out double g, out double b);
             var colour = new Color((float)r, (float)g, (float)b, 1f);
             // Skip the material update when the change cannot be seen.
             if (Mathf.Abs(colour.r - lastGlow.r) + Mathf.Abs(colour.g - lastGlow.g) < 0.004f)
@@ -257,10 +257,10 @@ namespace ProjectPluto
             if (!Model.IsPowered || thrustN <= 0 || ramjet == null || ramjet.thrustTransforms.Count == 0)
                 return;
             double now = Planetarium.GetUniversalTime();
-            if (trail == null || trail.Body != vessel.mainBody || now - trail.LastRecord > PlutoExhaustTrail.GapSeconds)
+            if (trail == null || trail.Body != vessel.mainBody || now - trail.LastRecord > EelooExhaustTrail.GapSeconds)
             {
                 trail?.Release();
-                trail = PlutoExhaustTrail.Create(vessel.mainBody, vessel);
+                trail = EelooExhaustTrail.Create(vessel.mainBody, vessel);
             }
             trail.Record(ramjet.thrustTransforms[0].position, Model.PowerMW, now);
         }
@@ -271,11 +271,11 @@ namespace ProjectPluto
             // and can rebuild its controllers later.
             if (plume != null)
             {
-                PlutoPlumeLink.Outcome outcome = plume.Push(level);
-                if (outcome == PlutoPlumeLink.Outcome.GaveUp || outcome == PlutoPlumeLink.Outcome.Failed)
+                EelooPlumeLink.Outcome outcome = plume.Push(level);
+                if (outcome == EelooPlumeLink.Outcome.GaveUp || outcome == EelooPlumeLink.Outcome.Failed)
                 {
                     Debug.LogWarning($"[ProjectPluto] Waterfall plume '{plumeModuleID}' controller " +
-                        $"'{plumeController}' " + (outcome == PlutoPlumeLink.Outcome.Failed
+                        $"'{plumeController}' " + (outcome == EelooPlumeLink.Outcome.Failed
                             ? $"failed: {plume.Error.Message}"
                             : "never appeared (needs linkedTo = custom)") +
                         "; the plume will not follow thrust.");
@@ -295,33 +295,33 @@ namespace ProjectPluto
                 return;
             // The throttle KSP's engine actually applies (no spool lag: useEngineResponseTime is off).
             double throttle = ramjet.EngineIgnited ? ramjet.currentThrottle : 0;
-            float rating = (float)PlutoRamjet.EngineRatingKN(thrustN, throttle);
+            float rating = (float)EelooRamjet.EngineRatingKN(thrustN, throttle);
             ramjet.thrustPercentage = 100f;
             ramjet.maxThrust = rating;
             ramjet.maxFuelFlow = ramjetIsp > 0 ? rating / (ramjetIsp * ramjet.g) : 0f;
         }
 
-        [KSPEvent(guiActive = true, guiName = "SCRAM reactor", groupName = PlutoReadout.Group,
-            groupDisplayName = PlutoReadout.GroupTitle)]
+        [KSPEvent(guiActive = true, guiName = "SCRAM reactor", groupName = EelooReadout.Group,
+            groupDisplayName = EelooReadout.GroupTitle)]
         public void Scram()
         {
             if (Model.IsPowered)
-                PlutoAudio.Play(part, PlutoAudio.Cue.ScramAlarm);
+                EelooAudio.Play(part, EelooAudio.Cue.ScramAlarm);
             Model.Scram();
             RefreshControls();
         }
 
-        [KSPEvent(guiActive = true, guiName = "Restart reactor", groupName = PlutoReadout.Group,
-            groupDisplayName = PlutoReadout.GroupTitle)]
+        [KSPEvent(guiActive = true, guiName = "Restart reactor", groupName = EelooReadout.Group,
+            groupDisplayName = EelooReadout.GroupTitle)]
         public void Restart()
         {
             // The action group reaches here whatever the reactor is doing.
-            if (Model.State != PlutoReactorState.Scrammed)
+            if (Model.State != EelooReactorState.Scrammed)
                 return;
-            if (Model.CoreTempC >= PlutoConstants.RestartTempC)
+            if (Model.CoreTempC >= EelooConstants.RestartTempC)
             {
                 ScreenMessages.PostScreenMessage(
-                    $"Core too hot to restart ({Model.CoreTempC:0} °C; below {PlutoConstants.RestartTempC:0} °C needed).",
+                    $"Core too hot to restart ({Model.CoreTempC:0} °C; below {EelooConstants.RestartTempC:0} °C needed).",
                     4f, ScreenMessageStyle.UPPER_CENTER);
                 return;
             }
@@ -338,7 +338,7 @@ namespace ProjectPluto
         private void RefreshControls()
         {
             Events[nameof(Scram)].active = Model.IsPowered;
-            Events[nameof(Restart)].active = Model.State == PlutoReactorState.Scrammed;
+            Events[nameof(Restart)].active = Model.State == EelooReactorState.Scrammed;
         }
 
         // A hot reactor that is destroyed cracks open and leaves a radiation source behind.
@@ -347,16 +347,16 @@ namespace ProjectPluto
             if (breachHandled || vessel == null)
                 return;
             breachHandled = true;
-            if (Model.PowerFraction <= PlutoConstants.BreachPowerThreshold)
+            if (Model.PowerFraction <= EelooConstants.BreachPowerThreshold)
                 return;
 
             Vector3 position = part.transform.position;
             CelestialBody body = vessel.mainBody;
             Model.Breach();
             FXMonger.Explode(part, position, 0.6f);
-            PlutoRadiationScenario.Instance?.AddBreach(body, position,
-                Planetarium.GetUniversalTime() + PlutoConstants.BreachSeconds);
-            ScreenMessages.PostScreenMessage("Pluto reactor breached: radiation hazard at the crash site.",
+            EelooRadiationScenario.Instance?.AddBreach(body, position,
+                Planetarium.GetUniversalTime() + EelooConstants.BreachSeconds);
+            ScreenMessages.PostScreenMessage("Eeloo reactor breached: radiation hazard at the crash site.",
                 5f, ScreenMessageStyle.UPPER_CENTER);
         }
 

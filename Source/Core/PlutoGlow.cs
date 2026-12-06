@@ -1,9 +1,9 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Approximate incandescent colour of hot metal and air: nothing below ~500 °C, dull red, then orange.
-    public static class PlutoGlow
+    public static class EelooGlow
     {
         private const double GlowStartC = 500;
         private const double GlowFullC = 1400;

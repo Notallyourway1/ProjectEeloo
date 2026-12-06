@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // The three strap-on boosters are part of the missile. When their solid fuel runs out they are
     // hidden, thrown off as visual debris, and their mass and drag are removed.
-    public sealed class ModulePlutoBoosters : PartModule, IPartMassModifier, IMultipleDragCube
+    public sealed class ModuleEelooBoosters : PartModule, IPartMassModifier, IMultipleDragCube
     {
         private const string BoostedCube = "Boosted";
         private const string CleanCube = "Clean";
@@ -69,7 +69,7 @@ namespace ProjectPluto
                 || vessel.packed)
                 return;
 
-            if (PlutoBdaLink.ShouldAttach(BdaInstalled(), boostEngine.EngineIgnited,
+            if (EelooBdaLink.ShouldAttach(BdaInstalled(), boostEngine.EngineIgnited,
                     part.Modules.Contains(WeaponManagerName), weaponManagerTried))
                 AttachWeaponManager();
 
@@ -95,7 +95,7 @@ namespace ProjectPluto
 
         // With BDArmory installed, gives the missile BDArmory's weapon manager so that its radar and
         // weapons can target it (they only keep vessels that have one). Added by name, so the mod is not
-        // needed to build or run Pluto. Done here, once the boosters are lit, because the weapon manager
+        // needed to build or run Eeloo. Done here, once the boosters are lit, because the weapon manager
         // activates its whole part when it starts.
         private void AttachWeaponManager()
         {
@@ -130,8 +130,8 @@ namespace ProjectPluto
             return solidFuel != null ? solidFuel.amount : 0;
         }
 
-        [KSPEvent(guiActive = true, guiName = "Jettison boosters", groupName = PlutoReadout.Group,
-            groupDisplayName = PlutoReadout.GroupTitle)]
+        [KSPEvent(guiActive = true, guiName = "Jettison boosters", groupName = EelooReadout.Group,
+            groupDisplayName = EelooReadout.GroupTitle)]
         public void JettisonBoosters()
         {
             if (HighLogic.LoadedSceneIsFlight && !boostersJettisoned)
@@ -147,7 +147,7 @@ namespace ProjectPluto
             if (spawnDebris && vessel != null)
             {
                 SpawnDebris();
-                PlutoAudio.Play(part, PlutoAudio.Cue.BoosterJettison);
+                EelooAudio.Play(part, EelooAudio.Cue.BoosterJettison);
             }
 
             if (boostEngine != null)
@@ -167,7 +167,7 @@ namespace ProjectPluto
             // No part left the vessel, but its shape did change. Mods that outline the vessel (Firefly's
             // airflow effects) rebuild only on this event, and otherwise keep drawing the hidden boosters.
             GameEvents.onVesselPartCountChanged.Fire(vessel);
-            part.FindModuleImplementing<ModulePlutoReactor>()?.OnBoostersGone();
+            part.FindModuleImplementing<ModuleEelooReactor>()?.OnBoostersGone();
         }
 
         private void ApplyJettisonedState()
@@ -211,7 +211,7 @@ namespace ProjectPluto
                 copy.SetActive(true);
                 Vector3 outward = Vector3.ProjectOnPlane(booster.position - part.transform.position, part.transform.up);
                 Vector3 push = outward.normalized * debrisPush - part.transform.up * (debrisPush * 0.5f);
-                PlutoFallingObject falling = PlutoFallingObject.Attach(copy, body, booster.position, surfaceVelocity + push);
+                EelooFallingObject falling = EelooFallingObject.Attach(copy, body, booster.position, surfaceVelocity + push);
                 falling.DragPerM = 2e-4;
                 falling.MaxLifetime = debrisLifetime;
             }

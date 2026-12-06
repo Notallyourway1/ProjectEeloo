@@ -1,14 +1,14 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Ideal nuclear ramjet. Air enters the scoop, is slowed (which heats it), takes up the reactor's heat
     // to no hotter than the core, and leaves faster than it came: thrust = airflow × speed gained.
-    public static class PlutoRamjet
+    public static class EelooRamjet
     {
         public const double Gamma = 1.4;
         public const double GasConstant = 287.05;   // J/(kg·K), air
-        public const double CoreTempK = PlutoConstants.CoreTempFullC + 273.15;
+        public const double CoreTempK = EelooConstants.CoreTempFullC + 273.15;
         // Inlet and nozzle losses together (gameplay estimate).
         public const double Efficiency = 0.85;
 
@@ -40,7 +40,7 @@ namespace ProjectPluto
 
         // gamma and gasConstant default to air; pass the body's own (Kopernicus atmospheres) when known.
         public static Result Compute(double reactorPowerW, double densityKgM3, double speedMs, double ambientTempK,
-            double intakeAreaM2 = PlutoConstants.IntakeAreaM2, double gamma = Gamma, double gasConstant = GasConstant)
+            double intakeAreaM2 = EelooConstants.IntakeAreaM2, double gamma = Gamma, double gasConstant = GasConstant)
         {
             Result r = Intake(densityKgM3, speedMs, ambientTempK, intakeAreaM2, gamma, gasConstant);
             Heat(ref r, reactorPowerW);
@@ -49,7 +49,7 @@ namespace ProjectPluto
 
         // The air side alone: airflow, ram temperature and cooling capacity, none of which depend on power.
         public static Result Intake(double densityKgM3, double speedMs, double ambientTempK,
-            double intakeAreaM2 = PlutoConstants.IntakeAreaM2, double gamma = Gamma, double gasConstant = GasConstant)
+            double intakeAreaM2 = EelooConstants.IntakeAreaM2, double gamma = Gamma, double gasConstant = GasConstant)
         {
             var r = new Result { StagnationTempK = ambientTempK, ExitTempK = ambientTempK };
             if (densityKgM3 <= 0 || speedMs <= 0 || ambientTempK <= 0)
@@ -63,7 +63,7 @@ namespace ProjectPluto
             // Ideal gas: cp = gamma × R / (gamma − 1), about 1005 J/(kg·K) for air.
             r.SpecificHeat = gamma * gasConstant / (gamma - 1);
             r.AbsorbableW = r.MassFlowKgS * r.SpecificHeat * Math.Max(0, CoreTempK - r.StagnationTempK);
-            r.CoolingFraction = Math.Min(1, r.AbsorbableW / (PlutoConstants.ReactorMaxMW * 1e6));
+            r.CoolingFraction = Math.Min(1, r.AbsorbableW / (EelooConstants.ReactorMaxMW * 1e6));
             return r;
         }
 

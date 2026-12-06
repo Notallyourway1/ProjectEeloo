@@ -1,13 +1,13 @@
 using System;
 using System.Reflection;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Keeps one value of another mod's effect (a Waterfall plume controller) in step with the plugin.
     // The value already there is checked on every call rather than remembered, because the other mod
     // can rebuild its controllers (back to 0) at any time, and it is not ready until that mod has set
     // itself up. An error from the other mod switches the link off instead of reaching the caller.
-    public sealed class PlutoPlumeLink
+    public sealed class EelooPlumeLink
     {
         public enum Outcome { Sent, Unchanged, NotReady, GaveUp, Failed, Off }
 
@@ -19,7 +19,7 @@ namespace ProjectPluto
         private readonly Action<string, float> setValue;
         private int waited;
 
-        public PlutoPlumeLink(string controller, Func<string, float[]> getValues, Action<string, float> setValue)
+        public EelooPlumeLink(string controller, Func<string, float[]> getValues, Action<string, float> setValue)
         {
             this.controller = controller;
             this.getValues = getValues;

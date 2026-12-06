@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    internal sealed class PlutoFireballGlow
+    internal sealed class EelooFireballGlow
     {
         private static readonly Vector2[] Corners =
         {
@@ -31,11 +31,11 @@ namespace ProjectPluto
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
 
-        internal PlutoFireballGlow(Transform parent, Material material, int capacity)
+        internal EelooFireballGlow(Transform parent, Material material, int capacity)
         {
-            var node = new GameObject("Pluto textured fireball halo");
+            var node = new GameObject("Eeloo textured fireball halo");
             node.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "Pluto fireball quads" };
+            mesh = new Mesh { name = "Eeloo fireball quads" };
             mesh.MarkDynamic();
             node.AddComponent<MeshFilter>().sharedMesh = mesh;
             renderer = node.AddComponent<MeshRenderer>();

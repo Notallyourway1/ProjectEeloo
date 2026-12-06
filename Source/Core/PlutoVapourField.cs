@@ -1,12 +1,12 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // The whole vapour cloud at one instant: nested see-through shells that are swept back into a bell
     // (a flat ring at 90°), with a ragged, patchy surface, looking thicker where seen edge-on. It is
     // worked out for every point every frame while it shows, so anything shared by a layer, a row or a
     // segment is calculated once.
-    public sealed class PlutoVapourField
+    public sealed class EelooVapourField
     {
         // How far the rim trails behind, as a share of the radius.
         private const double BellDepth = 0.75;
@@ -23,11 +23,11 @@ namespace ProjectPluto
         public readonly float[] X, Y, Z;
         public readonly byte[] Alpha;
 
-        public PlutoVapourField(int segments, int rows)
+        public EelooVapourField(int segments, int rows)
         {
             this.segments = segments;
             this.rows = rows;
-            int count = PlutoShockLook.Layers * rows * segments;
+            int count = EelooShockLook.Layers * rows * segments;
             X = new float[count];
             Y = new float[count];
             Z = new float[count];
@@ -59,12 +59,12 @@ namespace ProjectPluto
         // innerRadius is the body, outerRadius the rim, depth the whole cloud's thickness, and viewer is
         // in the cloud's own frame.
         public void Fill(double innerRadius, double outerRadius, double halfAngleDeg, double depth, double time,
-            PlutoVec viewer)
+            EelooVec viewer)
         {
-            for (int layer = 0; layer < PlutoShockLook.Layers; layer++)
+            for (int layer = 0; layer < EelooShockLook.Layers; layer++)
             {
                 // The layers fan out at slightly different sweeps and sizes, so together they fill a volume.
-                double offset = layer - (PlutoShockLook.Layers - 1) * 0.5;
+                double offset = layer - (EelooShockLook.Layers - 1) * 0.5;
                 double half = (halfAngleDeg - 3.2 * offset) * Math.PI / 180;
                 double cot = Math.Cos(half) / Math.Max(Math.Sin(half), 1e-6);
                 double bell = halfAngleDeg < 90 ? outerRadius * BellDepth * (1 - 0.06 * offset) : 0;
@@ -112,8 +112,8 @@ namespace ProjectPluto
                         double vx = viewer.X - x, vy = viewer.Y - y, vz = viewer.Z - z;
                         double facing = (cos1[s] * slope * vx + vy + sin1[s] * slope * vz)
                             / (Math.Sqrt(1 + slope * slope) * Math.Max(Math.Sqrt(vx * vx + vy * vy + vz * vz), 1e-6));
-                        double alpha = PlutoShockLook.ShellAlpha(
-                            depth / PlutoShockLook.Layers * profile * Math.Max(0, patchy), facing);
+                        double alpha = EelooShockLook.ShellAlpha(
+                            depth / EelooShockLook.Layers * profile * Math.Max(0, patchy), facing);
                         Alpha[i] = (byte)(255 * alpha + 0.5);
                     }
                 }

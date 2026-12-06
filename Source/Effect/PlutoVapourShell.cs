@@ -1,13 +1,13 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    // A cloud of condensed vapour drawn as nested see-through shells (see PlutoVapourField):
+    // A cloud of condensed vapour drawn as nested see-through shells (see EelooVapourField):
     // swept back for the cone around the missile, flat for the ring left at the sound barrier. All of it
     // is one colour, so the layers need no sorting. The caller places and turns the object; +y is the
     // flight direction.
-    internal sealed class PlutoVapourShell
+    internal sealed class EelooVapourShell
     {
         private const int Segments = 56;
         private const int Rows = 11;
@@ -16,14 +16,14 @@ namespace ProjectPluto
 
         private readonly GameObject node;
         private readonly Mesh mesh;
-        private readonly Vector3[] vertices = new Vector3[PlutoShockLook.Layers * Rows * Segments];
-        private readonly Color32[] colors = new Color32[PlutoShockLook.Layers * Rows * Segments];
-        private readonly PlutoVapourField field = new PlutoVapourField(Segments, Rows);
+        private readonly Vector3[] vertices = new Vector3[EelooShockLook.Layers * Rows * Segments];
+        private readonly Color32[] colors = new Color32[EelooShockLook.Layers * Rows * Segments];
+        private readonly EelooVapourField field = new EelooVapourField(Segments, Rows);
 
         public Transform Transform => node.transform;
 
         // Null if KSP has no suitable see-through shader.
-        internal static PlutoVapourShell Create(string name)
+        internal static EelooVapourShell Create(string name)
         {
             if (material == null)
             {
@@ -32,10 +32,10 @@ namespace ProjectPluto
                     return null;
                 material = new Material(shader) { mainTexture = Texture2D.whiteTexture };
             }
-            return new PlutoVapourShell(name);
+            return new EelooVapourShell(name);
         }
 
-        private PlutoVapourShell(string name)
+        private EelooVapourShell(string name)
         {
             node = new GameObject(name);
             mesh = new Mesh { name = name, vertices = vertices, colors32 = colors };
@@ -50,9 +50,9 @@ namespace ProjectPluto
 
         private static int[] Triangles()
         {
-            var triangles = new int[PlutoShockLook.Layers * (Rows - 1) * Segments * 6];
+            var triangles = new int[EelooShockLook.Layers * (Rows - 1) * Segments * 6];
             int t = 0;
-            for (int layer = 0; layer < PlutoShockLook.Layers; layer++)
+            for (int layer = 0; layer < EelooShockLook.Layers; layer++)
             {
                 for (int row = 0; row < Rows - 1; row++)
                 {
@@ -78,7 +78,7 @@ namespace ProjectPluto
             node.SetActive(true);
             Vector3 viewerLocal = node.transform.InverseTransformPoint(viewerWorld);
             field.Fill(innerRadius, outerRadius, halfAngleDeg, depth, time,
-                new PlutoVec(viewerLocal.x, viewerLocal.y, viewerLocal.z));
+                new EelooVec(viewerLocal.x, viewerLocal.y, viewerLocal.z));
             byte red = (byte)(245 * brightness), green = (byte)(250 * brightness), blue = (byte)(255 * brightness);
             for (int v = 0; v < vertices.Length; v++)
             {
@@ -115,7 +115,7 @@ namespace ProjectPluto
             if (sun == null || sun == body)
                 return 1;
             Vector3d up = ((Vector3d)world - body.position).normalized;
-            return PlutoShockLook.Daylight(Vector3d.Dot(up, (sun.position - (Vector3d)world).normalized));
+            return EelooShockLook.Daylight(Vector3d.Dot(up, (sun.position - (Vector3d)world).normalized));
         }
     }
 }

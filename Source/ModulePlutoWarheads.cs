@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Sixteen 1 Mt warheads carried inside the missile and tossed out one at a time from the top hatches.
-    public sealed class ModulePlutoWarheads : PartModule, IPartMassModifier
+    public sealed class ModuleEelooWarheads : PartModule, IPartMassModifier
     {
         // Ballistic coefficient: drag acceleration = k·ρ/ρ₀·|v|·v for a 0.5 t bomb (gameplay estimate).
         private const double SeaLevelDragPerM = 7e-5;
@@ -13,20 +13,20 @@ namespace ProjectPluto
         [KSPField] public string hatchTransform = "warheadHatch";
         // Gap between automatic releases (auto-release, or a bombing run with no target). Adjustable in flight.
         [KSPField(isPersistant = true, guiActive = true, guiName = "Release interval", guiUnits = " s",
-            groupName = PlutoReadout.WarheadGroup, groupDisplayName = PlutoReadout.WarheadGroupTitle),
+            groupName = EelooReadout.WarheadGroup, groupDisplayName = EelooReadout.WarheadGroupTitle),
             UI_FloatRange(minValue = 2f, maxValue = 120f, stepIncrement = 1f, scene = UI_Scene.Flight)]
-        public float autoReleaseSeconds = (float)PlutoConstants.AutoReleaseSeconds;
+        public float autoReleaseSeconds = (float)EelooConstants.AutoReleaseSeconds;
 
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Warheads left",
-            groupName = PlutoReadout.WarheadGroup, groupDisplayName = PlutoReadout.WarheadGroupTitle)]
-        public int warheadsLeft = PlutoConstants.WarheadCount;
+            groupName = EelooReadout.WarheadGroup, groupDisplayName = EelooReadout.WarheadGroupTitle)]
+        public int warheadsLeft = EelooConstants.WarheadCount;
 
-        [KSPField(isPersistant = true, guiActive = true, guiName = "Auto-release", groupName = PlutoReadout.WarheadGroup, groupDisplayName = PlutoReadout.WarheadGroupTitle),
+        [KSPField(isPersistant = true, guiActive = true, guiName = "Auto-release", groupName = EelooReadout.WarheadGroup, groupDisplayName = EelooReadout.WarheadGroupTitle),
             UI_Toggle(disabledText = "Off", enabledText = "On", scene = UI_Scene.Flight)]
         public bool autoRelease;
 
         [KSPField(isPersistant = true, guiActive = true, guiName = "Release on target (bombing run)",
-            groupName = PlutoReadout.WarheadGroup, groupDisplayName = PlutoReadout.WarheadGroupTitle),
+            groupName = EelooReadout.WarheadGroup, groupDisplayName = EelooReadout.WarheadGroupTitle),
             UI_Toggle(disabledText = "Off", enabledText = "On", scene = UI_Scene.Flight)]
         public bool releaseOnTarget;
 
@@ -42,9 +42,9 @@ namespace ProjectPluto
         private bool caughtInBlast;
 
         public override string GetInfo() =>
-            $"{PlutoConstants.WarheadCount} thermonuclear warheads, {PlutoConstants.WarheadMassT:0.#} t each " +
+            $"{EelooConstants.WarheadCount} thermonuclear warheads, {EelooConstants.WarheadMassT:0.#} t each " +
             "(historical sources give 14 to 26).\n" +
-            $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {PlutoConstants.DamageRadiusM:0} m damage radius by default).\n" +
+            $"Each is tossed from the top hatches and detonates on impact (1 Mt effect, {EelooConstants.DamageRadiusM:0} m damage radius by default).\n" +
             "However the missile is destroyed in flight, it goes off as one blast of the same size.";
 
         public override void OnStart(StartState state)
@@ -77,7 +77,7 @@ namespace ProjectPluto
         private void OnPartWillDie(Part dying)
         {
             if (dying != part || !HighLogic.LoadedSceneIsFlight ||
-                !PlutoCrash.Detonates(vessel != null && vessel.packed, CheatOptions.NoCrashDamage, crashDetonated,
+                !EelooCrash.Detonates(vessel != null && vessel.packed, CheatOptions.NoCrashDamage, crashDetonated,
                     caughtInBlast))
                 return;
             CelestialBody body = vessel != null ? vessel.mainBody : FlightGlobals.currentMainBody;
@@ -86,15 +86,15 @@ namespace ProjectPluto
             crashDetonated = true;
 
             // Keep the view where it is rather than letting it close in on the wreck, inside the fireball.
-            if (vessel != null && PlutoCameraZoom.WatchedVessel() == vessel)
-                PlutoCameraZoom.Preserve();
+            if (vessel != null && EelooCameraZoom.WatchedVessel() == vessel)
+                EelooCameraZoom.Preserve();
 
-            var marker = new GameObject("Pluto crash");
+            var marker = new GameObject("Eeloo crash");
             marker.transform.position = part.transform.position;
-            PlutoFallingObject pending = PlutoFallingObject.Attach(marker, body, marker.transform.position, Vector3.zero);
+            EelooFallingObject pending = EelooFallingObject.Attach(marker, body, marker.transform.position, Vector3.zero);
             pending.CustomUpdate = (obj, height) =>
             {
-                PlutoBlast.Detonate(obj.WorldPosition, obj.Body, (float)PlutoSettings.DamageRadius);
+                EelooBlast.Detonate(obj.WorldPosition, obj.Body, (float)EelooSettings.DamageRadius);
                 return true;
             };
         }
@@ -131,7 +131,7 @@ namespace ProjectPluto
             }
         }
 
-        [KSPEvent(guiActive = true, guiName = "Release warhead", groupName = PlutoReadout.WarheadGroup, groupDisplayName = PlutoReadout.WarheadGroupTitle)]
+        [KSPEvent(guiActive = true, guiName = "Release warhead", groupName = EelooReadout.WarheadGroup, groupDisplayName = EelooReadout.WarheadGroupTitle)]
         public void ReleaseWarheadEvent() => ReleaseWarhead();
 
         [KSPAction("Release warhead")]
@@ -148,7 +148,7 @@ namespace ProjectPluto
                 return false;
 
             CelestialBody body = vessel.mainBody;
-            ReleaseState(body, out Vector3 origin, out PlutoVec position, out PlutoVec localVelocity);
+            ReleaseState(body, out Vector3 origin, out EelooVec position, out EelooVec localVelocity);
             bool unsafeRelease = InsideBlast(body, position, localVelocity);
             if (unsafeRelease && onlyIfSafe)
                 return false;
@@ -159,9 +159,9 @@ namespace ProjectPluto
                 new Vector3((float)localVelocity.X, (float)localVelocity.Y, (float)localVelocity.Z));
 
             GameObject bomb = CreateBombVisual(origin);
-            PlutoFallingObject falling = PlutoFallingObject.Attach(bomb, body, origin, velocity);
+            EelooFallingObject falling = EelooFallingObject.Attach(bomb, body, origin, velocity);
             falling.DragPerM = DragPerM(vessel.atmDensity);
-            var fuse = new PlutoWarheadFuse();
+            var fuse = new EelooWarheadFuse();
             falling.CustomUpdate = (obj, height) =>
             {
                 if (!fuse.Update(TimeWarp.fixedDeltaTime, height))
@@ -170,12 +170,12 @@ namespace ProjectPluto
                 Vector3 burst = obj.WorldPosition;
                 if (height < 0)
                     burst += (burst - (Vector3)obj.Body.position).normalized * (float)-height;
-                PlutoBlast.Detonate(burst, obj.Body, (float)PlutoSettings.DamageRadius);
+                EelooBlast.Detonate(burst, obj.Body, (float)EelooSettings.DamageRadius);
                 return true;
             };
 
             warheadsLeft--;
-            PlutoAudio.Play(part, PlutoAudio.Cue.WarheadRelease);
+            EelooAudio.Play(part, EelooAudio.Cue.WarheadRelease);
             part.UpdateMass();
             GameEvents.onVesselWasModified.Fire(vessel);
             RefreshControls();
@@ -185,33 +185,33 @@ namespace ProjectPluto
         }
 
         // Where a warhead released now would land, in the body's own frame.
-        public PlutoVec PredictImpactBodyRelative()
+        public EelooVec PredictImpactBodyRelative()
         {
             CelestialBody body = vessel.mainBody;
-            ReleaseState(body, out _, out PlutoVec position, out PlutoVec localVelocity);
+            ReleaseState(body, out _, out EelooVec position, out EelooVec localVelocity);
             return Predict(body, position, localVelocity, out _);
         }
 
-        private PlutoVec Predict(CelestialBody body, PlutoVec position, PlutoVec localVelocity, out double fallTime) =>
-            PlutoBallistics.PredictImpact(position, localVelocity, PlutoFallingObject.Gravity(body, position),
-                DragPerM(vessel.atmDensity), p => PlutoFallingObject.HeightAboveGround(body, p), out fallTime, 0.5, 60);
+        private EelooVec Predict(CelestialBody body, EelooVec position, EelooVec localVelocity, out double fallTime) =>
+            EelooBallistics.PredictImpact(position, localVelocity, EelooFallingObject.Gravity(body, position),
+                DragPerM(vessel.atmDensity), p => EelooFallingObject.HeightAboveGround(body, p), out fallTime, 0.5, 60);
 
         // Hatch position and the warhead's toss velocity (up and backward), in the body's frame.
-        private void ReleaseState(CelestialBody body, out Vector3 origin, out PlutoVec position, out PlutoVec velocity)
+        private void ReleaseState(CelestialBody body, out Vector3 origin, out EelooVec position, out EelooVec velocity)
         {
             origin = hatch != null ? hatch.position : part.transform.position;
-            position = PlutoFallingObject.ToLocalPoint(body, origin);
-            PlutoVec up = position * (1 / System.Math.Max(position.Length, 1));
-            velocity = PlutoBallistics.TossVelocity(PlutoFallingObject.ToLocalVector(body, vessel.srf_velocity), up);
+            position = EelooFallingObject.ToLocalPoint(body, origin);
+            EelooVec up = position * (1 / System.Math.Max(position.Length, 1));
+            velocity = EelooBallistics.TossVelocity(EelooFallingObject.ToLocalVector(body, vessel.srf_velocity), up);
         }
 
-        private bool InsideBlast(CelestialBody body, PlutoVec position, PlutoVec tossVelocity)
+        private bool InsideBlast(CelestialBody body, EelooVec position, EelooVec tossVelocity)
         {
-            PlutoVec impact = Predict(body, position, tossVelocity, out double fallTime);
-            PlutoVec missileVelocity = PlutoFallingObject.ToLocalVector(body, vessel.srf_velocity);
-            return PlutoBlastRule.EndangersMissile(PlutoSettings.BlastsDestroy,
-                PlutoBallistics.MissileInsideBlast(position, missileVelocity, impact, fallTime,
-                    PlutoSettings.DamageRadius));
+            EelooVec impact = Predict(body, position, tossVelocity, out double fallTime);
+            EelooVec missileVelocity = EelooFallingObject.ToLocalVector(body, vessel.srf_velocity);
+            return EelooBlastRule.EndangersMissile(EelooSettings.BlastsDestroy,
+                EelooBallistics.MissileInsideBlast(position, missileVelocity, impact, fallTime,
+                    EelooSettings.DamageRadius));
         }
 
         private static double DragPerM(double density) => SeaLevelDragPerM * Math.Max(0, density) / SeaLevelDensity;
@@ -219,7 +219,7 @@ namespace ProjectPluto
         private GameObject CreateBombVisual(Vector3 position)
         {
             GameObject bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            bomb.name = "Pluto warhead";
+            bomb.name = "Eeloo warhead";
             Collider c = bomb.GetComponent<Collider>();
             if (c != null)
                 Destroy(c);
@@ -241,7 +241,7 @@ namespace ProjectPluto
         }
 
         public float GetModuleMass(float defaultMass, ModifierStagingSituation sit) =>
-            -(float)((PlutoConstants.WarheadCount - warheadsLeft) * PlutoConstants.WarheadMassT);
+            -(float)((EelooConstants.WarheadCount - warheadsLeft) * EelooConstants.WarheadMassT);
 
         public ModifierChangeWhen GetModuleMassChangeWhen() => ModifierChangeWhen.CONSTANTLY;
     }

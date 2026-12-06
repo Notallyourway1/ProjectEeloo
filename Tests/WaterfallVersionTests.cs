@@ -1,4 +1,4 @@
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     public static class WaterfallVersionTests
     {
@@ -23,7 +23,7 @@ namespace ProjectPluto.Tests
 
         public static void Reader_WorksWithOldWaterfall()
         {
-            var read = PlutoPlumeLink.Reader(new OldModule());
+            var read = EelooPlumeLink.Reader(new OldModule());
             Assert.Equal(0.25, read("throttle")[0], 1e-9, "value");
             Assert.True(read("other") == null, "no such controller");
         }
@@ -31,7 +31,7 @@ namespace ProjectPluto.Tests
         public static void Reader_WorksWithNewWaterfall()
         {
             var module = new NewModule();
-            var read = PlutoPlumeLink.Reader(module);
+            var read = EelooPlumeLink.Reader(module);
             Assert.True(read("throttle") == null, "not set up yet");
             module.Throttle.Values = new[] { 0.5f };
             Assert.Equal(0.5, read("throttle")[0], 1e-9, "value");
@@ -39,6 +39,6 @@ namespace ProjectPluto.Tests
         }
 
         public static void Reader_SaysSoWhenThereIsNoWayIn() =>
-            Assert.True(PlutoPlumeLink.Reader(new object()) == null, "unknown version");
+            Assert.True(EelooPlumeLink.Reader(new object()) == null, "unknown version");
     }
 }

@@ -2,18 +2,18 @@ using System;
 using System.Reflection;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Finds a Waterfall plume on a part and links one of its controllers to the plugin. The controller
     // must be Waterfall's "custom" type, which holds whatever value a plugin sets. Waterfall is optional,
     // so it is reached by reflection, with no reference to its DLL.
-    public static class PlutoWaterfall
+    public static class EelooWaterfall
     {
         private const string ModuleName = "ModuleWaterfallFX";
         private const BindingFlags Public = BindingFlags.Public | BindingFlags.Instance;
 
         // Null when the part has no Waterfall module with that moduleID (Waterfall not installed).
-        public static PlutoPlumeLink Find(Part part, string moduleID, string controller)
+        public static EelooPlumeLink Find(Part part, string moduleID, string controller)
         {
             if (part == null || string.IsNullOrEmpty(moduleID) || string.IsNullOrEmpty(controller))
                 return null;
@@ -28,7 +28,7 @@ namespace ProjectPluto
                     FieldInfo id = type.GetField("moduleID", Public);
                     if (id == null || !string.Equals(id.GetValue(module) as string, moduleID))
                         continue;
-                    Func<string, float[]> getValues = PlutoPlumeLink.Reader(module);
+                    Func<string, float[]> getValues = EelooPlumeLink.Reader(module);
                     MethodInfo set = type.GetMethod("SetControllerValue", Public, null,
                         new[] { typeof(string), typeof(float) }, null);
                     if (getValues == null || set == null)
@@ -38,7 +38,7 @@ namespace ProjectPluto
                         return null;
                     }
                     var setValue = (Action<string, float>)Delegate.CreateDelegate(typeof(Action<string, float>), module, set);
-                    return new PlutoPlumeLink(controller, getValues, setValue);
+                    return new EelooPlumeLink(controller, getValues, setValue);
                 }
                 catch (Exception e)
                 {

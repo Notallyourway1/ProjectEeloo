@@ -1,11 +1,11 @@
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    // A ground launcher for the Pluto missile. Attached under the missile's belly in the editor, it tilts
+    // A ground launcher for the Eeloo missile. Attached under the missile's belly in the editor, it tilts
     // the craft to the launch elevation, stands on a tower that reaches the ground, holds the missile
     // still until staged, then lets go and blows itself up once the missile is clear.
-    public sealed class ModulePlutoLaunchPad : PartModule, IStageSeparator
+    public sealed class ModuleEelooLaunchPad : PartModule, IStageSeparator
     {
         // Physics layer of terrain and the KSC buildings (the stock clamp anchors to the same layer).
         private const int GroundMask = 1 << 15;
@@ -22,7 +22,7 @@ namespace ProjectPluto
         [KSPField(isPersistant = true, guiActive = true, guiActiveEditor = true, guiName = "Launch elevation",
             guiUnits = "°"),
             UI_FloatRange(minValue = 15f, maxValue = 90f, stepIncrement = 5f, scene = UI_Scene.All)]
-        public float launchElevation = (float)PlutoLaunchGeometry.DefaultElevationDeg;
+        public float launchElevation = (float)EelooLaunchGeometry.DefaultElevationDeg;
 
         // Once released, the pad blows itself up when the missile is this far away; 0 keeps it standing.
         [KSPField] public float selfDestructDistance = 60f;
@@ -31,7 +31,7 @@ namespace ProjectPluto
         [KSPField(isPersistant = true)] public float towerLength = 4f;
         [KSPField(isPersistant = true)] public uint missileId;
         // Where the cradle and tower head were last put, in the part's frame, so that they load in place.
-        [KSPField(isPersistant = true)] public Vector3 standAt = new Vector3(0f, -(float)PlutoLaunchGeometry.StandDropM, 0f);
+        [KSPField(isPersistant = true)] public Vector3 standAt = new Vector3(0f, -(float)EelooLaunchGeometry.StandDropM, 0f);
         [KSPField(isPersistant = true)] public Vector3 railAt = Vector3.zero;
         [KSPField(isPersistant = true)] public Quaternion railTurn = Quaternion.identity;
 
@@ -43,7 +43,7 @@ namespace ProjectPluto
         private bool guiding;
         // The missile let go, once looked up; found again by its id after a reload.
         private Part launched;
-        private readonly PlutoFloorLift floorLift = new PlutoFloorLift();
+        private readonly EelooFloorLift floorLift = new EelooFloorLift();
         private Vector3 railAxis, startOffset;
         private double railSeconds, clearTravel;
 
@@ -53,7 +53,7 @@ namespace ProjectPluto
         private float editorTimer;
 
         public override string GetInfo() =>
-            "Ground launcher for Project Pluto. Attach it under the missile's belly; the craft tilts to the " +
+            "Ground launcher for Project Eeloo. Attach it under the missile's belly; the craft tilts to the " +
             "launch elevation set here. It holds the missile still until staged, then blows itself up once the " +
             "missile is clear.";
 
@@ -71,7 +71,7 @@ namespace ProjectPluto
                 rail.localRotation = railTurn;
             }
             // A craft saved with a runaway tower would load with the missile far up out of sight.
-            SetTower((float)PlutoLaunchGeometry.LoadedTowerLength(towerLength));
+            SetTower((float)EelooLaunchGeometry.LoadedTowerLength(towerLength));
         }
 
         // Puts the cradle against the missile and the tower head behind it. Worked out from the missile,
@@ -83,12 +83,12 @@ namespace ProjectPluto
                 return;
             Vector3 nose = missile.transform.up, belly = missile.transform.forward;
             Vector3 centre = missile.transform.position;
-            PlutoVec offset = ToVec(part.transform.position - centre);
-            Vector3 side = ToVector3(PlutoLaunchGeometry.CradleSide(ToVec(nose), ToVec(belly), offset));
-            rail.position = centre + ToVector3(PlutoLaunchGeometry.CradleOrigin(ToVec(nose), ToVec(belly), offset));
+            EelooVec offset = ToVec(part.transform.position - centre);
+            Vector3 side = ToVector3(EelooLaunchGeometry.CradleSide(ToVec(nose), ToVec(belly), offset));
+            rail.position = centre + ToVector3(EelooLaunchGeometry.CradleOrigin(ToVec(nose), ToVec(belly), offset));
             // The model's cradle opens toward its own +y: that goes toward the missile.
             rail.rotation = Quaternion.LookRotation(nose, -side);
-            stand.position = rail.position + side * (float)PlutoLaunchGeometry.StandDropM;
+            stand.position = rail.position + side * (float)EelooLaunchGeometry.StandDropM;
             railAt = rail.localPosition;
             railTurn = rail.localRotation;
             standAt = stand.localPosition;
@@ -147,7 +147,7 @@ namespace ProjectPluto
         private Part Missile => part.parent != null ? part.parent : part.children.Find(IsMissile);
 
         private static readonly System.Predicate<Part> IsMissile =
-            p => p.FindModuleImplementing<ModulePlutoReactor>() != null;
+            p => p.FindModuleImplementing<ModuleEelooReactor>() != null;
 
         [KSPEvent(guiActiveEditor = true, guiName = "Tilt craft to launch elevation")]
         public void TiltCraftEvent() => TiltCraft();
@@ -158,11 +158,11 @@ namespace ProjectPluto
         {
             Vector3 nose = missile.transform.up;
             // The side the cradle is on goes underneath: the belly itself when the launcher is near it.
-            Vector3 belly = ToVector3(PlutoLaunchGeometry.CradleSide(ToVec(nose), ToVec(missile.transform.forward),
+            Vector3 belly = ToVector3(EelooLaunchGeometry.CradleSide(ToVec(nose), ToVec(missile.transform.forward),
                 ToVec(part.transform.position - missile.transform.position)));
 
-            PlutoVec heading = PlutoLaunchGeometry.Heading(ToVec(nose), ToVec(belly), ToVec(up));
-            PlutoLaunchGeometry.TargetAxes(launchElevation, heading, ToVec(up), out PlutoVec wantNose, out PlutoVec wantBelly);
+            EelooVec heading = EelooLaunchGeometry.Heading(ToVec(nose), ToVec(belly), ToVec(up));
+            EelooLaunchGeometry.TargetAxes(launchElevation, heading, ToVec(up), out EelooVec wantNose, out EelooVec wantBelly);
             return Quaternion.LookRotation(ToVector3(wantBelly), ToVector3(wantNose))
                 * Quaternion.Inverse(Quaternion.LookRotation(belly, nose));
         }
@@ -191,7 +191,7 @@ namespace ProjectPluto
                 vessel.SetPosition((Vector3d)vessel.transform.position + (Vector3d)(pivot - missile.transform.position));
                 Physics.SyncTransforms();
 
-                float shift = (float)PlutoLaunchGeometry.GroundFitShiftM(LowestAboveGround(up, missile.transform.position));
+                float shift = (float)EelooLaunchGeometry.GroundFitShiftM(LowestAboveGround(up, missile.transform.position));
                 if (shift != 0)
                 {
                     vessel.SetPosition((Vector3d)vessel.transform.position + (Vector3d)(up * shift));
@@ -215,7 +215,7 @@ namespace ProjectPluto
             float lowest = float.PositiveInfinity;
             foreach (Part p in vessel.parts)
             {
-                if (p == null || p.FindModuleImplementing<ModulePlutoLaunchPad>() != null
+                if (p == null || p.FindModuleImplementing<ModuleEelooLaunchPad>() != null
                     || p.FindModuleImplementing<LaunchClamp>() != null)
                     continue;
                 p.GetComponentsInChildren(false, colliders);
@@ -279,7 +279,7 @@ namespace ProjectPluto
             launched = missile;
             sinceRelease = 0;
             StartRail(missile);
-            PlutoAudio.Play(part, PlutoAudio.Cue.LauncherRelease);
+            EelooAudio.Play(part, EelooAudio.Cue.LauncherRelease);
             if (part.parent != null)
                 part.decouple(0f);
             else
@@ -325,7 +325,7 @@ namespace ProjectPluto
             railAxis = missile.transform.up;
             startOffset = missile.transform.position - part.transform.position;
             railSeconds = 0;
-            clearTravel = PlutoRailGuide.ClearTravelM(Vector3.Dot(rail.position - missile.transform.position, railAxis));
+            clearTravel = EelooRailGuide.ClearTravelM(Vector3.Dot(rail.position - missile.transform.position, railAxis));
         }
 
         // The missile let go; null once it is gone or out of loading range.
@@ -353,13 +353,13 @@ namespace ProjectPluto
                 return;
             // Measured from the launcher, so that the game moving its origin does not count.
             double travel = Vector3.Dot(missile.transform.position - part.transform.position - startOffset, railAxis);
-            if (!PlutoRailGuide.Holds(railSeconds, travel, clearTravel))
+            if (!EelooRailGuide.Holds(railSeconds, travel, clearTravel))
             {
                 guiding = false;
                 return;
             }
             Vector3 gravity = FlightGlobals.getGeeForceAtPosition(missile.transform.position);
-            Vector3 support = ToVector3(PlutoRailGuide.Support(ToVec(gravity), ToVec(railAxis)));
+            Vector3 support = ToVector3(EelooRailGuide.Support(ToVec(gravity), ToVec(railAxis)));
             foreach (Part p in missile.vessel.parts)
                 if (p.rb != null)
                     p.rb.AddForce(support, ForceMode.Acceleration);
@@ -374,7 +374,7 @@ namespace ProjectPluto
             Part missile = Launched();
             bool found = missile != null && missile.State != PartStates.DEAD;
             double distance = found ? (missile.transform.position - part.transform.position).magnitude : 0;
-            if (!PlutoPadRule.SelfDestructs(sinceRelease, found, distance, selfDestructDistance))
+            if (!EelooPadRule.SelfDestructs(sinceRelease, found, distance, selfDestructDistance))
                 return;
             // A launcher placed first in the editor still holds the camera and controls: pass them on.
             if (found && vessel == FlightGlobals.ActiveVessel && missile.vessel != null && missile.vessel != vessel)
@@ -391,7 +391,7 @@ namespace ProjectPluto
             MountOnMissile();
             OrientStand(Up());
             if (Physics.Raycast(stand.position, -Up(), out RaycastHit hit, GroundRayM, GroundMask))
-                SetTower((float)PlutoLaunchGeometry.FlightTowerLength(hit.distance));
+                SetTower((float)EelooLaunchGeometry.FlightTowerLength(hit.distance));
         }
 
         public void LateUpdate()
@@ -429,7 +429,7 @@ namespace ProjectPluto
             float lowest = float.PositiveInfinity;
             foreach (Part p in ship.parts)
             {
-                if (p == null || p.FindModuleImplementing<ModulePlutoLaunchPad>() != null)
+                if (p == null || p.FindModuleImplementing<ModuleEelooLaunchPad>() != null)
                     continue;
                 p.GetComponentsInChildren(false, colliders);
                 foreach (Collider c in colliders)
@@ -440,14 +440,14 @@ namespace ProjectPluto
                     // turns up this launcher's tower and foot. Stock launch clamps are left out too: they
                     // reach down to the floor wherever the craft is.
                     Part owner = c.GetComponentInParent<Part>();
-                    bool ignored = owner != null && (owner.FindModuleImplementing<ModulePlutoLaunchPad>() != null
+                    bool ignored = owner != null && (owner.FindModuleImplementing<ModuleEelooLaunchPad>() != null
                         || owner.FindModuleImplementing<LaunchClamp>() != null);
-                    lowest = (float)PlutoLaunchGeometry.LowestPoint(lowest, c.bounds.min.y, ignored);
+                    lowest = (float)EelooLaunchGeometry.LowestPoint(lowest, c.bounds.min.y, ignored);
                 }
             }
             if (float.IsInfinity(lowest))
                 return;
-            SetTower((float)PlutoLaunchGeometry.EditorTowerLength(stand.position.y, lowest));
+            SetTower((float)EelooLaunchGeometry.EditorTowerLength(stand.position.y, lowest));
             LiftOffFloor();
         }
 
@@ -461,7 +461,7 @@ namespace ProjectPluto
             if (root == null || Input.GetMouseButton(0) || (held != null && !EditorLogic.fetch.ship.Contains(held)))
                 return;
             float lift = (float)floorLift.Update(
-                stand.position.y - towerLength - PlutoLaunchGeometry.FootThicknessM);
+                stand.position.y - towerLength - EelooLaunchGeometry.FootThicknessM);
             if (lift <= 0)
                 return;
             root.transform.position += Vector3.up * lift;
@@ -491,7 +491,7 @@ namespace ProjectPluto
 
         private Vector3 Up() => (part.transform.position - vessel.mainBody.position).normalized;
 
-        private static PlutoVec ToVec(Vector3 v) => new PlutoVec(v.x, v.y, v.z);
-        private static Vector3 ToVector3(PlutoVec v) => new Vector3((float)v.X, (float)v.Y, (float)v.Z);
+        private static EelooVec ToVec(Vector3 v) => new EelooVec(v.x, v.y, v.z);
+        private static Vector3 ToVector3(EelooVec v) => new Vector3((float)v.X, (float)v.Y, (float)v.Z);
     }
 }

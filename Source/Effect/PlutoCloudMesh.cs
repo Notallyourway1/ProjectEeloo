@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    internal sealed class PlutoCloudMesh
+    internal sealed class EelooCloudMesh
     {
         private const int Sides = 12;
         private const int Bands = 7;
@@ -45,11 +45,11 @@ namespace ProjectPluto
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
 
-        internal PlutoCloudMesh(Transform parent, Material material, int capacity)
+        internal EelooCloudMesh(Transform parent, Material material, int capacity)
         {
-            var node = new GameObject("Pluto animated cloud");
+            var node = new GameObject("Eeloo animated cloud");
             node.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "Pluto cloud billows" };
+            mesh = new Mesh { name = "Eeloo cloud billows" };
             mesh.MarkDynamic();
             node.AddComponent<MeshFilter>().sharedMesh = mesh;
 

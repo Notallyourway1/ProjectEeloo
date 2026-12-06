@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 
-namespace ProjectPluto.Tests
+namespace ProjectEeloo.Tests
 {
     public sealed class AssertionFailed : Exception
     {

@@ -1,10 +1,10 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Raises the craft off the hangar floor, giving up if that does not raise the launcher's base: something
     // that reaches for the floor by itself would otherwise have the craft climbing for ever.
-    public sealed class PlutoFloorLift
+    public sealed class EelooFloorLift
     {
         private const double MovedM = 0.01;
         private double liftedFrom = double.NaN;
@@ -12,7 +12,7 @@ namespace ProjectPluto
 
         public double Update(double footBottomY)
         {
-            double lift = PlutoLaunchGeometry.LiftAboveFloor(footBottomY);
+            double lift = EelooLaunchGeometry.LiftAboveFloor(footBottomY);
             if (lift <= 0)
             {
                 Reset();
@@ -33,9 +33,9 @@ namespace ProjectPluto
         }
     }
 
-    // Geometry for the Pluto launch pad: where the missile's nose and belly point at a launch elevation,
+    // Geometry for the Eeloo launch pad: where the missile's nose and belly point at a launch elevation,
     // and how long the pad's support tower must be to reach the ground.
-    public static class PlutoLaunchGeometry
+    public static class EelooLaunchGeometry
     {
         public const double MinElevationDeg = 15;
         public const double MaxElevationDeg = 90;
@@ -48,8 +48,8 @@ namespace ProjectPluto
 
         // Nose and belly directions for a launch at elevationDeg toward the horizontal heading.
         // The belly faces down the rail, so the pad sits underneath.
-        public static void TargetAxes(double elevationDeg, PlutoVec heading, PlutoVec up,
-            out PlutoVec nose, out PlutoVec belly)
+        public static void TargetAxes(double elevationDeg, EelooVec heading, EelooVec up,
+            out EelooVec nose, out EelooVec belly)
         {
             double e = Math.PI / 180 * Math.Max(MinElevationDeg, Math.Min(MaxElevationDeg, elevationDeg));
             nose = heading * Math.Cos(e) + up * Math.Sin(e);
@@ -58,13 +58,13 @@ namespace ProjectPluto
 
         // Horizontal heading the launch keeps: where the nose already points, or (missile upright) the
         // side the pad is on, so the missile tips over onto the pad.
-        public static PlutoVec Heading(PlutoVec nose, PlutoVec padSide, PlutoVec up)
+        public static EelooVec Heading(EelooVec nose, EelooVec padSide, EelooVec up)
         {
-            PlutoVec flat = nose - up * PlutoVec.Dot(nose, up);
+            EelooVec flat = nose - up * EelooVec.Dot(nose, up);
             if (flat.Length < 0.05)
-                flat = padSide - up * PlutoVec.Dot(padSide, up);
+                flat = padSide - up * EelooVec.Dot(padSide, up);
             double length = flat.Length;
-            return length < 1e-9 ? new PlutoVec(1, 0, 0) : flat * (1 / length);
+            return length < 1e-9 ? new EelooVec(1, 0, 0) : flat * (1 / length);
         }
 
         // From this far off the missile's centre line the cradle clears the intake pod, and a booster riding
@@ -80,21 +80,21 @@ namespace ProjectPluto
         // Which side of the missile the cradle goes: the belly if the launcher was put near it, otherwise
         // the side it was put on. nose and belly are the missile's own, offset runs from its centre to the
         // launcher.
-        public static PlutoVec CradleSide(PlutoVec nose, PlutoVec belly, PlutoVec offset)
+        public static EelooVec CradleSide(EelooVec nose, EelooVec belly, EelooVec offset)
         {
-            PlutoVec radial = offset - nose * PlutoVec.Dot(offset, nose);
+            EelooVec radial = offset - nose * EelooVec.Dot(offset, nose);
             double length = radial.Length;
             if (length < 1e-6)
                 return belly;
             radial = radial * (1 / length);
-            return PlutoVec.Dot(radial, belly) >= Math.Cos(BellySnapDeg * Math.PI / 180) ? belly : radial;
+            return EelooVec.Dot(radial, belly) >= Math.Cos(BellySnapDeg * Math.PI / 180) ? belly : radial;
         }
 
         // Where the cradle sits, from the missile's centre: level with the launcher along the missile, on
         // that side, and far enough out to clear it.
-        public static PlutoVec CradleOrigin(PlutoVec nose, PlutoVec belly, PlutoVec offset)
+        public static EelooVec CradleOrigin(EelooVec nose, EelooVec belly, EelooVec offset)
         {
-            double along = PlutoVec.Dot(offset, nose);
+            double along = EelooVec.Dot(offset, nose);
             double out_ = Math.Max((offset - nose * along).Length, CradleRadiusM);
             return nose * along + CradleSide(nose, belly, offset) * out_;
         }

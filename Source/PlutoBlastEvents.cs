@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // What an optional add-on needs to know to draw its own cloud for a blast.
-    public sealed class PlutoBlastInfo
+    public sealed class EelooBlastInfo
     {
         public CelestialBody Body;
         public double Latitude;
@@ -25,13 +25,13 @@ namespace ProjectPluto
     }
 
     // Raised once for each burst inside an atmosphere. Nothing in this plugin listens to it.
-    public static class PlutoBlastEvents
+    public static class EelooBlastEvents
     {
-        public static event Action<PlutoBlastInfo> Detonated;
+        public static event Action<EelooBlastInfo> Detonated;
 
-        internal static void Raise(PlutoBlastInfo blast)
+        internal static void Raise(EelooBlastInfo blast)
         {
-            Action<PlutoBlastInfo> handlers = Detonated;
+            Action<EelooBlastInfo> handlers = Detonated;
             if (handlers == null)
                 return;
 
@@ -40,7 +40,7 @@ namespace ProjectPluto
             {
                 try
                 {
-                    ((Action<PlutoBlastInfo>)handler)(blast);
+                    ((Action<EelooBlastInfo>)handler)(blast);
                 }
                 catch (Exception exception)
                 {

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
-    public sealed class PlutoPid
+    public sealed class EelooPid
     {
         private readonly double kp, ki, kd, min, max;
         private double integral, lastError;
         private bool hasLast;
 
-        public PlutoPid(double kp, double ki, double kd, double min, double max)
+        public EelooPid(double kp, double ki, double kd, double min, double max)
         {
             this.kp = kp;
             this.ki = ki;
@@ -37,7 +37,7 @@ namespace ProjectPluto
         private double Clamp(double v) => v < min ? min : v > max ? max : v;
     }
 
-    public static class PlutoTerrainLookahead
+    public static class EelooTerrainLookahead
     {
         // Lowest altitude above sea level that keeps runHeight over every sample, assuming the missile
         // can climb no steeper than climbDeg toward samples further ahead. Sample i lies i × stepM ahead
@@ -53,28 +53,28 @@ namespace ProjectPluto
         }
     }
 
-    public enum PlutoRunPhase { Idle, Dive, Follow, Done, Aborted }
+    public enum EelooRunPhase { Idle, Dive, Follow, Done, Aborted }
 
-    public enum PlutoTargetChange { Same, Changed, Lost }
+    public enum EelooTargetChange { Same, Changed, Lost }
 
     // Notices the bombing target being swapped or disappearing. The key is anything that is equal for
     // the same target, and null for no target.
-    public sealed class PlutoTargetWatch
+    public sealed class EelooTargetWatch
     {
         private object current;
 
-        public PlutoTargetChange Update(object key)
+        public EelooTargetChange Update(object key)
         {
             if (Equals(key, current))
-                return PlutoTargetChange.Same;
+                return EelooTargetChange.Same;
             current = key;
-            return key == null ? PlutoTargetChange.Lost : PlutoTargetChange.Changed;
+            return key == null ? EelooTargetChange.Lost : EelooTargetChange.Changed;
         }
 
         public void Reset() => current = null;
     }
 
-    public sealed class PlutoRunController
+    public sealed class EelooRunController
     {
         // Vertical acceleration the flight path may ask for when levelling off (1 g), the time the path
         // takes to follow a command, and the time constant for small height errors. Together they cap the
@@ -87,14 +87,14 @@ namespace ProjectPluto
 
         private readonly double runHeight;
 
-        public PlutoRunPhase Phase { get; private set; } = PlutoRunPhase.Idle;
+        public EelooRunPhase Phase { get; private set; } = EelooRunPhase.Idle;
         public string Message { get; private set; } = "";
         public double TargetFlightPathDeg { get; private set; }
-        public bool Active => Phase == PlutoRunPhase.Dive || Phase == PlutoRunPhase.Follow;
+        public bool Active => Phase == EelooRunPhase.Dive || Phase == EelooRunPhase.Follow;
 
-        public PlutoRunController(double runHeight)
+        public EelooRunController(double runHeight)
         {
-            this.runHeight = Math.Max(runHeight, PlutoConstants.RunHeightMinM);
+            this.runHeight = Math.Max(runHeight, EelooConstants.RunHeightMinM);
         }
 
         public bool TryEngage(double altitudeAsl, double atmosphereTop, int warheadsLeft)
@@ -105,9 +105,9 @@ namespace ProjectPluto
                 return Refuse("No warheads left.");
             if (altitudeAsl >= atmosphereTop)
                 return Refuse("Bombing run needs air: descend into the atmosphere first.");
-            if (altitudeAsl > PlutoConstants.RunMaxEngageAltM)
-                return Refuse($"Descend below {PlutoConstants.RunMaxEngageAltM / 1000:0} km to start the bombing run.");
-            Phase = PlutoRunPhase.Dive;
+            if (altitudeAsl > EelooConstants.RunMaxEngageAltM)
+                return Refuse($"Descend below {EelooConstants.RunMaxEngageAltM / 1000:0} km to start the bombing run.");
+            Phase = EelooRunPhase.Dive;
             Message = "Bombing run: diving to run height.";
             return true;
         }
@@ -116,7 +116,7 @@ namespace ProjectPluto
         {
             if (!Active)
                 return;
-            Phase = PlutoRunPhase.Aborted;
+            Phase = EelooRunPhase.Aborted;
             Message = reason;
         }
 
@@ -142,17 +142,17 @@ namespace ProjectPluto
             }
             if (warheadsLeft <= 0)
             {
-                Phase = PlutoRunPhase.Done;
+                Phase = EelooRunPhase.Done;
                 Message = "Bombing run complete: control returned.";
                 return;
             }
 
             // The dive is over at run height above the ground below, or at the height the look-ahead asks
             // for: with ground rising ahead the missile holds that and never gets down to the first.
-            if (Phase == PlutoRunPhase.Dive && (Math.Abs(agl - runHeight) < PlutoConstants.RunCaptureBandM
-                    || Math.Abs(altitudeAsl - desiredAsl) < PlutoConstants.RunCaptureBandM))
+            if (Phase == EelooRunPhase.Dive && (Math.Abs(agl - runHeight) < EelooConstants.RunCaptureBandM
+                    || Math.Abs(altitudeAsl - desiredAsl) < EelooConstants.RunCaptureBandM))
             {
-                Phase = PlutoRunPhase.Follow;
+                Phase = EelooRunPhase.Follow;
                 Message = "Bombing run: following terrain.";
             }
 
@@ -170,7 +170,7 @@ namespace ProjectPluto
             double vertical = Math.Sign(heightErrorM) * Math.Min(allowed, size / SmallErrorSeconds);
             double ratio = Math.Max(-1, Math.Min(1, vertical / Math.Max(speedMs, 1)));
             double angle = Math.Asin(ratio) * 180 / Math.PI;
-            return Math.Max(-PlutoConstants.MaxDiveDeg, Math.Min(PlutoConstants.MaxClimbDeg, angle));
+            return Math.Max(-EelooConstants.MaxDiveDeg, Math.Min(EelooConstants.MaxClimbDeg, angle));
         }
 
         // A warhead has been released on the target: the run is over.
@@ -178,11 +178,11 @@ namespace ProjectPluto
         {
             if (!Active)
                 return;
-            Phase = PlutoRunPhase.Done;
+            Phase = EelooRunPhase.Done;
             Message = "Warhead released on target: control returned.";
         }
 
-        // Bank wanted for a heading error (degrees, as PlutoVec.SignedAngle(track, toTarget, up) gives it).
+        // Bank wanted for a heading error (degrees, as EelooVec.SignedAngle(track, toTarget, up) gives it).
         // A bank measured about the forward axis has the opposite sign convention, hence the minus.
         public static double WantedBankDeg(double headingErrorDeg) =>
             -Math.Max(-MaxBankDeg, Math.Min(MaxBankDeg, headingErrorDeg * 2));

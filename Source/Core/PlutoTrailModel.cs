@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // The radioactive exhaust trail: points dropped along the flight path, each a weak decaying source.
-    public sealed class PlutoTrailModel
+    public sealed class EelooTrailModel
     {
         public const int MaxPoints = 400;
 
         public struct Point
         {
-            public PlutoVec Position;   // body frame
+            public EelooVec Position;   // body frame
             public double PowerMW;      // reactor power when dropped
             public double Time;         // universal time when dropped
         }
@@ -22,9 +22,9 @@ namespace ProjectPluto
         public Point this[int i] => points[i];
 
         // Drops a point when the reactor is powered and the interval has passed. Returns true if it did.
-        public bool AddIfDue(PlutoVec position, double powerMW, double now)
+        public bool AddIfDue(EelooVec position, double powerMW, double now)
         {
-            if (powerMW <= 0 || now - lastAdded < PlutoConstants.TrailIntervalSeconds - 1e-9)
+            if (powerMW <= 0 || now - lastAdded < EelooConstants.TrailIntervalSeconds - 1e-9)
                 return false;
             lastAdded = now;
             points.Add(new Point { Position = position, PowerMW = powerMW, Time = now });
@@ -36,7 +36,7 @@ namespace ProjectPluto
         public void Prune(double now)
         {
             int expired = 0;
-            while (expired < points.Count && now - points[expired].Time > PlutoConstants.TrailLifeSeconds)
+            while (expired < points.Count && now - points[expired].Time > EelooConstants.TrailLifeSeconds)
                 expired++;
             if (expired > 0)
                 points.RemoveRange(0, expired);
@@ -47,7 +47,7 @@ namespace ProjectPluto
         {
             Point p = points[i];
             double age = Math.Max(0, now - p.Time);
-            return p.PowerMW * PlutoConstants.TrailFraction * Math.Exp(-age / PlutoConstants.TrailDecaySeconds);
+            return p.PowerMW * EelooConstants.TrailFraction * Math.Exp(-age / EelooConstants.TrailDecaySeconds);
         }
     }
 }

@@ -1,31 +1,31 @@
 using System;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // A plugin-owned object (not a vessel) that falls under gravity. Its state is kept in the
     // celestial body's own frame, so KSP's floating origin and Krakensbane shifts never move it;
     // its transform is placed from that state every frame.
-    public sealed class PlutoFallingObject : MonoBehaviour
+    public sealed class EelooFallingObject : MonoBehaviour
     {
         public CelestialBody Body { get; private set; }
-        public PlutoVec LocalPosition;
-        public PlutoVec LocalVelocity;
+        public EelooVec LocalPosition;
+        public EelooVec LocalVelocity;
         public double DragPerM;
         public double MaxLifetime = 60;
         public double Age { get; private set; }
         // Replaces the default of vanishing on the ground or after MaxLifetime; return true to remove.
-        public Func<PlutoFallingObject, double, bool> CustomUpdate;
+        public Func<EelooFallingObject, double, bool> CustomUpdate;
 
         private Quaternion localRotation;
         // Made once, so falling allocates nothing each step.
-        private Func<PlutoVec, PlutoVec> gravity;
-        private Func<PlutoVec, double> groundHeight;
+        private Func<EelooVec, EelooVec> gravity;
+        private Func<EelooVec, double> groundHeight;
 
-        public static PlutoFallingObject Attach(GameObject go, CelestialBody body, Vector3 worldPosition,
+        public static EelooFallingObject Attach(GameObject go, CelestialBody body, Vector3 worldPosition,
             Vector3 surfaceVelocity)
         {
-            var falling = go.AddComponent<PlutoFallingObject>();
+            var falling = go.AddComponent<EelooFallingObject>();
             falling.Body = body;
             falling.LocalPosition = ToLocalPoint(body, worldPosition);
             falling.LocalVelocity = ToLocalVector(body, surfaceVelocity);
@@ -33,32 +33,32 @@ namespace ProjectPluto
             return falling;
         }
 
-        public static PlutoVec ToLocalPoint(CelestialBody body, Vector3 world)
+        public static EelooVec ToLocalPoint(CelestialBody body, Vector3 world)
         {
             Vector3d local = body.transform.InverseTransformPoint(world);
-            return new PlutoVec(local.x, local.y, local.z);
+            return new EelooVec(local.x, local.y, local.z);
         }
 
-        public static PlutoVec ToLocalVector(CelestialBody body, Vector3 world)
+        public static EelooVec ToLocalVector(CelestialBody body, Vector3 world)
         {
             Vector3 local = body.transform.InverseTransformDirection(world);
-            return new PlutoVec(local.x, local.y, local.z);
+            return new EelooVec(local.x, local.y, local.z);
         }
 
-        public static Vector3 ToWorldPoint(CelestialBody body, PlutoVec local) =>
+        public static Vector3 ToWorldPoint(CelestialBody body, EelooVec local) =>
             body.transform.TransformPoint(new Vector3((float)local.X, (float)local.Y, (float)local.Z));
 
         public Vector3 WorldPosition => ToWorldPoint(Body, LocalPosition);
 
         // Gravity toward the body centre, in the body's frame.
-        public static PlutoVec Gravity(CelestialBody body, PlutoVec local)
+        public static EelooVec Gravity(CelestialBody body, EelooVec local)
         {
             double r = Math.Max(local.Length, 1);
             return local * (-body.gravParameter / (r * r * r));
         }
 
         // Height above terrain (or sea level over water) of a body-frame point.
-        public static double HeightAboveGround(CelestialBody body, PlutoVec local)
+        public static double HeightAboveGround(CelestialBody body, EelooVec local)
         {
             Vector3 world = ToWorldPoint(body, local);
             double altitude = body.GetAltitude(world);
@@ -83,7 +83,7 @@ namespace ProjectPluto
                 gravity = p => Gravity(Body, p);
                 groundHeight = p => HeightAboveGround(Body, p);
             }
-            double height = PlutoBallistics.Fall(ref LocalPosition, ref LocalVelocity, gravity, DragPerM, dt,
+            double height = EelooBallistics.Fall(ref LocalPosition, ref LocalVelocity, gravity, DragPerM, dt,
                 groundHeight);
             PlaceTransform();
 

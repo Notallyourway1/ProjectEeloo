@@ -1,7 +1,7 @@
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Every number from the design in one place. Historical values are marked; the rest are gameplay choices.
-    public static class PlutoConstants
+    public static class EelooConstants
     {
         // Reactor (historical: 600 MW design power, ~1,277 °C fuel element temperature).
         public const double ReactorMaxMW = 600;

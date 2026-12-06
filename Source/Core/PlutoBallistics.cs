@@ -1,13 +1,13 @@
 using System;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // Double-precision vector so positions can be kept relative to a planet without float error.
-    public struct PlutoVec
+    public struct EelooVec
     {
         public double X, Y, Z;
 
-        public PlutoVec(double x, double y, double z)
+        public EelooVec(double x, double y, double z)
         {
             X = x;
             Y = y;
@@ -15,16 +15,16 @@ namespace ProjectPluto
         }
 
         public double Length => Math.Sqrt(X * X + Y * Y + Z * Z);
-        public static PlutoVec operator +(PlutoVec a, PlutoVec b) => new PlutoVec(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
-        public static PlutoVec operator -(PlutoVec a, PlutoVec b) => new PlutoVec(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
-        public static PlutoVec operator *(PlutoVec a, double s) => new PlutoVec(a.X * s, a.Y * s, a.Z * s);
-        public static double Dot(PlutoVec a, PlutoVec b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+        public static EelooVec operator +(EelooVec a, EelooVec b) => new EelooVec(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+        public static EelooVec operator -(EelooVec a, EelooVec b) => new EelooVec(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+        public static EelooVec operator *(EelooVec a, double s) => new EelooVec(a.X * s, a.Y * s, a.Z * s);
+        public static double Dot(EelooVec a, EelooVec b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
 
-        public static PlutoVec Cross(PlutoVec a, PlutoVec b) =>
-            new PlutoVec(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
+        public static EelooVec Cross(EelooVec a, EelooVec b) =>
+            new EelooVec(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
 
         // Angle from a to b in degrees, signed by the direction of a × b along axis.
-        public static double SignedAngle(PlutoVec a, PlutoVec b, PlutoVec axis)
+        public static double SignedAngle(EelooVec a, EelooVec b, EelooVec axis)
         {
             double cos = Dot(a, b) / Math.Max(a.Length * b.Length, 1e-12);
             double angle = Math.Acos(Math.Max(-1, Math.Min(1, cos))) * 180 / Math.PI;
@@ -32,13 +32,13 @@ namespace ProjectPluto
         }
     }
 
-    public static class PlutoBallistics
+    public static class EelooBallistics
     {
         // Constant-acceleration step with quadratic drag: a = g − dragPerM·|v|·v. Exact for gravity alone,
         // so prediction can use coarse steps (and few terrain lookups) without losing accuracy.
-        public static void Step(ref PlutoVec pos, ref PlutoVec vel, PlutoVec gravity, double dragPerM, double dt)
+        public static void Step(ref EelooVec pos, ref EelooVec vel, EelooVec gravity, double dragPerM, double dt)
         {
-            PlutoVec accel = gravity - vel * (dragPerM * vel.Length);
+            EelooVec accel = gravity - vel * (dragPerM * vel.Length);
             pos = pos + vel * dt + accel * (0.5 * dt * dt);
             vel = vel + accel * dt;
         }
@@ -48,8 +48,8 @@ namespace ProjectPluto
         public const double MaxFallStepSeconds = 0.5;
         private const int MaxFallSteps = 400;
 
-        public static double Fall(ref PlutoVec pos, ref PlutoVec vel, Func<PlutoVec, PlutoVec> gravity,
-            double dragPerM, double dt, Func<PlutoVec, double> heightAboveGround)
+        public static double Fall(ref EelooVec pos, ref EelooVec vel, Func<EelooVec, EelooVec> gravity,
+            double dragPerM, double dt, Func<EelooVec, double> heightAboveGround)
         {
             int steps = (int)Math.Max(1, Math.Min(MaxFallSteps, Math.Ceiling(dt / MaxFallStepSeconds)));
             double height = double.PositiveInfinity;
@@ -62,34 +62,34 @@ namespace ProjectPluto
         }
 
         // Warhead velocity at release: the missile's velocity plus a toss up and backward from the hatch.
-        public static PlutoVec TossVelocity(PlutoVec missileVelocity, PlutoVec up)
+        public static EelooVec TossVelocity(EelooVec missileVelocity, EelooVec up)
         {
-            PlutoVec toss = missileVelocity + up * PlutoConstants.TossUpMs;
+            EelooVec toss = missileVelocity + up * EelooConstants.TossUpMs;
             double speed = missileVelocity.Length;
             if (speed > 1)
-                toss = toss - missileVelocity * (PlutoConstants.TossBackMs / speed);
+                toss = toss - missileVelocity * (EelooConstants.TossBackMs / speed);
             return toss;
         }
 
         // True when the missile, flying on at missileVelocity, is still within radius of the impact point
         // when a warhead released from releasePos lands after fallTime.
-        public static bool MissileInsideBlast(PlutoVec releasePos, PlutoVec missileVelocity, PlutoVec impact,
+        public static bool MissileInsideBlast(EelooVec releasePos, EelooVec missileVelocity, EelooVec impact,
             double fallTime, double radius) =>
             (releasePos + missileVelocity * fallTime - impact).Length < radius;
 
         // Where a warhead released with this state would hit the ground (or where it is after maxT).
-        public static PlutoVec PredictImpact(PlutoVec pos, PlutoVec vel, PlutoVec gravity, double dragPerM,
-            Func<PlutoVec, double> heightAboveGround, double dt = 0.05, double maxT = 120) =>
+        public static EelooVec PredictImpact(EelooVec pos, EelooVec vel, EelooVec gravity, double dragPerM,
+            Func<EelooVec, double> heightAboveGround, double dt = 0.05, double maxT = 120) =>
             PredictImpact(pos, vel, gravity, dragPerM, heightAboveGround, out _, dt, maxT);
 
-        public static PlutoVec PredictImpact(PlutoVec pos, PlutoVec vel, PlutoVec gravity, double dragPerM,
-            Func<PlutoVec, double> heightAboveGround, out double fallTime, double dt = 0.05, double maxT = 120)
+        public static EelooVec PredictImpact(EelooVec pos, EelooVec vel, EelooVec gravity, double dragPerM,
+            Func<EelooVec, double> heightAboveGround, out double fallTime, double dt = 0.05, double maxT = 120)
         {
             fallTime = maxT;
             double hBefore = heightAboveGround(pos);
             for (double t = 0; t < maxT; t += dt)
             {
-                PlutoVec before = pos;
+                EelooVec before = pos;
                 Step(ref pos, ref vel, gravity, dragPerM, dt);
                 double hAfter = heightAboveGround(pos);
                 if (hAfter <= 0)
@@ -107,7 +107,7 @@ namespace ProjectPluto
 
     // Fires once, when the predicted impact first reaches the target along the track and the
     // cross-track miss is small enough.
-    public sealed class PlutoTossTrigger
+    public sealed class EelooTossTrigger
     {
         private bool hasPrevious;
         private double previousAlong;
@@ -116,23 +116,23 @@ namespace ProjectPluto
         // A warhead lands on the ground, so only a target on it or just above it is worth throwing at; not
         // the spot under a plane or a station.
         public static bool CanBeHit(bool landedOrSplashed, double heightAboveGroundM) =>
-            landedOrSplashed || heightAboveGroundM < PlutoConstants.TossMaxCrossTrackM;
+            landedOrSplashed || heightAboveGroundM < EelooConstants.TossMaxCrossTrackM;
 
-        public bool ShouldRelease(PlutoVec predictedImpact, PlutoVec target, PlutoVec trackDir, PlutoVec up)
+        public bool ShouldRelease(EelooVec predictedImpact, EelooVec target, EelooVec trackDir, EelooVec up)
         {
             if (fired)
                 return false;
 
-            PlutoVec offset = target - predictedImpact;
+            EelooVec offset = target - predictedImpact;
             // Only the miss along the ground counts: a target up a hill or mast is not off to one side.
-            offset = offset - up * PlutoVec.Dot(offset, up);
-            double along = PlutoVec.Dot(offset, trackDir);
+            offset = offset - up * EelooVec.Dot(offset, up);
+            double along = EelooVec.Dot(offset, trackDir);
             double cross = (offset - trackDir * along).Length;
             bool crossed = hasPrevious && previousAlong > 0 && along <= 0;
             hasPrevious = true;
             previousAlong = along;
 
-            if (crossed && cross < PlutoConstants.TossMaxCrossTrackM)
+            if (crossed && cross < EelooConstants.TossMaxCrossTrackM)
             {
                 fired = true;
                 return true;
@@ -147,7 +147,7 @@ namespace ProjectPluto
         }
     }
 
-    public sealed class PlutoWarheadFuse
+    public sealed class EelooWarheadFuse
     {
         public double Age { get; private set; }
 
@@ -155,9 +155,9 @@ namespace ProjectPluto
         public bool Update(double dt, double heightAboveGround)
         {
             Age += dt;
-            if (Age >= PlutoConstants.WarheadSafetySeconds - 1e-6)
+            if (Age >= EelooConstants.WarheadSafetySeconds - 1e-6)
                 return true;
-            return Age >= PlutoConstants.WarheadArmSeconds && heightAboveGround <= 0;
+            return Age >= EelooConstants.WarheadArmSeconds && heightAboveGround <= 0;
         }
     }
 }

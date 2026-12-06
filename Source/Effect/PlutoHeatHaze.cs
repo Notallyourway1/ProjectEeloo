@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // A soft, wobbling shell of hot air around the fireball. It is a see-through dome whose edge
     // glows and whose middle stays clear, so the fireball shows through it. It is not a true
     // refraction effect (that needs a custom shader), just a shimmering heat glow.
-    internal sealed class PlutoHeatHaze
+    internal sealed class EelooHeatHaze
     {
         private const int Rings = 16;
         private const int Sectors = 24;
@@ -17,7 +17,7 @@ namespace ProjectPluto
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
 
-        internal PlutoHeatHaze(Transform parent, Material material)
+        internal EelooHeatHaze(Transform parent, Material material)
         {
             int count = (Rings + 1) * (Sectors + 1);
             directions = new Vector3[count];
@@ -51,9 +51,9 @@ namespace ProjectPluto
                 }
             }
 
-            var node = new GameObject("Pluto heat haze");
+            var node = new GameObject("Eeloo heat haze");
             node.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "Pluto heat haze" };
+            mesh = new Mesh { name = "Eeloo heat haze" };
             mesh.MarkDynamic();
             mesh.vertices = vertices;
             mesh.uv = uvs;

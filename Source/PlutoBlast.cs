@@ -1,18 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProjectPluto
+namespace ProjectEeloo
 {
     // One warhead detonation: the scaled Sundial visuals, destruction of loaded parts in range, and of
     // unloaded craft in range, whole.
-    public static class PlutoBlast
+    public static class EelooBlast
     {
-        // Pluto's 1 Mt effect is drawn with a third of Sundial's smoke puffs.
+        // Eeloo's 1 Mt effect is drawn with a third of Sundial's smoke puffs.
         public const float Quality = 0.35f;
         public const float FarQuality = 0.2f;
         private const float FarCameraM = 20000f;
 
-        public static float SizeScale => (float)(PlutoConstants.FireballRadiusM / 2800.0);
+        public static float SizeScale => (float)(EelooConstants.FireballRadiusM / 2800.0);
 
         public static void Detonate(Vector3 center, CelestialBody body, float damageRadius)
         {
@@ -20,8 +20,8 @@ namespace ProjectPluto
                 return;
 
             // Switched off in the game settings, the blast is looks and sound only.
-            bool destroys = PlutoSettings.BlastsDestroy;
-            Vessel watched = PlutoCameraZoom.WatchedVessel();
+            bool destroys = EelooSettings.BlastsDestroy;
+            Vessel watched = EelooCameraZoom.WatchedVessel();
             bool watchedHit = false;
             var targets = new List<Part>();
             var packedHit = new List<Vessel>();
@@ -31,7 +31,7 @@ namespace ProjectPluto
                     continue;
                 foreach (Part p in v.parts)
                 {
-                    if (p == null || !PlutoBlastRule.Reaches(destroys, (p.transform.position - center).magnitude,
+                    if (p == null || !EelooBlastRule.Reaches(destroys, (p.transform.position - center).magnitude,
                             damageRadius))
                         continue;
                     watchedHit |= v == watched;
@@ -54,23 +54,23 @@ namespace ProjectPluto
                     continue;
                 bool sameBody = v.mainBody == body;
                 double distance = sameBody ? (Position(v) - (Vector3d)center).magnitude : double.NaN;
-                if (PlutoBlastRule.DestroysUnloaded(destroys, v.loaded, sameBody, v.state == Vessel.State.DEAD,
+                if (EelooBlastRule.DestroysUnloaded(destroys, v.loaded, sameBody, v.state == Vessel.State.DEAD,
                         distance, damageRadius))
                     distantHit.Add(v);
             }
 
             if (watchedHit)
-                PlutoCameraZoom.Preserve();
-            PlutoDetonationEffect.Spawn(center, body, SizeScale, (float)PlutoConstants.CloudTopM, QualityFor(center));
-            PlutoAudio.Blast(center, body);
+                EelooCameraZoom.Preserve();
+            EelooDetonationEffect.Spawn(center, body, SizeScale, (float)EelooConstants.CloudTopM, QualityFor(center));
+            EelooAudio.Blast(center, body);
 
-            // A Pluto caught in the blast breaches (its own warheads do not go off); everything else explodes.
+            // A Eeloo caught in the blast breaches (its own warheads do not go off); everything else explodes.
             foreach (Part p in targets)
             {
                 if (p == null || p.State == PartStates.DEAD)
                     continue;
-                p.FindModuleImplementing<ModulePlutoReactor>()?.TriggerBreach();
-                p.FindModuleImplementing<ModulePlutoWarheads>()?.CaughtInBlast();
+                p.FindModuleImplementing<ModuleEelooReactor>()?.TriggerBreach();
+                p.FindModuleImplementing<ModuleEelooWarheads>()?.CaughtInBlast();
                 p.explode();
             }
             foreach (Vessel v in packedHit)
@@ -109,7 +109,7 @@ namespace ProjectPluto
                 v.MurderCrew();
             v.Die();
             foreach (ProtoCrewMember kerbal in crew)
-                PlutoRadiationScenario.RespawnIfSet(kerbal, respawnSeconds);
+                EelooRadiationScenario.RespawnIfSet(kerbal, respawnSeconds);
         }
 
         // Far-away bursts are drawn with fewer smoke puffs: the detail cannot be seen.
