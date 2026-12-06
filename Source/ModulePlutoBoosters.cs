@@ -34,7 +34,14 @@ namespace ProjectEeloo
             if (boostersJettisoned)
                 ApplyJettisonedState();
             else
+            {
+                // Defensive: KSP hides and shows the booster meshes through AssumeDragCubePosition while it
+                // measures the drag cubes, and "Clean" (boosters hidden) is the last one. A missile that has not
+                // shed its boosters shows them for certain, whatever state that left them in.
+                foreach (Transform t in boosters)
+                    t.gameObject.SetActive(true);
                 SetDragCube(BoostedCube);
+            }
         }
 
         private void SetDragCube(string active)

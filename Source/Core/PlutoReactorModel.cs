@@ -43,8 +43,15 @@ namespace ProjectEeloo
 
         public void Update(double dt, double demand, double airflowFraction)
         {
-            if (dt <= 0)
+            // A step or reading the game gave as NaN is no information, not a command: it must not reach the
+            // power and temperature, which are saved with the game and would stay NaN for good. An unreadable
+            // demand holds the power as it is; unreadable airflow counts as adequate cooling.
+            if (double.IsNaN(dt) || double.IsInfinity(dt) || dt <= 0)
                 return;
+            if (double.IsNaN(demand))
+                demand = PowerFraction;
+            if (double.IsNaN(airflowFraction))
+                airflowFraction = 1;
 
             if (IsPowered)
             {
@@ -61,6 +68,9 @@ namespace ProjectEeloo
             double equilibrium = EelooConstants.AmbientC
                 + (EelooConstants.CoreTempFullC - EelooConstants.AmbientC) * PowerFraction / cooling;
             CoreTempC += (equilibrium - CoreTempC) * (1 - Math.Exp(-dt / EelooConstants.TempTimeConstant));
+
+            if (double.IsNaN(CoreTempC) || double.IsInfinity(CoreTempC))
+                CoreTempC = EelooConstants.AmbientC;
 
             if (State == EelooReactorState.Running && CoreTempC > EelooConstants.ScramTempC)
                 Scram();
@@ -104,11 +114,12 @@ namespace ProjectEeloo
             {
                 model.State = state;
                 model.PowerFraction = Clamp01(power);
-                model.CoreTempC = temp;
+                model.CoreTempC = double.IsNaN(temp) || double.IsInfinity(temp) ? EelooConstants.AmbientC : temp;
             }
             return model;
         }
 
-        private static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
+        // NaN counts as 0: the plain comparisons would pass it through.
+        private static double Clamp01(double v) => v > 0 ? (v < 1 ? v : 1) : 0;
     }
 }

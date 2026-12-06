@@ -20,6 +20,10 @@ namespace ProjectEeloo
 
         public double Update(double error, double dt)
         {
+            // An unreadable error or step (NaN or infinite) changes nothing and asks for no new correction: it
+            // would otherwise leave NaN in the stored error and in the output, which goes to the controls.
+            if (double.IsNaN(error) || double.IsInfinity(error) || double.IsNaN(dt) || double.IsInfinity(dt))
+                return Clamp(ki * integral);
             if (dt <= 0)
                 return Clamp(kp * error + ki * integral);
             double derivative = hasLast ? (error - lastError) / dt : 0;
@@ -48,8 +52,15 @@ namespace ProjectEeloo
             double slope = Math.Tan(climbDeg * Math.PI / 180);
             double desired = double.NegativeInfinity;
             for (int i = 0; i < terrainAheadAsl.Count; i++)
-                desired = Math.Max(desired, terrainAheadAsl[i] + runHeight - i * stepM * slope);
-            return terrainAheadAsl.Count == 0 ? runHeight : desired;
+            {
+                // A step the game could not read (NaN, or infinite) is skipped: one bad sample must not
+                // turn the whole answer into NaN, which Math.Max would pass on.
+                double terrain = terrainAheadAsl[i];
+                if (double.IsNaN(terrain) || double.IsInfinity(terrain))
+                    continue;
+                desired = Math.Max(desired, terrain + runHeight - i * stepM * slope);
+            }
+            return double.IsNegativeInfinity(desired) ? runHeight : desired;
         }
     }
 
@@ -164,6 +175,12 @@ namespace ProjectEeloo
         // turn (the distance needed is v·lag + v²/2a), and eases off for small errors.
         public static double FlightPathFor(double heightErrorM, double speedMs)
         {
+            // No height error to read (NaN) means nothing to correct: hold level. Math.Sign would throw on it,
+            // every physics step, from inside the flight controls. An unreadable speed counts as slow.
+            if (double.IsNaN(heightErrorM))
+                return 0;
+            if (double.IsNaN(speedMs))
+                speedMs = 1;
             double size = Math.Abs(heightErrorM);
             double lagged = LevelOffAccel * ResponseLagSeconds;
             double allowed = -lagged + Math.Sqrt(lagged * lagged + 2 * LevelOffAccel * size);

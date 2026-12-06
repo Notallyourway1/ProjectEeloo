@@ -42,6 +42,14 @@ namespace ProjectEeloo
 
         private readonly Vector2[] directions = new Vector2[Segments];
         private readonly float[] angles = new float[Segments];
+        // sin and cos of 13 × the angle, for the wake's patchiness: sin(a + b) = sin a cos b + cos a sin b,
+        // so each vertex needs no trig of its own. And the colour of each row, which does not depend on
+        // the segment, worked out once a frame instead of once a vertex.
+        private readonly float[] sin13 = new float[Segments];
+        private readonly float[] cos13 = new float[Segments];
+        private readonly float[] rowSin = new float[Across.Length];
+        private readonly float[] rowCos = new float[Across.Length];
+        private readonly Color32[] rowTone = new Color32[Across.Length];
         private readonly Vector3[] vertices = new Vector3[Segments * Across.Length];
         private readonly Color32[] colors = new Color32[Segments * Across.Length];
         private readonly Mesh mesh;
@@ -79,6 +87,8 @@ namespace ProjectEeloo
             {
                 float angle = segment * (2f * Mathf.PI / Segments);
                 angles[segment] = angle;
+                sin13[segment] = Mathf.Sin(angle * 13f);
+                cos13[segment] = Mathf.Cos(angle * 13f);
                 directions[segment] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 int next = (segment + 1) % Segments;
                 for (int row = 0; row < Across.Length; row++)
@@ -129,6 +139,15 @@ namespace ProjectEeloo
             Color dust = Color.Lerp(new Color(0.69f, 0.59f, 0.46f), new Color(0.98f, 0.66f, 0.38f), scorch);
             Color condensation = Color.Lerp(new Color(0.92f, 0.92f, 0.88f), new Color(1f, 0.90f, 0.74f), scorch * 0.7f);
 
+            for (int row = 0; row < Across.Length; row++)
+            {
+                float phase = Across[row] * 12f - elapsed * 0.35f;
+                rowSin[row] = Mathf.Sin(phase);
+                rowCos[row] = Mathf.Cos(phase);
+                Color tone = Color.Lerp(dust, condensation, ToneBlend[row]);
+                rowTone[row] = new Color32(ToByte(tone.r), ToByte(tone.g), ToByte(tone.b), 255);
+            }
+
             for (int segment = 0; segment < Segments; segment++)
             {
                 Vector2 direction = directions[segment];
@@ -149,17 +168,19 @@ namespace ProjectEeloo
                     vertices[index] = new Vector3(direction.x * horizontal, height, direction.y * horizontal);
 
                     float crest = CrestAmount[row];
-                    float wake = 0.66f + 0.25f * Mathf.Sin(angle * 13f + fraction * 12f - elapsed * 0.35f)
+                    float wake = 0.66f + 0.25f * (sin13[segment] * rowCos[row] + cos13[segment] * rowSin[row])
                         + 0.09f * chop;
-                    Color tone = Color.Lerp(dust, condensation, ToneBlend[row]);
-                    tone.a = opacity * Opacity[row] * Mathf.Lerp(wake, crestWake, crest);
-                    colors[index] = tone;
+                    float alpha = opacity * Opacity[row] * Mathf.Lerp(wake, crestWake, crest);
+                    Color32 rgb = rowTone[row];
+                    colors[index] = new Color32(rgb.r, rgb.g, rgb.b, ToByte(alpha));
                 }
             }
             mesh.SetVertices(vertices, 0, vertices.Length);
             mesh.colors32 = colors;
             mesh.bounds = new Bounds(Vector3.zero, new Vector3(range * 2.6f, range * 2.6f, range * 2.6f));
         }
+
+        private static byte ToByte(float x) => x <= 0f ? (byte)0 : x >= 1f ? (byte)255 : (byte)(x * 255f + 0.5f);
 
         // Where the crest is, on the bearing toward the viewer, so a light can ride along with it.
         // strength fades from full to nothing over the front's life.
