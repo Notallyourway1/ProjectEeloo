@@ -29,7 +29,7 @@ namespace ProjectEeloo
         private Material waveMaterial;
 
         internal static void Spawn(CelestialBody body, Vector3 worldPosition, Vector3 direction, double speedOfSound,
-            float refractionStrength)
+            float refractionStrength, bool texturedVapour)
         {
             var effect = new GameObject("Eeloo shock wave").AddComponent<EelooShockWave>();
             effect.body = body;
@@ -37,7 +37,7 @@ namespace ProjectEeloo
             effect.localDirection = body.transform.InverseTransformDirection(direction);
             effect.speedOfSound = EelooSoundModel.SpeedOfSound(speedOfSound);
             effect.refraction = refractionStrength;
-            effect.ring = EelooVapourShell.Create("Eeloo vapour ring");
+            effect.ring = EelooVapourShell.Create("Eeloo vapour ring", texturedVapour);
             effect.CreateWave();
         }
 

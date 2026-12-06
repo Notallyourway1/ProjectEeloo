@@ -315,6 +315,7 @@ Distance is the only protection: walls and parts don't shield. Calculated at ful
 ### The sound barrier
 
 The vapour cone, ring and sonic boom are looks and sound only. They damage nothing.
+The vapour is drawn as stacked see-through shells with a generated cloud-noise texture that drifts back along the cone; it is not drawn from more than 4 km away.
 
 ## Troubleshooting
 
@@ -331,6 +332,7 @@ The vapour cone, ring and sonic boom are looks and sound only. They damage nothi
 | Autopilot pitches or rolls the wrong way | Set `pitchSign` or `rollSign` to `-1` (below) |
 | No ripple at the sound barrier | Needs Waterfall |
 | Ripple looks wrong | Set `refractionStrength = 0` (below) |
+| Vapour cone looks wrong or costs frames | Set `vapourTexture = false` or `vapourDepth = 0` (below) |
 
 ## Settings you can change
 
@@ -344,6 +346,7 @@ Edit the files in `GameData/ProjectPluto/Parts/` with KSP closed.
 | Pluto.cfg | `pitchSign`, `rollSign` | 1 | Flip an autopilot control |
 | Pluto.cfg | `vapourDepth` | 0.9 | Vapour cone thickness; 0 turns it off |
 | Pluto.cfg | `refractionStrength` | 0.25 | Light-bending ripple; 0 turns it off |
+| Pluto.cfg | `vapourTexture` | true | Wispy, patchy cloud look on the vapour; `false` gives the older smooth shells |
 | PlutoLaunchPad.cfg | `selfDestructDistance` | 60 | Distance in metres; 0 keeps the launcher |
 
 ## Not yet confirmed in game

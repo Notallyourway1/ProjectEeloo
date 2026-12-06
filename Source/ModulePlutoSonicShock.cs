@@ -15,6 +15,8 @@ namespace ProjectEeloo
         // Thickness of the vapour, and strength of the light-bending ripple; 0 turns either off.
         [KSPField] public float vapourDepth = 0.9f;
         [KSPField] public float refractionStrength = 0.25f;
+        // Cloud-like wisps and patches in the vapour; false gives the older smooth look.
+        [KSPField] public bool vapourTexture = true;
 
         private readonly EelooMachCrossing crossing = new EelooMachCrossing();
         private EelooVapourShell front, rear;
@@ -35,7 +37,8 @@ namespace ProjectEeloo
             if (!crossing.Update(vessel.mach, vessel.atmDensity, TimeWarp.fixedDeltaTime))
                 return;
             Vector3 at = Station(frontStation);
-            EelooShockWave.Spawn(vessel.mainBody, at, FlightDirection(), vessel.speedOfSound, refractionStrength);
+            EelooShockWave.Spawn(vessel.mainBody, at, FlightDirection(), vessel.speedOfSound, refractionStrength,
+                vapourTexture);
             EelooAudio.SonicBoom(at, vessel.mainBody);
         }
 
@@ -45,7 +48,9 @@ namespace ProjectEeloo
             double strength = Flying && vapourDepth > 0 && !MapView.MapIsEnabled
                 ? EelooShockLook.VapourStrength(vessel.mach, vessel.atmDensity) : 0;
             Camera camera = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
-            if (strength <= 0.002 || camera == null)
+            // From far away the cloud is too small to see: it is not worked out or drawn.
+            if (strength <= 0.002 || camera == null
+                || !EelooShockLook.VapourVisibleFrom(Vector3.Distance(camera.transform.position, part.transform.position)))
             {
                 HideCloud();
                 return;
@@ -53,9 +58,10 @@ namespace ProjectEeloo
 
             if (front == null)
             {
-                front = EelooVapourShell.Create("Eeloo vapour cone");
-                rear = EelooVapourShell.Create("Eeloo tail vapour");
+                front = EelooVapourShell.Create("Eeloo vapour cone", vapourTexture);
+                rear = EelooVapourShell.Create("Eeloo tail vapour", vapourTexture);
             }
+            // No suitable shader (or the shells could not be made): nothing to draw.
             if (front == null || rear == null)
                 return;
 

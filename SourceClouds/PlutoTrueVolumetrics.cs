@@ -50,9 +50,9 @@ namespace ProjectEelooClouds
             mushroom = painter && bridge.SupportsMushroom;
             v5 = painter && bridge.IsV5;
             Debug.Log("[ProjectPlutoClouds] " + (!painter
-                ? "No volumetric clouds with a usable cloud painter found; the painted push and mushroom are disabled."
+                ? "No volumetric clouds with a usable cloud painter found; the volumetric mushroom cloud is disabled."
                 : (v5 ? "True Volumetric Clouds V5 found" : "Older volumetric clouds found")
-                    + (mushroom ? ": cloud push and mushroom cloud enabled." : ": cloud push enabled, mushroom cloud disabled.")));
+                    + (mushroom ? ": volumetric mushroom cloud enabled." : ": its layers cannot draw the mushroom cloud, so it is disabled.")));
         }
 
         // ModuleManager calls this by name while loading, so configs can require the tag with NEEDS.

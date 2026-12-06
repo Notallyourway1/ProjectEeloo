@@ -19,9 +19,20 @@ namespace ProjectEeloo
         // This layer's rim radius at each segment.
         private readonly double[] rims;
 
-        // Positions (y along the flight path) and opacity, in the order (layer, row, segment).
+        // How often the cloud texture repeats round the cone and along it, and how fast it drifts back
+        // (texture repeats per second).
+        public const int TilesAround = 3;
+        public const double TilesAlong = 1.5;
+        public const double FlowPerSecond = 0.6;
+
+        // Positions (y along the flight path), texture coordinates and opacity, in the order
+        // (layer, row, segment).
         public readonly float[] X, Y, Z;
+        public readonly float[] U, V;
         public readonly byte[] Alpha;
+        // Round the cone the texture runs out to the sides and back again (mirrored), so it meets itself
+        // where the last segment joins the first, with no seam.
+        private readonly double[] mirror;
 
         public EelooVapourField(int segments, int rows)
         {
@@ -32,6 +43,11 @@ namespace ProjectEeloo
             Y = new float[count];
             Z = new float[count];
             Alpha = new byte[count];
+            U = new float[count];
+            V = new float[count];
+            mirror = new double[segments];
+            for (int s = 0; s < segments; s++)
+                mirror[s] = Math.Abs(2.0 * s / segments - 1);
             angles = Table(a => a);
             rims = new double[segments];
             cos1 = Table(Math.Cos);
@@ -87,8 +103,14 @@ namespace ProjectEeloo
                     double sinB2 = Math.Sin(b2), cosB2 = Math.Cos(b2);
                     double sinB3 = Math.Sin(b3), cosB3 = Math.Cos(b3);
                     int first = (layer * rows + row) * segments;
+                    // Each layer looks at a different part of the texture, so the layers do not line up.
+                    double u0 = layer * 0.31;
+                    double v0 = across * TilesAlong + layer * 0.43 - time * FlowPerSecond;
+                    v0 -= Math.Floor(v0);
                     for (int s = 0; s < segments; s++)
                     {
+                        U[first + s] = (float)(mirror[s] * TilesAround + u0);
+                        V[first + s] = (float)v0;
                         double rim = rims[s];
                         double radius = innerRadius + (rim - innerRadius) * across;
                         double x = cos1[s] * radius;

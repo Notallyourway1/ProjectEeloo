@@ -56,6 +56,12 @@ namespace ProjectEeloo
         // The light-bending ripple spreads at the speed of sound for this long.
         public const double WaveSeconds = 1.5;
 
+        // The cloud is only a few metres across: from further away than this it is too small to see, so it
+        // is not worked out or drawn.
+        public const double VapourSeenToM = 4000;
+
+        public static bool VapourVisibleFrom(double distanceM) => distanceM >= 0 && distanceM <= VapourSeenToM;
+
         public static double VapourStrength(double mach, double airDensity)
         {
             double speed = Smooth((mach - ConeStartMach) / (ConeFullMach - ConeStartMach))
