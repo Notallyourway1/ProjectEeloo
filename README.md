@@ -5,6 +5,10 @@ Project Pluto, a nuclear ramjet cruise missile, as one part with its boosters, r
 core and a bombing-run autopilot built in, plus a ground launcher to fire it from. No other mods or DLC
 are needed.
 
+> **This is a game mod.** Project Pluto is a fictional, in-game depiction made for Kerbal Space Program, a
+> video game. The missile, its warheads and every effect exist only inside the game. Nothing here is a real
+> weapon, a real design or a guide to building anything.
+
 **[Flight manual](docs/FLIGHT-MANUAL.md):** step-by-step use, controls, limits and warnings.
 
 > **Status:** compiled and unit-tested, **not yet tested in game**. Expect tuning changes after the
