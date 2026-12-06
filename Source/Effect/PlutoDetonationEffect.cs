@@ -100,6 +100,10 @@ namespace ProjectPluto
         private Material burstMaterial;
         private Texture2D burstTexture;
         private float groundDrop;
+        // The burst as an add-on that draws its own mushroom cloud hears of it.
+        private PlutoBlastInfo raised;
+        private double burstGroundAltitude;
+        private float airburst;
         private bool lightsAtmosphere;
         private bool shaken;
 
@@ -134,7 +138,10 @@ namespace ProjectPluto
             effect.visualRadius = Mathf.Max(10f, visualRadius);
             effect.fireballRadius = Mathf.Max(1f, fireballRadius);
             if (effect.inAtmosphere)
+            {
                 effect.cloudTopRise = (float)System.Math.Min(effect.KerbinCloudTop, 0.9d * (body.atmosphereDepth - effect.altitude));
+                effect.MeasureBurst();
+            }
             else if (body.atmosphere && effect.altitude < 4d * body.atmosphereDepth)
             {
                 // The flash lights the air and ground below the burst: remember how far down that is.
@@ -145,7 +152,46 @@ namespace ProjectPluto
             effect.UpdateAnchor();
             effect.InitializeVisuals();
             effect.RenderFrame();
+            if (effect.inAtmosphere)
+                effect.Announce();
             return effect;
+        }
+
+        // How far the burst is above the ground, as 0 (on it) to 1 (well clear): a burst clear of the ground
+        // makes no stem for an add-on's mushroom to stand on.
+        private void MeasureBurst()
+        {
+            burstGroundAltitude = System.Math.Max(0d, body.TerrainAltitude(latitude, longitude, false));
+            float clearance = (float)System.Math.Max(0d, altitude - burstGroundAltitude) - 0.4f * fireballRadius;
+            airburst = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(clearance / (1.6f * fireballRadius)));
+        }
+
+        private void Announce()
+        {
+            raised = new PlutoBlastInfo
+            {
+                Body = body,
+                Latitude = latitude,
+                Longitude = longitude,
+                Altitude = altitude,
+                GroundAltitude = burstGroundAltitude,
+                Airburst = airburst,
+                CloudTop = cloudTopRise,
+                CapRadiusStart = EarlyCapRadius,
+                CapRadiusEnd = cloudTopRise * CapRadiusRatio
+            };
+            PlutoBlastEvents.Raise(raised);
+        }
+
+        // The built-in smoke cloud gives way to an add-on's mushroom, if one took over, between these ages.
+        private const float HandoverStart = 7f;
+        private const float HandoverLength = 10f;
+
+        private float MushroomStrength()
+        {
+            return raised != null && raised.MushroomReplaced
+                ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - HandoverStart) / HandoverLength))
+                : 1f;
         }
 
         private void ScalePuffs(float quality)
@@ -838,6 +884,7 @@ namespace ProjectPluto
         {
             float density = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - 8f) / 10f))
                 * (1f - Mathf.Clamp01((age - CloudFadeStart) / (CloudLife - CloudFadeStart)));
+            density *= MushroomStrength();
             if (density <= 0f)
                 return count;
 

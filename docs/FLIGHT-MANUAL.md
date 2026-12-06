@@ -78,6 +78,7 @@ Both parts are in the **Command** tab (search "pluto"). Career and Science modes
 |---|---|---|
 | [Waterfall](https://github.com/KSPModStewards/Waterfall/releases) (0.9.0 or 0.11.0) | The light-bending ripple at the sound barrier | Module Manager |
 | Stock Waterfall Effects (0.8.0), with Waterfall | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch |
+| Blackrack's True Volumetric Clouds (V5, paid) | A volumetric mushroom cloud for a warhead burst on the ground on Kerbin, replacing the smoke one as it forms | Module Manager |
 
 CKAN can install these and what they need. Without them the missile works the same; it keeps its
 simpler stock exhaust and has no ripple.
@@ -351,6 +352,9 @@ These are built and covered by tests where possible, but have not been confirmed
 - The crash blast and the launcher blowing itself up.
 - The vapour cone, ring, ripple and sonic boom.
 - Flying on planets without oxygen.
+- The volumetric mushroom cloud (needs True Volumetric Clouds V5; Kerbin, ground bursts, ground below
+  600 m). It is Project Kundial's cloud shrunk to Pluto's blast, and the cloud mod's maps are about 460 m
+  across, so the stem may look chunky. Delete `ProjectPlutoClouds.dll` to go back to the smoke cloud.
 
 The rest has not been checked item by item in game either. Expect tuning changes. If something behaves
 differently from this manual, the game is right and the

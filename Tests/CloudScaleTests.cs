@@ -1,0 +1,37 @@
+namespace ProjectPluto.Tests
+{
+    public static class CloudScaleTests
+    {
+        // Kundial's cloud is 11 km tall; Pluto's is 3 km, so heights and sizes from its layers shrink to this.
+        public static void Scale_ShrinksTheSundialCloudToPlutosHeight()
+        {
+            Assert.Equal(3000.0 / 11000.0, PlutoCloudScale.Factor(3000), 1e-12, "factor");
+            Assert.Equal(10500 * 3000.0 / 11000.0, PlutoCloudScale.Scaled(10500, 3000), 1e-9, "a layer height");
+        }
+
+        // The cloud mod paints on a grid about 460 m across: a stem thinner than a cell or two shows as nothing.
+        public static void Scale_StemIsAlwaysAFewCellsWide()
+        {
+            Assert.True(PlutoCloudScale.StemRadius(0) >= 1.4 * PlutoCloudScale.GridCellM, "grid cells at the start");
+            Assert.True(PlutoCloudScale.StemRadius(1) > PlutoCloudScale.StemRadius(0), "grows");
+            Assert.True(PlutoCloudScale.StemRadius(1) < 0.3 * 3750, "still narrower than the cap");
+        }
+
+        // Pluto's own cap goes from 135 m to 3,750 m across its growth; the brush is a little wider than it.
+        public static void Scale_CapBrushFollowsTheBuiltInCap()
+        {
+            Assert.Equal(135 * PlutoCloudScale.BrushToVisible, PlutoCloudScale.CapBrushRadius(135, 3750, 0), 1e-9, "start");
+            Assert.Equal(3750 * PlutoCloudScale.BrushToVisible, PlutoCloudScale.CapBrushRadius(135, 3750, 1), 1e-9, "end");
+            Assert.Equal((135 + 3750) / 2.0 * PlutoCloudScale.BrushToVisible, PlutoCloudScale.CapBrushRadius(135, 3750, 0.5), 1e-9, "middle");
+        }
+
+        // Only a ground burst under a full-height cloud on low ground fits the layers.
+        public static void Scale_OnlyFittingBurstsGetTheVolumetricCloud()
+        {
+            Assert.True(PlutoCloudScale.Fits(3000, 70, 0), "a burst at the space centre");
+            Assert.True(!PlutoCloudScale.Fits(3000, 70, 0.5), "an air burst");
+            Assert.True(!PlutoCloudScale.Fits(3000, 1500, 0), "ground too high for the layers' heights");
+            Assert.True(!PlutoCloudScale.Fits(900, 70, 0), "a cloud cut short by the top of the air");
+        }
+    }
+}

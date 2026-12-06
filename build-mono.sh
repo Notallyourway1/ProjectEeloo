@@ -20,3 +20,9 @@ mcs -optimize+ -target:library -debug- -nowarn:1701 \
     -out:GameData/ProjectPluto/Plugins/ProjectPluto.dll "${refs[@]}" \
     Source/*.cs Source/Core/*.cs Source/Effect/*.cs
 ls -l GameData/ProjectPluto/Plugins/ProjectPluto.dll
+
+# The optional add-on that draws the mushroom cloud with True Volumetric Clouds, when it is installed.
+mcs -optimize+ -target:library -debug- -nowarn:1701 \
+    -out:GameData/ProjectPluto/Plugins/ProjectPlutoClouds.dll "${refs[@]}" \
+    -r:GameData/ProjectPluto/Plugins/ProjectPluto.dll SourceClouds/*.cs
+ls -l GameData/ProjectPluto/Plugins/ProjectPlutoClouds.dll
