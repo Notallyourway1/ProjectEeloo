@@ -70,8 +70,10 @@ namespace ProjectPluto
         // From this far off the missile's centre line the cradle clears the intake pod, and a booster riding
         // between its rails.
         public const double CradleRadiusM = 1.34;
-        // A launcher clicked within this angle of the belly is meant to go under it.
-        public const double BellySnapDeg = 45;
+        // A launcher clicked within this angle of the belly is meant to go under it. Not a multiple of any
+        // step the editor snaps to (5, 15, 22.5, 30, 45, 90°): a launcher exactly on the edge flips sides
+        // as the last decimal wobbles.
+        public const double BellySnapDeg = 57;
         // The tower's head hangs this far behind the cradle.
         public const double StandDropM = 0.6;
 
