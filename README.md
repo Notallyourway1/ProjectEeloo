@@ -1,11 +1,11 @@
-# Project Pluto SLAM v0.3.0
+# Project Eeloo SLAM v0.3.0
 
-A standalone mod for Kerbal Space Program 1.12.x: the **SLAM** (Supersonic Low Altitude Missile) of
+Project Eeloo is a standalone mod for Kerbal Space Program 1.12.x: the **SLAM** (Supersonic Low Altitude Missile) of
 Project Pluto, a nuclear ramjet cruise missile, as one part with its boosters, reactor, warheads, probe
 core and a bombing-run autopilot built in, plus a ground launcher to fire it from. No other mods or DLC
 are needed.
 
-> **This is a game mod.** Project Pluto is a fictional, in-game depiction made for Kerbal Space Program, a
+> **This is a game mod.** Project Eeloo is a fictional, in-game depiction of the SLAM missile from Project Pluto, made for Kerbal Space Program, a
 > video game. The missile, its warheads and every effect exist only inside the game. Nothing here is a real
 > weapon, a real design or a guide to building anything.
 
