@@ -1,4 +1,4 @@
-# Project Eeloo SLAM v0.3.0
+# Project Eeloo SLAM v0.4.0
 
 Project Eeloo is a standalone mod for Kerbal Space Program 1.12.x: the **SLAM** (Supersonic Low Altitude Missile) of
 Project Pluto, a nuclear ramjet cruise missile, as one part with its boosters, reactor, warheads, probe
