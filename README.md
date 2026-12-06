@@ -132,7 +132,7 @@ are in `PlutoClouds.cfg`.
 1. Quit KSP and unzip the archive.
 2. Copy `GameData/ProjectPluto` into your KSP `GameData` folder. The DLL must end up at
    `GameData/ProjectPluto/Plugins/ProjectPluto.dll`.
-3. Start KSP. Two parts appear (search "pluto"); Career and Science modes unlock both with
+3. Start KSP. Two parts appear (search "eeloo"); Career and Science modes unlock both with
    **Nuclear Propulsion**:
    - **Project Eeloo SLAM** under **Command**: the missile. It is its own probe core with a built-in
      antenna, strong reaction wheels (120 kN·m pitch and yaw, 30 roll) and SAS, so it needs no other part.

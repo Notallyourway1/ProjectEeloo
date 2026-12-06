@@ -51,7 +51,7 @@ game** yet (see [the last section](#not-yet-confirmed-in-game)).
 
 ## Parts and building
 
-Both parts are in the **Command** tab (search "pluto"). Career and Science modes unlock both with
+Both parts are in the **Command** tab (search "eeloo"). Career and Science modes unlock both with
 **Nuclear Propulsion**.
 
 | Part | Mass | Cost | What it is |
@@ -90,7 +90,7 @@ simpler stock exhaust and has no ripple.
 1. Quit KSP.
 2. Copy the `GameData/ProjectPluto` folder into the `GameData` folder of your KSP installation.
 3. Check that the file ends up at `GameData/ProjectPluto/Plugins/ProjectPluto.dll`.
-4. Start KSP and search "pluto" in the editor.
+4. Start KSP and search "eeloo" in the editor.
 
 To update, delete the old `GameData/ProjectPluto` folder first. To remove the mod, delete that folder.
 
@@ -320,7 +320,7 @@ The vapour cone, ring and sonic boom are looks and sound only. They damage nothi
 
 | Problem | Check |
 |---|---|
-| Can't find the launcher | **Command** tab, or search "pluto" |
+| Can't find the launcher | **Command** tab, or search "eeloo" |
 | Launches the wrong way | Turn the missile before attaching the launcher |
 | No thrust after burnout | Throttle up; is the reactor Running; speed above Mach 0.7; inlet not unstarted; still in the air |
 | "Bombing run needs the reactor running" | Wait until the reactor line says Running |
