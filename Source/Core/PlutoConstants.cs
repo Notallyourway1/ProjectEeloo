@@ -73,7 +73,7 @@ namespace ProjectPluto
         public const double LookaheadClimbDeg = 8;
         public const double MaxG = 6;
         public const double MaxClimbDeg = 30;
-        public const double MaxDiveDeg = 15;
+        public const double MaxDiveDeg = 10;
         public const double RunMaxEngageAltM = 20000;
         public const double RunCaptureBandM = 30;
     }

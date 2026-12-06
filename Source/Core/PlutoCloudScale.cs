@@ -19,6 +19,9 @@ namespace ProjectPluto
         public const double HighestGroundM = 600;
         // A cloud shorter than this share of the layers' height would not fill them.
         public const double MinFullHeightShare = 0.8;
+        // The cap's brush is never narrower than this many times the stem's: a wide stem under a small cap
+        // is a pillar, not a mushroom.
+        public const double CapOverStem = 2;
         // How clear of the ground a burst may be and still make a mushroom (0 is on the ground, 1 well clear).
         public const double MaxAirburst = 0.25;
 
@@ -30,9 +33,10 @@ namespace ProjectPluto
         public static double StemRadius(double grow) =>
             StemRadiusStartM + (StemRadiusEndM - StemRadiusStartM) * Clamp01(grow);
 
-        // Radius to paint the cap with, given the built-in cloud's cap radius at the start and the end.
+        // Radius to paint the cap with, given the built-in cloud's cap radius at the start and the end. Early
+        // on the stem is wider than the built-in cap, so the stem sets a floor under it.
         public static double CapBrushRadius(double startM, double endM, double grow) =>
-            (startM + (endM - startM) * Clamp01(grow)) * BrushToVisible;
+            Math.Max((startM + (endM - startM) * Clamp01(grow)) * BrushToVisible, CapOverStem * StemRadius(grow));
 
         // Whether this burst fits the volumetric layers.
         public static bool Fits(double cloudTopM, double groundAltitudeM, double airburst) =>

@@ -76,9 +76,12 @@ namespace ProjectPluto
 
     public sealed class PlutoRunController
     {
-        // Vertical acceleration the flight path may ask for when levelling off (1.5 g), and the time
-        // constant for small height errors. Together they cap the sink rate so a Mach 3 dive can pull out.
-        private const double LevelOffAccel = 1.5 * 9.81;
+        // Vertical acceleration the flight path may ask for when levelling off (1 g), the time the path
+        // takes to follow a command, and the time constant for small height errors. Together they cap the
+        // sink rate so a Mach 3 dive can pull out. The lag matters: the nose swings before the path turns,
+        // so the pull-out has to begin that much sooner or the missile sinks below run height.
+        private const double LevelOffAccel = 1.0 * 9.81;
+        private const double ResponseLagSeconds = 1.5;
         private const double SmallErrorSeconds = 2;
         private const double MaxBankDeg = 60;
 
@@ -157,12 +160,14 @@ namespace ProjectPluto
         }
 
         // Flight-path angle for a height error: the vertical speed is limited so that it can be taken
-        // out at LevelOffAccel by the time the error reaches zero, and eases off for small errors.
+        // out at LevelOffAccel by the time the error reaches zero, after the lag before the path starts to
+        // turn (the distance needed is v·lag + v²/2a), and eases off for small errors.
         public static double FlightPathFor(double heightErrorM, double speedMs)
         {
             double size = Math.Abs(heightErrorM);
-            double vertical = Math.Sign(heightErrorM)
-                * Math.Min(Math.Sqrt(2 * LevelOffAccel * size), size / SmallErrorSeconds);
+            double lagged = LevelOffAccel * ResponseLagSeconds;
+            double allowed = -lagged + Math.Sqrt(lagged * lagged + 2 * LevelOffAccel * size);
+            double vertical = Math.Sign(heightErrorM) * Math.Min(allowed, size / SmallErrorSeconds);
             double ratio = Math.Max(-1, Math.Min(1, vertical / Math.Max(speedMs, 1)));
             double angle = Math.Asin(ratio) * 180 / Math.PI;
             return Math.Max(-PlutoConstants.MaxDiveDeg, Math.Min(PlutoConstants.MaxClimbDeg, angle));

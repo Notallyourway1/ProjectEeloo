@@ -376,6 +376,10 @@ These are built and covered by tests where possible, but have not been confirmed
 - The volumetric mushroom cloud (needs True Volumetric Clouds V5; Kerbin, ground bursts, ground below
   600 m). It is Project Kundial's cloud shrunk to Pluto's blast, and the cloud mod's maps are about 460 m
   across, so the stem may look chunky. Delete `ProjectPlutoClouds.dll` to go back to the smoke cloud.
+  The cap is kept at least twice as wide as the stem from the first seconds, because a wide stem under a
+  small cap showed as a pillar at a sea burst.
+- The bombing run's dive: at most 10° down (it was 15°), and the pull-out starts sooner to allow for the
+  time the flight path takes to turn. Worked out with a model of that lag, not flown.
 - Changing the launch elevation on the pad in flight.
 - BDArmory: that `PlutoBDArmory.cfg` applies (6,000 hit points and a weapon manager on the missile),
   that BDArmory radar, turrets and missile platforms lock on and fire at it, and that one it shoots down

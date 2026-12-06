@@ -17,10 +17,22 @@ namespace ProjectPluto.Tests
             Assert.True(PlutoCloudScale.StemRadius(1) < 0.3 * 3750, "still narrower than the cap");
         }
 
+        // The first seconds of a burst: the built-in cap is only 135 m across, but the stem is kept a few
+        // grid cells wide. Painted as they were, a wide stem under a tiny cap showed as a pillar. The cap is
+        // always at least this much wider than the stem, so it reads as a mushroom from the start.
+        public static void Scale_CapIsAlwaysWiderThanTheStem()
+        {
+            for (double grow = 0; grow <= 1.0001; grow += 0.05)
+                Assert.True(PlutoCloudScale.CapBrushRadius(135, 3750, grow)
+                    >= PlutoCloudScale.CapOverStem * PlutoCloudScale.StemRadius(grow) - 1e-9,
+                    "the cap is too narrow at growth " + grow);
+        }
+
         // Pluto's own cap goes from 135 m to 3,750 m across its growth; the brush is a little wider than it.
+        // Early on the stem sets a floor under it (see above).
         public static void Scale_CapBrushFollowsTheBuiltInCap()
         {
-            Assert.Equal(135 * PlutoCloudScale.BrushToVisible, PlutoCloudScale.CapBrushRadius(135, 3750, 0), 1e-9, "start");
+            Assert.True(PlutoCloudScale.CapBrushRadius(135, 3750, 0) >= 135 * PlutoCloudScale.BrushToVisible, "start");
             Assert.Equal(3750 * PlutoCloudScale.BrushToVisible, PlutoCloudScale.CapBrushRadius(135, 3750, 1), 1e-9, "end");
             Assert.Equal((135 + 3750) / 2.0 * PlutoCloudScale.BrushToVisible, PlutoCloudScale.CapBrushRadius(135, 3750, 0.5), 1e-9, "middle");
         }
