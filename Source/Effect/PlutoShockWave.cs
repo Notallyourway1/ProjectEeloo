@@ -27,6 +27,7 @@ namespace ProjectEeloo
         private EelooVapourShell ring;
         private Transform wave;
         private Material waveMaterial;
+        private MeshRenderer waveRenderer;
 
         internal static void Spawn(CelestialBody body, Vector3 worldPosition, Vector3 direction, double speedOfSound,
             float refractionStrength, bool texturedVapour)
@@ -72,6 +73,18 @@ namespace ProjectEeloo
             renderer.receiveShadows = false;
             wave = sphere.transform;
             wave.localScale = Vector3.zero;
+            // Only the flight camera draws the ripple. The shader copies the screen to bend it, and a
+            // camera that renders into a depth or shadow map (other mods have some) has no colour to copy:
+            // KSP then logged "Invalid surface for grabbing pixels" twice every frame the ripple lasted.
+            waveRenderer = renderer;
+            waveRenderer.enabled = false;
+            Camera.onPreCull += ShowRippleToFlightCameraOnly;
+        }
+
+        private void ShowRippleToFlightCameraOnly(Camera camera)
+        {
+            if (waveRenderer != null)
+                waveRenderer.enabled = FlightCamera.fetch != null && camera == FlightCamera.fetch.mainCamera;
         }
 
         // Waterfall keeps its shaders to itself; reached by reflection, with no reference to its DLL.
@@ -139,6 +152,7 @@ namespace ProjectEeloo
         private void OnDestroy()
         {
             ring?.Release();
+            Camera.onPreCull -= ShowRippleToFlightCameraOnly;
             if (wave != null)
                 Destroy(wave.gameObject);
             if (waveMaterial != null)

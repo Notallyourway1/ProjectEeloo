@@ -167,7 +167,14 @@ namespace ProjectEelooClouds
         {
             if (blast.Body.name != BodyName
                 || !EelooCloudScale.Fits(blast.CloudTop, blast.GroundAltitude, blast.Airburst))
+            {
+                // Said in the log, so that a smoke cloud where a volumetric one was expected can be explained.
+                Debug.Log($"[ProjectPlutoClouds] Using the usual cloud for this burst: it needs {BodyName} (this is " +
+                    $"{blast.Body.name}), ground up to {EelooCloudScale.HighestGroundM:0} m (here {blast.GroundAltitude:0} m), " +
+                    $"a burst near the ground (airburst {blast.Airburst:0.00}, limit {EelooCloudScale.MaxAirburst:0.00}) " +
+                    $"and a tall enough cloud (top {blast.CloudTop:0} m).");
                 return;
+            }
 
             if (!FindLayers())
             {

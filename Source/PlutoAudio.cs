@@ -31,6 +31,7 @@ namespace ProjectEeloo
             public AudioSource Source;
             public AudioSource Rumble;
             public AudioLowPassFilter Filter;
+            public AudioLowPassFilter RumbleFilter;
             public bool Playing;
             // A sonic boom rather than a warhead's blast.
             public bool Sonic;
@@ -314,13 +315,19 @@ namespace ProjectEeloo
         {
             var node = new GameObject("Eeloo blast sound");
             node.transform.SetParent(transform, false);
+            // A new AudioSource tries to play at once (playOnAwake is on until MakeSource turns it off), and on
+            // an object that already has a filter, with no clip yet, Unity warns "Only custom filters can be
+            // played". So each source goes on its own object, added before that object's filter.
             b.Source = MakeSource(node, false);
             b.Filter = node.AddComponent<AudioLowPassFilter>();
             b.Source.clip = b.Sonic ? sonic : blastLarge;
             b.Source.pitch = b.Sonic ? 1f : 0.55f;
             if (!b.Sonic)
             {
-                b.Rumble = MakeSource(node, false);
+                var rumbleNode = new GameObject("Eeloo blast rumble");
+                rumbleNode.transform.SetParent(node.transform, false);
+                b.Rumble = MakeSource(rumbleNode, false);
+                b.RumbleFilter = rumbleNode.AddComponent<AudioLowPassFilter>();
                 b.Rumble.clip = blastLow;
                 b.Rumble.pitch = 0.4f;
             }
@@ -351,8 +358,11 @@ namespace ProjectEeloo
                 b.Rumble.volume = loudness * 0.9f;
                 b.Rumble.panStereo = pan;
             }
+            float cutoff = (float)EelooSoundModel.BoomCutoffHz(distance, inCabin);
             if (b.Filter != null)
-                b.Filter.cutoffFrequency = (float)EelooSoundModel.BoomCutoffHz(distance, inCabin);
+                b.Filter.cutoffFrequency = cutoff;
+            if (b.RumbleFilter != null)
+                b.RumbleFilter.cutoffFrequency = cutoff;
         }
 
         private void DestroyBoom(Boom b)
@@ -362,6 +372,7 @@ namespace ProjectEeloo
             b.Source = null;
             b.Rumble = null;
             b.Filter = null;
+            b.RumbleFilter = null;
         }
 
         private static bool InCabin()
