@@ -18,6 +18,16 @@ namespace ProjectEeloo
 
         [KSPField(isPersistant = true)] public bool boostersJettisoned;
 
+        // BDArmory (optional): the team the missile is put on, and the one the player last chose for it.
+        [KSPField] public string bdaTeam = "B";
+        [KSPField(isPersistant = true)] public string bdaChosenTeam = "";
+        // How often a missile still on a craft with its own weapon manager looks again.
+        private const float BdaCheckSeconds = 1f;
+        private PartModule weaponManager;
+        private bool weaponManagerTried;
+        private bool teamApplied;
+        private float bdaCheckTimer;
+
         private ModuleEnginesFX boostEngine;
         private readonly List<Transform> boosters = new List<Transform>();
 
@@ -72,12 +82,65 @@ namespace ProjectEeloo
 
         public void FixedUpdate()
         {
-            if (!HighLogic.LoadedSceneIsFlight || boostersJettisoned || boostEngine == null || vessel == null
-                || vessel.packed)
+            if (!HighLogic.LoadedSceneIsFlight || vessel == null || vessel.packed)
+                return;
+
+            if (!weaponManagerTried)
+                TryWeaponManager();
+
+            if (boostersJettisoned || boostEngine == null)
                 return;
 
             if (boostEngine.EngineIgnited && (boostEngine.flameout || SolidFuelLeft() <= 0.01))
                 Jettison(true);
+        }
+
+        // With BDArmory installed, gives a launched missile its weapon manager, which BDArmory needs before
+        // its guard mode, turrets and missiles will target a craft. See EelooBdaLink for when.
+        private void TryWeaponManager()
+        {
+            if (!EelooBda.Installed)
+            {
+                weaponManagerTried = true;
+                return;
+            }
+            if (!BoostEngineIgnited && !boostersJettisoned)
+                return;
+            bdaCheckTimer -= TimeWarp.fixedDeltaTime;
+            if (bdaCheckTimer > 0)
+                return;
+            bdaCheckTimer = BdaCheckSeconds;
+
+            if (!EelooBdaLink.ShouldAttach(true, BoostEngineIgnited, boostersJettisoned,
+                    EelooBda.ManagerOn(vessel) != null, weaponManagerTried))
+                return;
+            weaponManagerTried = true;
+            weaponManager = EelooBda.Attach(part);
+            if (weaponManager != null)
+                StartCoroutine(ApplyTeam());
+        }
+
+        // The weapon manager reads its own team when it starts, a frame after it is added: set ours after.
+        private System.Collections.IEnumerator ApplyTeam()
+        {
+            yield return null;
+            yield return null;
+            if (weaponManager != null)
+                teamApplied = EelooBda.SetTeam(weaponManager, EelooBdaLink.Team(bdaChosenTeam, bdaTeam));
+        }
+
+        // The weapon manager is not part of the missile's config, so what it saves is not loaded again:
+        // remember the team here. (The fields are already written when this runs, so write the node.)
+        public override void OnSave(ConfigNode node)
+        {
+            base.OnSave(node);
+            if (!teamApplied || weaponManager == null)
+                return;
+            string team = EelooBda.TeamOf(weaponManager);
+            if (string.IsNullOrEmpty(team))
+                return;
+            bdaChosenTeam = team;
+            node.SetValue(nameof(bdaChosenTeam), team, true);
         }
 
         private PartResource solidFuel;

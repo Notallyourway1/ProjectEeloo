@@ -81,9 +81,30 @@ Both parts are in the **Command** tab (search "eeloo"). Career and Science modes
 | [Waterfall](https://github.com/KSPModStewards/Waterfall/releases) (0.9.0 or 0.11.0) | The light-bending ripple at the sound barrier | Module Manager |
 | Stock Waterfall Effects (0.8.0), with Waterfall | A better ramjet exhaust plume | Module Manager, Waterfall, B9PartSwitch |
 | Blackrack's True Volumetric Clouds (V5, paid) | A volumetric mushroom cloud for a warhead burst on the ground on Kerbin, replacing the smoke one as it forms | Module Manager |
+| BDArmory (1.13.1) | Nothing to fly. BDArmory's radar and weapons can target the missile; it gets a fixed 6,000 hit points, and one they shoot down goes off as a single warhead blast | Module Manager |
 
 CKAN can install these and what they need. Without them the missile works the same; it keeps its
 simpler stock exhaust and has no ripple.
+
+**With BDArmory:** Eeloo is not a BDArmory missile, so BDArmory's weapon manager cannot fire or guide it.
+Eeloo's own controls work as before. What changes:
+- At launch the missile gets BDArmory's weapon manager (with no weapons), so BDArmory counts it as an
+  aircraft on a team, and it gets it again if a missile in flight is reloaded. It is added then, not in the editor: the weapon manager activates
+  its whole part when it starts, and the missile is one part, so it lit the boosters when the flight scene
+  loaded. Its radar, guard mode, turrets and missile platforms can then lock on and shoot at it. They
+  only shoot at another team: the missile is put on team B (a new weapon manager starts on A). Pick
+  another with the weapon manager's Team button, which is remembered, or change `bdaTeam` in `Pluto.cfg`.
+  A team marked neutral is never shot at.
+- A craft that carries the missile and has its own weapon manager keeps it: the missile gets one only
+  once it has separated.
+- The missile has 6,000 hit points, a gameplay estimate; BDArmory would otherwise work a figure out from
+  the part's mass and size. Change `maxHitPoints` in `PlutoBDArmory.cfg` to make it harder or easier to
+  shoot down.
+- When BDArmory brings it to zero, the missile is destroyed by KSP's own rules, so it goes off as one
+  warhead blast, the same as any other kill in flight.
+- A warhead blast destroys every part in range, whatever armour or hit points it has.
+- Leave the missile on BDArmory's default aluminium hull. A steel or titanium hull replaces its heat
+  limit (2000 K) with a lower one.
 
 ### Install
 
@@ -365,6 +386,9 @@ These are built and covered by tests where possible, but have not been confirmed
 - The bombing run's dive: at most 10° down (it was 15°), and the pull-out starts sooner to allow for the
   time the flight path takes to turn. Worked out with a model of that lag, not flown.
 - Changing the launch elevation on the pad in flight.
+- BDArmory: that `PlutoBDArmory.cfg` applies (6,000 hit points and a weapon manager on the missile),
+  that BDArmory radar, turrets and missile platforms lock on and fire at it, and that one it shoots down
+  goes off as one blast. All follow from reading BDArmory's source, not from a test in game.
 
 The rest has not been checked item by item in game either. Expect tuning changes. If something behaves
 differently from this manual, the game is right and the

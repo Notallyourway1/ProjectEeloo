@@ -119,6 +119,7 @@ Needs Kerbal Space Program 1.12.x; no other mods or DLC.
 | [Module Manager](https://github.com/sarbian/ModuleManager/releases) | Nothing by itself; the two above need it | – | 4.2.3 |
 | [B9PartSwitch](https://github.com/KSPModStewards/B9PartSwitch/releases) | Nothing by itself; Stock Waterfall Effects needs it | Module Manager | 2.21.0 |
 | Blackrack's True Volumetric Clouds (V5, a paid mod) | A volumetric mushroom cloud for a warhead burst on the ground on Kerbin, as in [Project Kundial](https://github.com/Notallyourway1/project-kundial), shrunk to Eeloo's blast (prototype, not yet checked in game) | Module Manager | the V5 in use here |
+| [BDArmory](https://github.com/BrettRyland/BDArmory/releases) (1.13.1) | Nothing new to fly. BDArmory's radar and weapons can target the missile (it gets a BDArmory weapon manager at launch, on team B). It gets a fixed 6,000 hit points, and one they shoot down goes off as a single warhead blast (`PlutoBDArmory.cfg`, `bdaTeam` in `Pluto.cfg`; not yet checked in game) | Module Manager |
 
 CKAN can install these and what they need. Newer releases than the versions listed have not been tried.
 Waterfall 0.11 changed how a plume is driven: builds of Project Eeloo from before 5 December 2026 show
