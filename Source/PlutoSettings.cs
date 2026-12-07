@@ -12,7 +12,7 @@ namespace ProjectEeloo
         public override bool HasPresets => false;
 
         [GameParameters.CustomParameterUI("Blasts destroy craft", toolTip =
-            "On: a Eeloo nuclear blast permanently destroys craft and kerbals within its damage radius, " +
+            "On: an Eeloo nuclear blast permanently destroys craft and kerbals within its damage radius, " +
             "including craft too far away to be loaded. Off: the blast is only looks and sound.")]
         public bool blastsDestroy = true;
 

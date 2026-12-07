@@ -80,6 +80,17 @@ namespace ProjectEeloo
         // Brightness of the unlit vapour from the sun's height (cosine of its angle from straight up).
         public static double Daylight(double sunUpCos) => 0.15 + 0.85 * Smooth((sunUpCos + 0.15) / 0.45);
 
+        // Where a point arcM round a sphere of this radius is: how far out from under the burst, and how far
+        // below (negative) the curve has taken it. The first terms of sine and cosine give the same places to
+        // within millimetres over the few kilometres a front covers, and it is asked 2,500 times a frame for
+        // every burst on screen.
+        public static void OnCurve(double arcM, double radiusM, out double alongM, out double dropM)
+        {
+            double angle = arcM / radiusM, square = angle * angle;
+            alongM = arcM * (1 - square / 6 * (1 - square / 20));
+            dropM = -0.5 * arcM * angle * (1 - square / 12);
+        }
+
         public static double RingRadiusM(double age)
         {
             double left = 1 - Clamp(age / RingSeconds);

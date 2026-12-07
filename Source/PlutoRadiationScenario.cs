@@ -146,6 +146,13 @@ namespace ProjectEeloo
                         seat = p;
                 }
             }
+            // In an external seat the kerbal is a part of its own, as on EVA: taken off its crew list the figure
+            // would stay sitting there.
+            if (seat != null && seat.FindModuleImplementing<KerbalEVA>() != null)
+            {
+                seat.explode();
+                return;
+            }
             if (seat != null)
                 seat.RemoveCrewmember(kerbal);
             // Die announces the death itself; announcing it again would take the reputation penalty twice.

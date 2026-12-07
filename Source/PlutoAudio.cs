@@ -249,11 +249,6 @@ namespace ProjectEeloo
 
         private void Queue(Vector3 worldPosition, CelestialBody body, bool isSonic)
         {
-            if (booms.Count >= MaxBooms)
-            {
-                DestroyBoom(booms[0]);
-                booms.RemoveAt(0);
-            }
             booms.Add(new Boom
             {
                 Body = body,
@@ -311,8 +306,23 @@ namespace ProjectEeloo
             }
         }
 
+        // Reused, to ask which sound to cut without allocating.
+        private readonly List<bool> sounding = new List<bool>();
+
+        // Only so many blasts sound at once. The one cut is removed from the list on its next update.
+        private void MakeRoom()
+        {
+            sounding.Clear();
+            foreach (Boom other in booms)
+                sounding.Add(other.Playing && other.Source != null);
+            int cut = EelooSoundModel.VoiceToCut(sounding, MaxBooms);
+            if (cut >= 0)
+                DestroyBoom(booms[cut]);
+        }
+
         private void StartBoom(Boom b, double distance, bool inCabin)
         {
+            MakeRoom();
             var node = new GameObject("Eeloo blast sound");
             node.transform.SetParent(transform, false);
             // A new AudioSource tries to play at once (playOnAwake is on until MakeSource turns it off), and on

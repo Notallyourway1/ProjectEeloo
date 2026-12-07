@@ -48,6 +48,23 @@ namespace ProjectEeloo
             return snap + 0.25 * Math.Min(1, t / 0.01) * Math.Exp(-t / 0.09) * noise;
         }
 
+        // Which boom to cut so that another can start: the oldest one sounding, once maxVoices are; -1 while
+        // there is room. sounding is in the order the bursts happened. A boom still on its way costs nothing
+        // and is never cut.
+        public static int VoiceToCut(System.Collections.Generic.IList<bool> sounding, int maxVoices)
+        {
+            int count = 0, oldest = -1;
+            for (int i = 0; i < sounding.Count; i++)
+            {
+                if (!sounding[i])
+                    continue;
+                if (oldest < 0)
+                    oldest = i;
+                count++;
+            }
+            return count >= maxVoices ? oldest : -1;
+        }
+
         public static double SonicLoudness(double distanceM)
         {
             if (distanceM >= SonicRangeM)

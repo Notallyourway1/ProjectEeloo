@@ -172,6 +172,7 @@ namespace ProjectEeloo
             if (spawnDebris && vessel != null)
             {
                 SpawnDebris();
+                KeepSmoke();
                 EelooAudio.Play(part, EelooAudio.Cue.BoosterJettison);
             }
 
@@ -192,6 +193,21 @@ namespace ProjectEeloo
             // airflow effects) rebuild only on this event, and otherwise keep drawing the hidden boosters.
             GameEvents.onVesselPartCountChanged.Fire(vessel);
             part.FindModuleImplementing<ModuleEelooReactor>()?.OnBoostersGone();
+        }
+
+        // The launch smoke trail hangs from one of the boosters, so hiding them wiped the whole trail from the
+        // sky at once. Its emitter moves to the missile, where it stops with the engine and fades as usual.
+        private void KeepSmoke()
+        {
+            foreach (Transform booster in boosters)
+            {
+                foreach (ParticleSystem smoke in booster.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    // Only particles left behind in the world: others would ride along with the missile.
+                    if (smoke.main.simulationSpace != ParticleSystemSimulationSpace.Local)
+                        smoke.transform.SetParent(part.transform, true);
+                }
+            }
         }
 
         private void ApplyJettisonedState()

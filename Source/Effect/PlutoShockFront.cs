@@ -168,9 +168,10 @@ namespace ProjectEeloo
                 for (int row = 0; row < Across.Length; row++)
                 {
                     float fraction = Across[row];
-                    double arc = (leadingEdge - wakeWidth * (1f - fraction)) / surfaceRadius;
-                    float horizontal = (float)(Math.Sin(arc) * surfaceRadius);
-                    float height = (float)((Math.Cos(arc) - 1d) * surfaceRadius)
+                    EelooShockLook.OnCurve(leadingEdge - wakeWidth * (1f - fraction), surfaceRadius,
+                        out double along, out double drop);
+                    float horizontal = (float)along;
+                    float height = (float)drop
                         + rise * Lift[row] * (0.90f + 0.18f * swell + 0.10f * chop);
                     int index = row * Segments + segment;
                     vertices[index] = new Vector3(direction.x * horizontal, height, direction.y * horizontal);

@@ -58,6 +58,10 @@ namespace ProjectEeloo
                 Step(ref pos, ref vel, gravity(pos), dragPerM, dt / steps);
                 height = heightAboveGround(pos);
             }
+            // It has hit: it stays there. A warhead that is not armed yet is still in the air as far as the game
+            // is concerned, and would otherwise fly on underground and go off well past where it landed.
+            if (height <= 0)
+                vel = new EelooVec();
             return height;
         }
 

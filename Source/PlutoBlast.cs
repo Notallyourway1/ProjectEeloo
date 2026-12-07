@@ -67,7 +67,7 @@ namespace ProjectEeloo
             EelooDetonationEffect.Spawn(center, body, SizeScale, (float)EelooConstants.CloudTopM, quality);
             EelooAudio.Blast(center, body);
 
-            // A Eeloo caught in the blast breaches (its own warheads do not go off); everything else explodes.
+            // An Eeloo caught in the blast breaches (its own warheads do not go off); everything else explodes.
             foreach (Part p in targets)
             {
                 if (p == null || p.State == PartStates.DEAD)
