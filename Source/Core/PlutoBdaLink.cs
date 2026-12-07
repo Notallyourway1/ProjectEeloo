@@ -12,6 +12,11 @@ namespace ProjectEeloo
 
         // The team the player last chose for this missile, else the configured one, else B (the other side
         // from a new weapon manager's A, so defenders shoot at it).
+        // The team to keep for a missile riding on a craft with a weapon manager of its own: that craft's,
+        // so that its guns do not take the missile for an enemy as it leaves.
+        public static string Remember(string chosen, string carrier) =>
+            !string.IsNullOrWhiteSpace(carrier) ? carrier.Trim() : chosen;
+
         public static string Team(string chosen, string configured) =>
             !string.IsNullOrWhiteSpace(chosen) ? chosen.Trim()
             : !string.IsNullOrWhiteSpace(configured) ? configured.Trim()

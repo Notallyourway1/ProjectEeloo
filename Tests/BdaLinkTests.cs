@@ -34,6 +34,17 @@ namespace ProjectEeloo.Tests
             Assert.True(EelooBdaLink.Team("C", "B") == "C", "saved team");
 
         // A new weapon manager starts on team A, the defenders' usual team, which would not shoot at it.
+        // A missile carried by a craft with its own weapon manager belongs to that side: put on team B
+        // regardless, a team A carrier's own guns shot it as it left, and it went off beside them.
+        public static void Team_TakesTheLaunchingCraftsSide() =>
+            Assert.True(EelooBdaLink.Team(EelooBdaLink.Remember("", "A"), "B") == "A", "carrier's team");
+
+        public static void Team_AnUnreadableCarrierTeamChangesNothing()
+        {
+            Assert.True(EelooBdaLink.Remember("C", null) == "C", "no team");
+            Assert.True(EelooBdaLink.Remember("C", "  ") == "C", "blank team");
+        }
+
         public static void Team_BWhenNothingIsSet()
         {
             Assert.True(EelooBdaLink.Team(null, null) == "B", "nothing at all");

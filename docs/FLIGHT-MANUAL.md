@@ -96,7 +96,7 @@ Eeloo's own controls work as before. What changes:
   another with the weapon manager's Team button, which is remembered, or change `bdaTeam` in `Pluto.cfg`.
   A team marked neutral is never shot at.
 - A craft that carries the missile and has its own weapon manager keeps it: the missile gets one only
-  once it has separated.
+  once it has separated, and joins that craft's team so its guns leave the missile alone.
 - The missile has 6,000 hit points, a gameplay estimate; BDArmory would otherwise work a figure out from
   the part's mass and size. Change `maxHitPoints` in `PlutoBDArmory.cfg` to make it harder or easier to
   shoot down.

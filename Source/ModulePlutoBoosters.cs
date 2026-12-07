@@ -104,15 +104,18 @@ namespace ProjectEeloo
                 weaponManagerTried = true;
                 return;
             }
-            if (!BoostEngineIgnited && !boostersJettisoned)
-                return;
             bdaCheckTimer -= TimeWarp.fixedDeltaTime;
             if (bdaCheckTimer > 0)
                 return;
             bdaCheckTimer = BdaCheckSeconds;
 
-            if (!EelooBdaLink.ShouldAttach(true, BoostEngineIgnited, boostersJettisoned,
-                    EelooBda.ManagerOn(vessel) != null, weaponManagerTried))
+            // Looked at before launch too: a carried missile usually lights its boosters only once it has
+            // already left the carrier, and by then its side must be known.
+            PartModule carrier = EelooBda.ManagerOn(vessel);
+            if (carrier != null)
+                bdaChosenTeam = EelooBdaLink.Remember(bdaChosenTeam, EelooBda.TeamOf(carrier));
+            if (!EelooBdaLink.ShouldAttach(true, BoostEngineIgnited, boostersJettisoned, carrier != null,
+                    weaponManagerTried))
                 return;
             weaponManagerTried = true;
             weaponManager = EelooBda.Attach(part);
@@ -178,7 +181,6 @@ namespace ProjectEeloo
                 boostEngine.allowShutdown = true;
                 boostEngine.Shutdown();
                 boostEngine.allowShutdown = false;
-                boostEngine.allowRestart = false;
             }
             PartResource fuel = part.Resources["SolidFuel"];
             if (fuel != null)
@@ -201,6 +203,8 @@ namespace ProjectEeloo
                 boostEngine.Events["Activate"].active = false;
                 boostEngine.Events["Shutdown"].active = false;
                 boostEngine.stagingEnabled = false;
+                // Here, not only at the jettison: after a reload an action group could relight the empty engine.
+                boostEngine.allowRestart = false;
             }
             Events[nameof(JettisonBoosters)].active = false;
             SetDragCube(CleanCube);

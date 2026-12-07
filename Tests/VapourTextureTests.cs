@@ -104,6 +104,27 @@ namespace ProjectEeloo.Tests
             Assert.Equal(a.X[5], b.X[5], 0.5, "shape stays within the rim wobble");
         }
 
+        // Along the cone the texture must run on evenly from each row to the next. A coordinate wrapped back
+        // to the start part-way down is interpolated backwards across the whole tile: a smeared band.
+        public static void VapourCoords_ContinuousAlongTheCone()
+        {
+            const int segments = 24, rows = 11;
+            double step = EelooVapourField.TilesAlong / (rows - 1);
+            for (double time = 0; time < 2; time += 0.13)
+            {
+                EelooVapourField field = Filled(time, segments, rows);
+                for (int layer = 0; layer < EelooShockLook.Layers; layer++)
+                {
+                    for (int row = 0; row < rows - 1; row++)
+                    {
+                        int here = (layer * rows + row) * segments;
+                        Assert.Equal(step, field.V[here + segments] - field.V[here], 1e-4,
+                            "layer " + layer + " row " + row + " at " + time + " s");
+                    }
+                }
+            }
+        }
+
         public static void VapourCoords_LayersDoNotLineUp()
         {
             EelooVapourField field = Filled(0.5);

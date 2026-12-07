@@ -51,8 +51,10 @@ namespace ProjectEeloo
         public static Result Intake(double densityKgM3, double speedMs, double ambientTempK,
             double intakeAreaM2 = EelooConstants.IntakeAreaM2, double gamma = Gamma, double gasConstant = GasConstant)
         {
-            var r = new Result { StagnationTempK = ambientTempK, ExitTempK = ambientTempK };
-            if (densityKgM3 <= 0 || speedMs <= 0 || ambientTempK <= 0)
+            // An unreadable (NaN) value gives no airflow and no thrust, and no NaN temperature either.
+            double ambient = double.IsNaN(ambientTempK) ? EelooConstants.AmbientC + 273.15 : ambientTempK;
+            var r = new Result { StagnationTempK = ambient, ExitTempK = ambient };
+            if (!(densityKgM3 > 0) || !(speedMs > 0) || !(ambientTempK > 0))
                 return r;
 
             double machSquared = speedMs * speedMs / (gamma * gasConstant * ambientTempK);

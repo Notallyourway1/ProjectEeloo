@@ -135,5 +135,16 @@ namespace ProjectEeloo.Tests
             Assert.True(Finite(pid.Update(5, double.NaN)), "bad step");
             Assert.True(Finite(pid.Update(5, 0.02)), "next step");
         }
+
+        // An unreadable density, speed or temperature must give no thrust: a NaN handed to the engine would
+        // go into the physics.
+        public static void Ramjet_UnreadableAirGivesNoThrust()
+        {
+            Assert.Equal(0, EelooRamjet.Compute(6e8, double.NaN, 900, 288).ThrustN, 0, "density");
+            Assert.Equal(0, EelooRamjet.Compute(6e8, 1.2, double.NaN, 288).ThrustN, 0, "speed");
+            Assert.Equal(0, EelooRamjet.Compute(6e8, 1.2, 900, double.NaN).ThrustN, 0, "temperature");
+            Assert.Equal(0, EelooRamjet.Compute(6e8, 1.2, 900, double.NaN).CoolingFraction, 0, "cooling");
+            Assert.True(!double.IsNaN(EelooRamjet.Compute(6e8, 1.2, 900, double.NaN).ExitTempK), "exhaust reading");
+        }
     }
 }

@@ -85,6 +85,10 @@ namespace ProjectEeloo
                 double cot = Math.Cos(half) / Math.Max(Math.Sin(half), 1e-6);
                 double bell = halfAngleDeg < 90 ? outerRadius * BellDepth * (1 - 0.06 * offset) : 0;
                 double[] sinF = sinFine[layer % 3], cosF = cosFine[layer % 3];
+                // How far this layer's texture has drifted, kept below one repeat. Wrapped here, for the whole
+                // layer: wrapping row by row ran the texture backwards between two rows.
+                double drift = layer * 0.43 - time * FlowPerSecond;
+                drift -= Math.Floor(drift);
                 // A ragged, slowly shifting rim.
                 for (int s = 0; s < segments; s++)
                 {
@@ -105,8 +109,7 @@ namespace ProjectEeloo
                     int first = (layer * rows + row) * segments;
                     // Each layer looks at a different part of the texture, so the layers do not line up.
                     double u0 = layer * 0.31;
-                    double v0 = across * TilesAlong + layer * 0.43 - time * FlowPerSecond;
-                    v0 -= Math.Floor(v0);
+                    double v0 = across * TilesAlong + drift;
                     for (int s = 0; s < segments; s++)
                     {
                         U[first + s] = (float)(mirror[s] * TilesAround + u0);
