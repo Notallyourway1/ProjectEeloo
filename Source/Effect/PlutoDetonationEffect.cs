@@ -15,7 +15,6 @@ namespace ProjectEeloo
         private const float CloudLife = 80f;
         private const float CloudFadeStart = 62f;
         private const float CloudGrowthTime = 40f;
-        private const float CapRadiusRatio = 1.25f;
 
         // The ground shock front travels this many times the blast radius before it fades.
         private const float ShockRangeScale = 3.0f;
@@ -181,12 +180,15 @@ namespace ProjectEeloo
                 Airburst = airburst,
                 CloudTop = cloudTopRise,
                 CapRadiusStart = EarlyCapRadius,
-                CapRadiusEnd = cloudTopRise * CapRadiusRatio
+                CapRadiusEnd = cloudTopRise * (float)EelooCloudScale.CapRadiusRatio,
+                CloudTopStart = Mathf.Min(EarlyCloudTop, cloudTopRise),
+                HandoverAge = HandoverStart
             };
             EelooBlastEvents.Raise(raised);
         }
 
-        // The built-in smoke cloud gives way to an add-on's mushroom, if one took over, between these ages.
+        // The built-in smoke cloud gives way to an add-on's mushroom, if one took over, from the age the add-on
+        // asks for (this one unless it says otherwise) over this long.
         private const float HandoverStart = 7f;
         private const float HandoverLength = 10f;
 
@@ -211,7 +213,7 @@ namespace ProjectEeloo
         private float MushroomStrength()
         {
             return raised != null && raised.MushroomReplaced
-                ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - HandoverStart) / HandoverLength))
+                ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - raised.HandoverAge) / HandoverLength))
                 : 1f;
         }
 
@@ -460,12 +462,10 @@ namespace ProjectEeloo
         private CloudCap GetCloudCap()
         {
             float growth = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - 7f) / CloudGrowthTime));
-            float top = Mathf.Lerp(Mathf.Min(EarlyCloudTop, cloudTopRise), cloudTopRise, growth);
-
             // A broad, flat mushroom: the cap ends up wider than the cloud is tall.
-            float radius = Mathf.Min(Mathf.Lerp(EarlyCapRadius, cloudTopRise * CapRadiusRatio, growth), top * CapRadiusRatio);
-            float depth = Mathf.Min(radius * 0.55f, top * 0.5f);
-            return new CloudCap { Top = top, Radius = radius, Depth = depth };
+            EelooCloudScale.Cap(growth, EarlyCloudTop, EarlyCapRadius, cloudTopRise,
+                cloudTopRise * EelooCloudScale.CapRadiusRatio, out double top, out double radius, out double depth);
+            return new CloudCap { Top = (float)top, Radius = (float)radius, Depth = (float)depth };
         }
 
         private float FireballVisualRadius()

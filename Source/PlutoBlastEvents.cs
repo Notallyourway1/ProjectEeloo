@@ -18,6 +18,11 @@ namespace ProjectEeloo
         public float CloudTop;
         public float CapRadiusStart;
         public float CapRadiusEnd;
+        // Height of the built-in cloud above the burst when it starts to grow.
+        public float CloudTopStart;
+        // Seconds after the burst at which the built-in cloud starts to give way. An add-on that replaces it
+        // may set this later.
+        public float HandoverAge;
 
         // Set by an add-on that draws its own mushroom cloud; the built-in one then fades out. The add-on
         // clears it again if it cannot draw its cloud after all.

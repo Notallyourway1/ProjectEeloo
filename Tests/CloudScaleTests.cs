@@ -37,6 +37,67 @@ namespace ProjectEeloo.Tests
             Assert.Equal((135 + 3750) / 2.0 * EelooCloudScale.BrushToVisible, EelooCloudScale.CapBrushRadius(135, 3750, 0.5), 1e-9, "middle");
         }
 
+        // The smoke cloud's cap: a small flat dome at first, 3 km high and 3.75 km across when grown.
+        public static void Cap_GrowsFromASmallDomeToFullSize()
+        {
+            EelooCloudScale.Cap(0, 280, 135, 3000, 3750, out double top, out double radius, out double depth);
+            Assert.Equal(280, top, 1e-9, "top at the start");
+            Assert.Equal(135, radius, 1e-9, "radius at the start");
+            Assert.Equal(135 * 0.55, depth, 1e-9, "depth at the start");
+            EelooCloudScale.Cap(1, 280, 135, 3000, 3750, out top, out radius, out depth);
+            Assert.Equal(3000, top, 1e-9, "top when grown");
+            Assert.Equal(3750, radius, 1e-9, "radius when grown");
+            Assert.Equal(1500, depth, 1e-9, "depth when grown");
+        }
+
+        // Seen in game: while the smoke cap had a 430 m radius the volumetric one was painted at 1,350 m and
+        // stood three times as wide. It now takes over only once it fits.
+        public static void Handover_OnlyOnceTheVolumetricCapFits()
+        {
+            double grow = EelooCloudScale.FitGrowth(135, 3750);
+            Assert.True(grow > 0 && grow < 0.6, "early in the cloud's growth: " + grow);
+            double smoke = 135 + (3750 - 135) * grow;
+            Assert.True(EelooCloudScale.CapBrushRadius(135, 3750, grow) <= smoke * EelooCloudScale.BrushToVisible + 1e-6,
+                "fits");
+            double before = grow - 0.05;
+            Assert.True(EelooCloudScale.CapBrushRadius(135, 3750, before)
+                > (135 + (3750 - 135) * before) * EelooCloudScale.BrushToVisible + 1, "and not before");
+        }
+
+        public static void Handover_AgeFollowsTheGrowthCurve()
+        {
+            foreach (double grow in new[] { 0.0, 0.1, 0.33, 0.5, 0.9, 1.0 })
+            {
+                double t = (EelooCloudScale.AgeAtGrowth(grow, 7, 40) - 7) / 40;
+                Assert.Equal(grow, t * t * (3 - 2 * t), 1e-9, "growth " + grow);
+            }
+        }
+
+        // A layer's type is chosen so that its top is where the smoke cloud's is.
+        public static void Types_PutTheTopWhereTheSmokeIs()
+        {
+            Assert.Equal(0, EelooCloudScale.TypeFor(500, 982, 3136), 1e-9, "lower than the shorter type");
+            Assert.Equal(0.5, EelooCloudScale.TypeFor((982 + 3136) / 2.0, 982, 3136), 1e-9, "half way");
+            Assert.Equal(1, EelooCloudScale.TypeFor(5000, 982, 3136), 1e-9, "higher than the taller");
+        }
+
+        // The heights the code works with are copies of the cloud config's.
+        public static void Types_HeightsMatchTheCloudConfig()
+        {
+            string config = System.IO.File.ReadAllText("GameData/ProjectPluto/PlutoMushroom.cfg");
+            Assert.Equal(TopOf(config, "capLow"), EelooCloudScale.CapLowTopM, 0, "capLow");
+            Assert.Equal(TopOf(config, "capHigh"), EelooCloudScale.CapHighTopM, 0, "capHigh");
+            Assert.Equal(TopOf(config, "stemShort"), EelooCloudScale.StemShortTopM, 0, "stemShort");
+            Assert.Equal(TopOf(config, "stemTall"), EelooCloudScale.StemTallTopM, 0, "stemTall");
+        }
+
+        private static double TopOf(string config, string type)
+        {
+            int at = config.IndexOf("typeName = " + type, System.StringComparison.Ordinal);
+            var found = System.Text.RegularExpressions.Regex.Match(config.Substring(at), @"maxAltitude = (\d+)");
+            return double.Parse(found.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         // Only a ground burst under a full-height cloud on low ground fits the layers.
         public static void Scale_OnlyFittingBurstsGetTheVolumetricCloud()
         {

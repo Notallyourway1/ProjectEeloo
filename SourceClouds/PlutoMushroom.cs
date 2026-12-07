@@ -33,8 +33,9 @@ namespace ProjectEelooClouds
 
         // Seconds after the burst. The cloud follows the size curve of the mod's own billow cloud, which
         // starts growing at 7 s and takes 40 s, so the two match while one is handed over to the other.
-        // A smaller cloud thins away sooner than Kundial's.
-        private const float Appear = 4f;
+        // The handover waits until the volumetric cloud can be no wider than the billow one (see FitGrowth),
+        // and this one is painted in this long before it. A smaller cloud thins away sooner than Kundial's.
+        private const float Lead = 4f;
         private const float GrowStart = 7f;
         private const float GrowTime = 40f;
         private const float FadeStart = 100f;
@@ -74,6 +75,10 @@ namespace ProjectEelooClouds
         private sealed class Mushroom
         {
             internal EelooBlastInfo Blast;
+            // Age at which it is first painted.
+            internal float Appear;
+            // How many placement checks have been logged for it.
+            internal int Checks;
             internal float Age;
             internal float NextPaint;
             internal float SincePaint;
@@ -189,15 +194,20 @@ namespace ProjectEelooClouds
                 return;
             }
 
-            mushrooms.Add(new Mushroom { Blast = blast });
+            float handover = (float)EelooCloudScale.AgeAtGrowth(
+                EelooCloudScale.FitGrowth(blast.CapRadiusStart, blast.CapRadiusEnd), GrowStart, GrowTime);
+            blast.HandoverAge = handover;
+            mushrooms.Add(new Mushroom { Blast = blast, Appear = handover - Lead });
             blast.MushroomReplaced = true;
-            Debug.Log("[ProjectPlutoClouds] Growing a volumetric mushroom cloud.");
+            Debug.Log($"[ProjectPlutoClouds] Growing a volumetric mushroom cloud; it takes over at {handover:0} s.");
         }
 
         private void Update()
         {
             if (mushrooms.Count == 0 || Time.deltaTime <= 0f)
                 return;
+
+            TrackView(mushrooms[0].Blast.Body);
 
             // One mushroom is painted per frame: the one that has waited longest.
             Mushroom next = null;
@@ -217,7 +227,7 @@ namespace ProjectEelooClouds
                     continue;
                 }
 
-                if (mushroom.Age >= Appear && mushroom.NextPaint <= 0f
+                if (mushroom.Age >= mushroom.Appear && mushroom.NextPaint <= 0f
                     && (next == null || mushroom.NextPaint < next.NextPaint))
                     next = mushroom;
             }
@@ -248,6 +258,23 @@ namespace ProjectEelooClouds
             // and starts the next blast from empty maps, with nothing left over from this one.
             if (mushrooms.Count == 0)
                 Restore();
+        }
+
+        // How fast the view is moving over the ground, for the placement check.
+        private Vector3 lastEye;
+        private float eyeSpeed = -1f;
+        private bool eyeSeen;
+
+        private void TrackView(CelestialBody body)
+        {
+            Camera camera = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
+            if (camera == null || body == null)
+                return;
+            Vector3 eye = body.transform.InverseTransformPoint(camera.transform.position);
+            if (eyeSeen)
+                eyeSpeed = (eye - lastEye).magnitude / Time.deltaTime;
+            lastEye = eye;
+            eyeSeen = true;
         }
 
         private void Paint(Mushroom mushroom)
@@ -294,14 +321,22 @@ namespace ProjectEelooClouds
             }
             else
             {
-                float thickness = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - Appear) / 6f));
+                float thickness = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((age - mushroom.Appear) / 6f));
 
-                // In each layer the type is 0 for its shorter type and 1 for its taller, and grows with
-                // the cloud. Painted only when it has changed by a step or the cloud has grown by about
-                // half a point of the map (about 230 m); the coverage is painted every time.
+                // In each layer the type is 0 for its shorter type and 1 for its taller, chosen so that the
+                // tops are where the billow cloud's are. Painted only when it has changed by a step or the
+                // cloud has grown by about half a point of the map (about 230 m); the coverage is painted every
+                // time.
+                EelooCloudScale.Cap(grow, blast.CloudTopStart, blast.CapRadiusStart, blast.CloudTop, blast.CapRadiusEnd,
+                    out double top, out _, out double depth);
+                float capType = (float)EelooCloudScale.TypeFor(blast.Altitude + top,
+                    EelooCloudScale.CapLowTopM, EelooCloudScale.CapHighTopM);
+                // The billow cloud's stem reaches a little way into its cap.
+                float stemType = (float)EelooCloudScale.TypeFor(blast.Altitude + top - 0.88 * depth,
+                    EelooCloudScale.StemShortTopM, EelooCloudScale.StemTallTopM);
                 bool force = mushroom.ForceType;
-                PaintType(stem, stemPoint, stemRadius * 1.3f, grow, force);
-                PaintType(cap, capPoint, capRadius * 1.5f, grow, force);
+                PaintType(stem, stemPoint, stemRadius * 1.3f, stemType, force);
+                PaintType(cap, capPoint, capRadius * 1.5f, capType, force);
                 mushroom.ForceType = false;
 
                 bridge.Paint(cap.Painter, capPoint, cap.Sphere, capRadius, 0.9f * thickness, 1f);
@@ -310,6 +345,15 @@ namespace ProjectEelooClouds
 
             bridge.Show(cap.Painter);
             bridge.Show(stem.Painter);
+
+            // With one cloud up, say twice where it really was painted (see EelooPlacementCheck).
+            if (mushrooms.Count == 1 && age < FadeStart && mushroom.Checks < 2
+                && age >= (mushroom.Checks == 0 ? mushroom.Appear + 2f : blast.HandoverAge + 8f))
+            {
+                mushroom.Checks++;
+                Debug.Log($"[ProjectPlutoClouds] Placement check at {age:0} s: "
+                    + EelooPlacementCheck.Describe(bridge, cap.Layer, cap.Painter, blast, capPoint, eyeSpeed));
+            }
         }
 
         private void PaintType(Part part, Vector3d point, float radius, float value, bool force)
@@ -433,6 +477,8 @@ namespace ProjectEelooClouds
         private void Restore()
         {
             mushrooms.Clear();
+            eyeSeen = false;
+            eyeSpeed = -1f;
             ResetTint();
             if (bridge != null)
                 CloseBoth();

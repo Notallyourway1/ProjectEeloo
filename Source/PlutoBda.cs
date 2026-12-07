@@ -52,6 +52,10 @@ namespace ProjectEeloo
                     Debug.Log("[ProjectPluto] BDArmory is installed but its weapon manager could not be added.");
                     return null;
                 }
+                // Added to a part in flight, it lacks the empty lists Unity gives a module built with the part.
+                // BDArmory creates some of its own no other way: without them its point defence threw on
+                // every physics step, which also cut off whatever else was due in that step.
+                EelooSerializedFields.FillEmpty(added, typeof(PartModule));
                 added.OnStart(PartModule.StartState.Flying);
                 added.OnStartFinished(PartModule.StartState.Flying);
                 GameEvents.onVesselWasModified.Fire(part.vessel);

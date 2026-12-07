@@ -382,13 +382,16 @@ These are built and covered by tests where possible, but have not been confirmed
   600 m). It is Project Kundial's cloud shrunk to Eeloo's blast, and the cloud mod's maps are about 460 m
   across, so the stem may look chunky. Delete `ProjectPlutoClouds.dll` to go back to the smoke cloud.
   The cap is kept at least twice as wide as the stem from the first seconds, because a wide stem under a
-  small cap showed as a pillar at a sea burst.
+  small cap showed as a pillar at a sea burst. It takes over from the smoke cloud about 20 seconds after
+  the burst, once it can be the same size. If it appears beside the blast, the lines marked "Placement
+  check" in KSP.log say how far off it was painted.
 - The bombing run's dive: at most 10° down (it was 15°), and the pull-out starts sooner to allow for the
   time the flight path takes to turn. Worked out with a model of that lag, not flown.
 - Changing the launch elevation on the pad in flight.
 - BDArmory: that `PlutoBDArmory.cfg` applies (6,000 hit points and a weapon manager on the missile),
   that BDArmory radar, turrets and missile platforms lock on and fire at it, and that one it shoots down
-  goes off as one blast. All follow from reading BDArmory's source, not from a test in game.
+  goes off as one blast. In a test flight the weapon manager was added and put on team B; the rest follows
+  from reading BDArmory's source, not from a test in game.
 
 The rest has not been checked item by item in game either. Expect tuning changes. If something behaves
 differently from this manual, the game is right and the

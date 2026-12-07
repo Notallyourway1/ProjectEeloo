@@ -48,6 +48,8 @@ namespace ProjectEelooClouds
         // The materials the layer is drawn with (optional: only used to tint the mushroom).
         private PropertyInfo cloudMaterial;
         private PropertyInfo probeMaterial;
+        // The matrix that turns a place into a spot on the layer's maps (optional: only for the placement check).
+        private PropertyInfo mapMatrix;
         // V5's painter takes a third "preview" argument; the older one takes two.
         private bool takesPreviewFlag;
 
@@ -159,6 +161,7 @@ namespace ProjectEelooClouds
 
                 bridge.cloudMaterial = volume.GetProperty("RaymarchedCloudMaterial", Any);
                 bridge.probeMaterial = volume.GetProperty("ReflectionProbeRaymarchedCloudMaterial", Any);
+                bridge.mapMatrix = volume.GetProperty("CloudRotationMatrix", Any);
 
                 return bridge;
             }
@@ -337,6 +340,27 @@ namespace ProjectEelooClouds
             opacity.SetValue(painter, strength);
             hardness.SetValue(painter, SoftEdge);
             PaintWith(painter, CoverageMode, point, sphereRadius);
+        }
+
+        internal bool TryGetMapMatrix(object cloudsObject, out Matrix4x4 matrix)
+        {
+            object volume = layerVolume.GetValue(cloudsObject, null);
+            matrix = Matrix4x4.identity;
+            if (volume == null || mapMatrix == null)
+                return false;
+            matrix = (Matrix4x4)mapMatrix.GetValue(volume, null);
+            return true;
+        }
+
+        // The coverage map the clouds are being drawn from; null if this version does not give it.
+        internal RenderTexture ShownCoverage(object painter)
+        {
+            object map = coverage.GetValue(painter);
+            var texture = map as RenderTexture;
+            if (texture != null || map == null)
+                return texture;
+            PropertyInfo preview = map.GetType().GetProperty("Preview", Any);
+            return preview == null ? null : preview.GetValue(map, null) as RenderTexture;
         }
 
         internal void Show(object painter)
