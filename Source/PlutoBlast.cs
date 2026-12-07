@@ -61,7 +61,10 @@ namespace ProjectEeloo
 
             if (watchedHit)
                 EelooCameraZoom.Preserve();
-            EelooDetonationEffect.Spawn(center, body, SizeScale, (float)EelooConstants.CloudTopM, QualityFor(center));
+            // Several bursts at once: each new one is drawn with less smoke, to keep the frame rate up.
+            float quality = QualityFor(center)
+                * (float)EelooBlastRule.SmokeShare(EelooDetonationEffect.SmokingBursts);
+            EelooDetonationEffect.Spawn(center, body, SizeScale, (float)EelooConstants.CloudTopM, quality);
             EelooAudio.Blast(center, body);
 
             // A Eeloo caught in the blast breaches (its own warheads do not go off); everything else explodes.

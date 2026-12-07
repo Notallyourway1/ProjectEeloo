@@ -10,6 +10,15 @@ namespace ProjectEeloo
         public static double Radius(double settingM) =>
             Math.Max(EelooConstants.DamageRadiusMinM, Math.Min(EelooConstants.DamageRadiusMaxM, settingM));
 
+        // Smoke for about this many bursts at full detail; past that each new one gets a smaller share, but
+        // never less than the floor, below which a cloud looks like nothing.
+        private const double FullSmokeBursts = 2.5;
+        private const double LeastSmokeShare = 0.25;
+
+        // The share (0..1] of the usual smoke puffs for a new burst while others are already smoking.
+        public static double SmokeShare(int alreadySmoking) =>
+            Math.Max(LeastSmokeShare, Math.Min(1, FullSmokeBursts / (Math.Max(0, alreadySmoking) + 1)));
+
         public static bool Reaches(bool destructionOn, double distanceM, double radiusM) =>
             destructionOn && distanceM <= radiusM;
 

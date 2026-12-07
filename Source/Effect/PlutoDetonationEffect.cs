@@ -153,7 +153,10 @@ namespace ProjectEeloo
             effect.InitializeVisuals();
             effect.RenderFrame();
             if (effect.inAtmosphere)
+            {
+                inAir.Add(effect);
                 effect.Announce();
+            }
             return effect;
         }
 
@@ -186,6 +189,24 @@ namespace ProjectEeloo
         // The built-in smoke cloud gives way to an add-on's mushroom, if one took over, between these ages.
         private const float HandoverStart = 7f;
         private const float HandoverLength = 10f;
+
+        // Bursts in air still on screen, to know how crowded the smoke is.
+        private static readonly System.Collections.Generic.List<EelooDetonationEffect> inAir =
+            new System.Collections.Generic.List<EelooDetonationEffect>();
+
+        // How many of them are drawing smoke now or still will: not those past the cloud's life, nor those
+        // whose smoke has given way to an add-on's mushroom.
+        internal static int SmokingBursts
+        {
+            get
+            {
+                int count = 0;
+                foreach (EelooDetonationEffect effect in inAir)
+                    if (effect != null && effect.age < CloudLife && effect.MushroomStrength() > 0f)
+                        count++;
+                return count;
+            }
+        }
 
         private float MushroomStrength()
         {
@@ -1007,6 +1028,7 @@ namespace ProjectEeloo
 
         private void OnDestroy()
         {
+            inAir.Remove(this);
             RestoreAmbient();
             if (haze != null)
                 haze.Release();
