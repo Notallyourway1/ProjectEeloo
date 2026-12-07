@@ -597,8 +597,8 @@ namespace ProjectEeloo
                 return;
 
             glow.Draw(RenderFireball(), eye, right, up);
-            cloud.Draw(RenderAtmosphericCloud(0), eye, LocalSunDirection());
-            shockFront.Draw(age, eye, flightView);
+            cloud.Draw(RenderAtmosphericCloud(0), eye, LocalSunDirection(), camera);
+            shockFront.Draw(age, eye, flightView, camera);
             UpdateHaze(eye);
             UpdateWaveLight(eye);
         }

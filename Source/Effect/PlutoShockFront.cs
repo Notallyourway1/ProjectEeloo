@@ -111,7 +111,7 @@ namespace ProjectEeloo
             mesh.triangles = indices;
         }
 
-        internal void Draw(float elapsed, Vector3 eye, bool observeCamera)
+        internal void Draw(float elapsed, Vector3 eye, bool observeCamera, Camera camera)
         {
             float progress = Mathf.Clamp01(elapsed / Duration);
             float front = range * Mathf.Pow(progress, 0.62f);
@@ -133,6 +133,14 @@ namespace ProjectEeloo
             // Stays strong for most of its life and only fades toward the end.
             float opacity = Mathf.Clamp01(elapsed * 2f) * (1f - Mathf.SmoothStep(0.30f, 1f, progress)) * 0.82f;
             float rise = range * Mathf.Lerp(0.0007f, 0.018f, spread);
+
+            // Off screen, the ring is not worked out or drawn. (Where it has got to, and the jolt as it passes
+            // the camera, are handled above either way.)
+            if (!SeenBy(camera, front, width, rise))
+            {
+                renderer.enabled = false;
+                return;
+            }
 
             // Just after the blast the dust wall is lit orange by the fireball, then cools to tan.
             float scorch = 0.85f * (1f - Mathf.SmoothStep(0f, 14f, elapsed));
@@ -178,6 +186,18 @@ namespace ProjectEeloo
             mesh.SetVertices(vertices, 0, vertices.Length);
             mesh.colors32 = colors;
             mesh.bounds = new Bounds(Vector3.zero, new Vector3(range * 2.6f, range * 2.6f, range * 2.6f));
+        }
+
+        // A sphere round the whole ring: out to its leading edge, and from its crest down to where the curve
+        // of the planet takes it.
+        private bool SeenBy(Camera camera, float front, float width, float rise)
+        {
+            float reach = front + width * 0.1f;
+            float drop = (float)((1d - Math.Cos(Math.Min(Math.PI, reach / surfaceRadius))) * surfaceRadius);
+            float top = rise * 1.3f;
+            float half = (top + drop) * 0.5f;
+            return EelooViewTest.Sees(camera, renderer.transform.TransformPoint(new Vector3(0f, top - half, 0f)),
+                Mathf.Sqrt(reach * reach + half * half));
         }
 
         private static byte ToByte(float x) => x <= 0f ? (byte)0 : x >= 1f ? (byte)255 : (byte)(x * 255f + 0.5f);

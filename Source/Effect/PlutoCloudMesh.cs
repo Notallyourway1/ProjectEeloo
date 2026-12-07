@@ -90,11 +90,19 @@ namespace ProjectEeloo
             };
         }
 
-        internal void Draw(int count, Vector3 viewer, Vector3 sun)
+        internal void Draw(int count, Vector3 viewer, Vector3 sun, Camera camera)
         {
             renderer.enabled = count > 0;
             if (count == 0)
                 return;
+
+            // A cloud wholly off screen is not shaded or drawn: with several bursts about, most are behind the
+            // camera or to one side, and shading their vertices was the costly part.
+            if (!SeenBy(camera, count))
+            {
+                renderer.enabled = false;
+                return;
+            }
 
             // Put the farthest translucent billows first for a stable layered silhouette. The camera
             // barely moves relative to the cloud between frames, so re-sorting every third frame
@@ -128,6 +136,22 @@ namespace ProjectEeloo
 
             mesh.SetVertices(vertices, 0, vertexCount);
             mesh.SetColors(colors, 0, vertexCount);
+        }
+
+        // Whether the camera can see any part of the billows as they are now.
+        private bool SeenBy(Camera camera, int count)
+        {
+            Vector3 low = billows[0].Center, high = billows[0].Center;
+            float widest = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                low = Vector3.Min(low, billows[i].Center);
+                high = Vector3.Max(high, billows[i].Center);
+                widest = Mathf.Max(widest, billows[i].Diameter);
+            }
+            // The ripple of a billow's surface reaches up to a quarter past its radius.
+            float radius = (high - low).magnitude * 0.5f + widest * 0.65f;
+            return EelooViewTest.Sees(camera, renderer.transform.TransformPoint((low + high) * 0.5f), radius);
         }
 
         // The cloud always stays within a few tens of kilometres of the burst, so a fixed generous
