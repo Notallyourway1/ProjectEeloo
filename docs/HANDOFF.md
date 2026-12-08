@@ -1,6 +1,6 @@
 # Handoff
 
-Written 6 December 2026, for picking this project back up in a fresh session. Read this
+Updated 8 December 2026, for picking this project back up in a fresh session. Read this
 first, then `FLIGHT-MANUAL.md` for how the mod itself behaves.
 
 ## What this is
@@ -17,38 +17,15 @@ throughout — only the mod's own brand changed).
   `.../ProjectPluto` URL/clone still works; GitHub redirects it)
 - **SpaceDock:** https://spacedock.info/mod/4919/Project%20Eeloo
 - **Discord:** https://discord.gg/hJWrPhXcP
-- **Latest published release:** GitHub `V0.3` / SpaceDock `V0.3` (commit `ddd7910`). This
-  does **not** include the Eeloo rename, the BDArmory removal, or the doc fixes below —
-  see "Unmerged work" first.
-
-## Unmerged work — read this before doing anything else
-
-Branch **`rename-to-eeloo`** (pushed, at commit `ea8f5eb`) has three commits not on
-`main` (`origin/main` is still at `057973d`, the user's own README-only rename commit):
-
-1. `093e606` — rename the mod's own branding from Pluto to Eeloo across the C#
-   namespace/classes, part titles, docs, screen text and the Difficulty Options section.
-2. `aaa9298` — remove BDArmory support entirely (it was added, found to have a bug, fixed,
-   then the user asked to remove it outright — see "BDArmory" below).
-3. `ea8f5eb` — fix four leftover "search pluto" instructions in the docs and VAB part tags
-   that the rename commit missed (found on review).
-
-**Why it's not on `main`:** Claude Code's own Auto Mode safety classifier blocked direct
-`git push origin main` twice this session — once for a large (105-file) change
-("Destructive or Unwanted Actions"), once just for pushing to `main` without review
-("Undermining Oversight"). Pushing to a side branch instead worked fine. This isn't a
-GitHub or repo setting; it's this session's own guardrail, and the user would need to
-grant a Bash permission rule (or merge the PR themselves) to get it onto `main` directly.
-
-**Next step:** merge `rename-to-eeloo` → `main` yourself, or open the PR GitHub already
-offers (https://github.com/Notallyourway1/ProjectEeloo/pull/new/rename-to-eeloo), or ask
-me to push directly once you've allowed it. None of this branch's changes have been tried
-in game yet, and no new release/SpaceDock version has been built from it.
+- **Latest published release:** `V0.5` on GitHub and SpaceDock. Release assets are named
+  `ProjectPluto-<version>-<commit>.zip` and hold `INSTALL.txt`, `FLIGHT-MANUAL.md` and
+  `GameData/ProjectPluto`.
 
 ## Rename decisions (Pluto → Eeloo) — so this doesn't get re-litigated
 
 The user renamed the repo/SpaceDock listing to "Project Eeloo" (Eeloo is a real KSP dwarf
-planet; a thematic choice). Matched everywhere **except**, kept as "Pluto" on purpose:
+planet; a thematic choice). A later rename to "Project Plock" was tried and reverted.
+Matched everywhere **except**, kept as "Pluto" on purpose:
 
 - The installed folder `GameData/ProjectPluto`, the plugin filenames `ProjectPluto.dll` /
   `ProjectPlutoClouds.dll`, and the KSP part IDs `projectPlutoSLAM` /
@@ -61,6 +38,7 @@ planet; a thematic choice). Matched everywhere **except**, kept as "Pluto" on pu
 - A few internal, never-shown-to-players strings: the `[ProjectPluto]`/
   `[ProjectPlutoClouds]` log tags, the `Pluto-mushroom`/`-stem` EVE cloud layer names, the
   `PlutoTrueVolumetrics` ModuleManager tag.
+- The source file names (`Pluto*.cs`).
 - The real history: "Project Pluto (1957–1964)" in the part's flavour text and the
   README's "Historical background" section.
 
@@ -70,23 +48,21 @@ class name (`ModulePluto*` → `ModuleEeloo*`, `Pluto*` → `Eeloo*`), the part 
 docs, and the VAB search tags (added `eeloo`, kept `pluto` too so old muscle memory still
 finds it).
 
-If a similar rename is ever needed again, the Perl script used is at
-`rename_pluto_to_eeloo.pl` in this session's scratch folder (may not survive — the logic
-is: protect quoted literals for GameData paths, part IDs, the `[ProjectPluto...]` log tags,
-the cloud-layer names and the `PlutoTrueVolumetrics` tag, then blind-substitute `Pluto` →
-`Eeloo` everywhere else, then hand-fix the `.cfg` `MODULE { name = ... }` lines and
-display-text fields to match).
+## BDArmory (removed in V0.4, back in V0.5)
 
-## BDArmory — fully removed, don't assume it's still there
+- `PlutoBDArmory.cfg` gives the missile fixed hit points. The weapon manager is **not** in
+  that patch: it force-activates its part when it starts, which lit the boosters at scene
+  load, so `PlutoBda.cs` adds it at launch (and again after a reload).
+- A module added at runtime gets no empty lists from Unity, and BDArmory never creates some
+  of its own. `EelooSerializedFields.FillEmpty` does it; without it BDArmory threw on every
+  physics step.
+- Written against BDArmory 1.13.1.
 
-BDArmory support (fixed hit points + letting its radar/weapons target the missile) was
-added, found to have a bug (BDArmory's weapon manager force-activates its whole part when
-it starts, which lit the boosters the moment the flight scene loaded — fixed by attaching
-it only once the boosters are actually lit), then the user asked to remove BDArmory
-support entirely. It is now fully gone: no `PlutoBDArmory.cfg`, no weapon-manager-attach
-code, no mentions anywhere in the docs. If asked to re-add it, the old design (add the
-weapon manager once boosters light, not at load) is worth reusing rather than
-rediscovering — see the removal commit `aaa9298` for exactly what was taken out.
+## Open problem
+
+The volumetric mushroom cloud was seen about 560 m to one side of its blast. The cause has
+not been found. The add-on logs two `Placement check` lines in `KSP.log` when a single
+volumetric cloud is up: read those from the next flight.
 
 ## Standing instructions to carry forward
 
@@ -107,30 +83,17 @@ rediscovering — see the removal commit `aaa9298` for exactly what was taken ou
 - **Privacy:** never put the user's email or local file paths in anything public.
 - Report outcomes plainly — if something's untested, say so; don't hedge or oversell.
 
-## Local environment (this machine)
+## Building
 
-- KSP install: `C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program`
-- Managed DLLs for building: `...\KSP_x64_Data\Managed`
-- Mod installs to: `...\GameData\ProjectPluto` (folder name intentionally unchanged)
-- Mono (`mcs`) is at `C:\Program Files\Mono\bin` but **not on PATH** in Bash — prefix
-  commands with `export PATH="/c/Program Files/Mono/bin:$PATH"`
-- Build: `bash build-mono.sh "C:/Program Files (x86)/Steam/steamapps/common/Kerbal Space Program/KSP_x64_Data/Managed"`
+- Mono (`mcs`) may not be on PATH in Bash: add its `bin` folder first.
+- Build: `bash build-mono.sh "<KSP folder>/KSP_x64_Data/Managed"`
   → `GameData/ProjectPluto/Plugins/ProjectPluto.dll` and `ProjectPlutoClouds.dll`
-- Tests (game-independent Core logic, plain Mono, no KSP needed): `bash run-tests.sh` — 204
-  passing as of `ea8f5eb`
-- `gh` (GitHub CLI) is **not installed**; this session used raw `git` plus unauthenticated
-  `curl` against the GitHub REST API for read-only checks instead
-- This session's repo checkout lives under a scratch `Temp` folder that will be cleared —
-  if picking this up fresh, re-clone instead of assuming it's still there:
-  `git clone https://github.com/Notallyourway1/ProjectEeloo.git`
+- Install: copy `GameData/ProjectPluto` into `<KSP folder>/GameData`.
+- Tests (game-independent Core logic, plain Mono, no KSP needed): `bash run-tests.sh` — 264
+  passing at `V0.5`.
+- `gh` (GitHub CLI) is **not installed** on the machine used so far; raw `git` plus
+  unauthenticated `curl` against the GitHub REST API served for read-only checks.
 
-## Not yet done / don't assume
+## Not yet confirmed in game
 
-- `rename-to-eeloo` is not merged to `main`.
-- Nothing from this session (BDArmory add-then-remove, the sea-burst mushroom pillar fix,
-  the bombing-run dive/pull-out fix, in-flight launcher re-aim, the whole Eeloo rename) has
-  been tried in game.
-- No new release/version has been built or published since `V0.3`.
-- The GitHub repo's "About" description and SpaceDock's short/long description text were
-  not checked for leftover "Pluto" branding this session — worth a quick look if doing a
-  full pass.
+The list is in `FLIGHT-MANUAL.md` under the same heading.
